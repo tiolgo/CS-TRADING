@@ -63,6 +63,9 @@ export default function SiteHeader() {
         <Link href="/markets" className="hidden hover:text-zinc-100 sm:inline">
           Marchés
         </Link>
+        <Link href="/pricing" className="hidden hover:text-zinc-100 sm:inline">
+          Tarifs
+        </Link>
         {authEnabled &&
           (email ? (
             <>

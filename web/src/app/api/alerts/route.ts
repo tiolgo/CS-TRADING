@@ -57,6 +57,19 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
 
+  // Gating : la création d'alertes est réservée au Tier 2.
+  const { data: prof } = await supabase
+    .from("profiles")
+    .select("tier")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (prof?.tier !== "tier2") {
+    return Response.json(
+      { error: "Les alertes sont réservées au Tier 2." },
+      { status: 403 },
+    );
+  }
+
   const body = (await req.json()) as {
     skinSlug?: string;
     source?: string;

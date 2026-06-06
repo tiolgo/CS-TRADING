@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { SourceId } from "@/lib/types";
 
 export type PriceAlert = {
@@ -15,7 +16,15 @@ export type PriceAlert = {
 };
 
 /** Panneau de gestion des alertes pour un skin (sur /skin/[slug]). */
-export default function AlertPanel({ slug, defaultPrice }: { slug: string; defaultPrice?: number | null }) {
+export default function AlertPanel({
+  slug,
+  defaultPrice,
+  canAlert,
+}: {
+  slug: string;
+  defaultPrice?: number | null;
+  canAlert: boolean;
+}) {
   const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [source, setSource] = useState<SourceId>("steam");
   const [comparator, setComparator] = useState<"above" | "below">("above");
@@ -65,7 +74,20 @@ export default function AlertPanel({ slug, defaultPrice }: { slug: string; defau
     <div className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
       <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-400">Alertes de prix</h3>
 
-      <form onSubmit={create} className="flex flex-wrap items-end gap-2">
+      {!canAlert && (
+        <div className="mb-3 rounded border border-amber-600/40 bg-amber-500/10 p-3 text-sm text-amber-300">
+          Les alertes de prix sont réservées au{" "}
+          <Link href="/pricing" className="font-semibold underline">
+            Tier 2
+          </Link>
+          .
+        </div>
+      )}
+
+      <form
+        onSubmit={create}
+        className={`flex flex-wrap items-end gap-2 ${canAlert ? "" : "pointer-events-none opacity-40"}`}
+      >
         <select value={source} onChange={(e) => setSource(e.target.value as SourceId)} className={sel}>
           <option value="steam">Steam</option>
           <option value="skinport">Skinport</option>

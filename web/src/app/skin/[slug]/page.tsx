@@ -6,6 +6,7 @@ import WatchButton from "@/components/WatchButton";
 import AlertPanel from "@/components/AlertPanel";
 import { resolveSkin } from "@/lib/resolve";
 import { getCurrentUser } from "@/lib/auth";
+import { getCurrentTier } from "@/lib/tier";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const CATEGORY_LABEL = { normal: null, stattrak: "StatTrak™", souvenir: "Souvenir" } as const;
@@ -15,7 +16,7 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
   const skin = await resolveSkin(slug);
   if (!skin) notFound();
 
-  const user = await getCurrentUser();
+  const [user, tier] = await Promise.all([getCurrentUser(), getCurrentTier()]);
   // Gating : charts réservées aux inscrits — uniquement quand l'auth est active.
   const gated = isSupabaseConfigured() && !user;
   const catLabel = skin.category ? CATEGORY_LABEL[skin.category] : null;
@@ -76,7 +77,9 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
         ) : (
           <>
             <PriceChart slug={skin.slug} />
-            {user && <AlertPanel slug={skin.slug} defaultPrice={skin.price} />}
+            {user && (
+              <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier === "tier2"} />
+            )}
           </>
         )}
       </main>

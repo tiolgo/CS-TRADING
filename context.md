@@ -175,7 +175,8 @@ Lightweight Charts **n'embarque pas** les indicateurs → on les calcule et on l
 ### Phase 8 — Temps réel & polish — ✅ TEMPS RÉEL FAIT (2026-06-06)
 - ✅ Supabase Realtime → push des nouvelles bougies vers charts ouvertes (badge ● live). Migration `supabase/03_realtime.sql`. Validé via `npm run test:realtime`.
   ⚠️ Filtre serveur `postgres_changes` KO avec PK composite → on s'abonne sans filtre et on filtre **côté client** (skin_slug/source/tf).
-- ⏳ Reste (polish) : adapter CSFloat, toggle de source enrichi, caching, déploiement Vercel.
+- ✅ Adapter **CSFloat** (3e source, `lib/data/csfloat.ts`) : bouton source sur le chart + alertes. Inerte sans `CSFLOAT_API_KEY` (clé gratuite : profil CSFloat → Developer). Prix en cents → listing buy-now le moins cher. ⚠️ Ingéré par le worker local (per-item, comme Steam), pas par le cron Vercel (Skinport-only).
+- ⏳ Reste (polish) : caching, toggle de source enrichi.
 
 ---
 

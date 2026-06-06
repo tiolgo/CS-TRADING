@@ -200,7 +200,7 @@ export default function Landing() {
                   ))}
                 </ul>
                 <Link
-                  href="/markets"
+                  href="/pricing"
                   className={`mt-6 block rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
                     t.highlight
                       ? "bg-amber-500 text-black hover:bg-amber-400"
