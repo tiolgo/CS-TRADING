@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { SourceId } from "@/lib/types";
 
 export type PriceAlert = {
   id: number;
   skinSlug: string;
   skinName?: string;
-  source: "steam" | "skinport";
+  source: SourceId;
   comparator: "above" | "below";
   threshold: number;
   active: boolean;
@@ -16,7 +17,7 @@ export type PriceAlert = {
 /** Panneau de gestion des alertes pour un skin (sur /skin/[slug]). */
 export default function AlertPanel({ slug, defaultPrice }: { slug: string; defaultPrice?: number | null }) {
   const [alerts, setAlerts] = useState<PriceAlert[]>([]);
-  const [source, setSource] = useState<"steam" | "skinport">("steam");
+  const [source, setSource] = useState<SourceId>("steam");
   const [comparator, setComparator] = useState<"above" | "below">("above");
   const [threshold, setThreshold] = useState(defaultPrice != null ? String(defaultPrice) : "");
   const [busy, setBusy] = useState(false);
@@ -65,9 +66,10 @@ export default function AlertPanel({ slug, defaultPrice }: { slug: string; defau
       <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-400">Alertes de prix</h3>
 
       <form onSubmit={create} className="flex flex-wrap items-end gap-2">
-        <select value={source} onChange={(e) => setSource(e.target.value as "steam" | "skinport")} className={sel}>
+        <select value={source} onChange={(e) => setSource(e.target.value as SourceId)} className={sel}>
           <option value="steam">Steam</option>
           <option value="skinport">Skinport</option>
+          <option value="csfloat">CSFloat</option>
         </select>
         <select value={comparator} onChange={(e) => setComparator(e.target.value as "above" | "below")} className={sel}>
           <option value="above">passe au-dessus de ≥</option>

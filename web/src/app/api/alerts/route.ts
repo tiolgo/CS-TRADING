@@ -6,7 +6,7 @@ import type { SourceId } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const SOURCES: SourceId[] = ["steam", "skinport"];
+const SOURCES: SourceId[] = ["steam", "skinport", "csfloat"];
 const COMPARATORS = ["above", "below"] as const;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

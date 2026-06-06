@@ -2,6 +2,7 @@ import { createSupabaseAdmin } from "./supabase/admin";
 import { resolveSkin } from "./resolve";
 import { SkinportSource } from "./data/skinport";
 import { SteamSource } from "./data/steam";
+import { CSFloatSource } from "./data/csfloat";
 import type { DataSource } from "./data/source";
 import type { SourceId } from "./types";
 
@@ -27,6 +28,7 @@ export async function checkAlerts(): Promise<AlertCheckResult> {
   const sources: Record<SourceId, DataSource> = {
     steam: new SteamSource("USD"),
     skinport: new SkinportSource("USD"),
+    csfloat: new CSFloatSource("USD"),
   };
   const priceCache = new Map<string, number | null>();
   let triggered = 0;

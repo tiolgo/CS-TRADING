@@ -1,7 +1,7 @@
 // Domaine métier partagé (voir context.md §4 "Modèle de données").
 
 /** Identifiant d'une source de prix. Une source = un adapter (voir lib/data). */
-export type SourceId = "steam" | "skinport";
+export type SourceId = "steam" | "skinport" | "csfloat";
 
 /** Granularité des bougies. Plancher = 5 min (cf. context.md : pas de tick temps réel). */
 export type Timeframe = "5m" | "1h" | "1d";

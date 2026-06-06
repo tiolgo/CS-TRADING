@@ -298,6 +298,23 @@ Pour passer en Postgres + auth :
   au-delà de ~20 skins suivis, attends-toi à des 429 (gérés, simplement ignorés). Skinport = 1 appel groupé, sans souci.
 - ~24 skins suivis (`lib/skins.ts`) ont un historique réel ; le reste du catalogue est browsable sans historique.
 
+### Déploiement (Vercel) — ✅ EN LIGNE : https://cs-trading-new.vercel.app/
+Repo GitHub : `tiolgo/CS-TRADING` (app dans `web/`, Root Directory=web). Branché sur Supabase, catalogue enrichi servi.
+Cron Vercel = **quotidien** (`0 3 * * *`, limite plan Hobby) → pour du 5 min : cron-job.org sur `/api/cron?key=<CRON_SECRET>`.
+⚠️ Hobby = non-commercial : passer Pro (~20 $/mois) au lancement payant.
+1. **GitHub** : créer un repo vide, puis depuis la racine du projet :
+   `git branch -M main` · `git remote add origin <url>` · `git push -u origin main`
+2. **Vercel** : New Project → importer le repo → **Root Directory = `web`** (l'app est dans le sous-dossier !).
+3. **Variables d'env Vercel** (Project Settings → Environment Variables) : `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (chaîne aléatoire forte).
+4. **Supabase** : Authentication → URL Configuration → mettre l'URL Vercel comme *Site URL*.
+5. **Cron** : `web/vercel.json` déclenche `/api/cron` toutes les 5 min (Skinport + alertes). Vercel envoie
+   `Authorization: Bearer <CRON_SECRET>`. ⚠️ Sur le plan **Hobby**, la fréquence cron peut être limitée
+   (≈ quotidienne) → pour du vrai 5 min, utiliser un cron externe gratuit (cron-job.org) sur
+   `https://<app>.vercel.app/api/cron?key=<CRON_SECRET>`, ou garder `npm run worker` en local.
+6. **Steam en prod** : le cron fait du **Skinport-only** (rapide). L'historique Steam se construit via le
+   worker local (`npm run worker`) ou un environnement à long timeout (Steam = 3,5 s/skin, dépasse le serverless).
+
 ### ⚠️ Spécifique Next.js 16 (≠ ton training data)
 - `web/AGENTS.md` impose de **lire `web/node_modules/next/dist/docs/` avant de coder** du Next.
 - `params` (pages **et** route handlers) est une **Promise** → toujours `await`.

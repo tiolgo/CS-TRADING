@@ -1,6 +1,7 @@
 import { TRACKED_SKINS } from "./skins";
 import { SkinportSource } from "./data/skinport";
 import { SteamSource } from "./data/steam";
+import { CSFloatSource } from "./data/csfloat";
 import { getRepository } from "./store/repository";
 import { applyTick } from "./candles";
 import { TIMEFRAMES, type SourceId } from "./types";
@@ -22,7 +23,11 @@ export interface IngestResult {
  */
 export async function runIngest(opts?: { sources?: SourceId[] }): Promise<IngestResult> {
   const repo = getRepository();
-  const all: DataSource[] = [new SkinportSource(CURRENCY), new SteamSource(CURRENCY)];
+  const all: DataSource[] = [
+    new SkinportSource(CURRENCY),
+    new SteamSource(CURRENCY),
+    new CSFloatSource(CURRENCY),
+  ];
   const sources = opts?.sources ? all.filter((s) => opts.sources!.includes(s.id)) : all;
   const now = Date.now();
   const epochSec = Math.floor(now / 1000);
@@ -62,8 +67,9 @@ export async function runIngest(opts?: { sources?: SourceId[] }): Promise<Ingest
         }
         captured++;
 
-        // Steam priceoverview throttle agressivement (~20 req/min) : on espace.
+        // Steam throttle agressivement (~20 req/min) ; CSFloat plus souple.
         if (source.id === "steam") await sleep(3500);
+        else if (source.id === "csfloat") await sleep(1000);
       } catch (e) {
         console.error(`[${source.id}] erreur ${skin.slug}:`, (e as Error).message);
       }

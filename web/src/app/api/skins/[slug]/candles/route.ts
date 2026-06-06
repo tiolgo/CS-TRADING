@@ -6,7 +6,7 @@ import { TIMEFRAMES, type SourceId, type Timeframe } from "@/lib/types";
 // Lecture disque + données live : jamais prérendu/caché.
 export const dynamic = "force-dynamic";
 
-const SOURCES: SourceId[] = ["steam", "skinport"];
+const SOURCES: SourceId[] = ["steam", "skinport", "csfloat"];
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;

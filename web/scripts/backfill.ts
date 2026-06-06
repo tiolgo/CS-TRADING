@@ -12,6 +12,7 @@ import { loadEnv } from "./loadenv";
 import { TRACKED_SKINS } from "../src/lib/skins";
 import { SkinportSource } from "../src/lib/data/skinport";
 import { SteamSource } from "../src/lib/data/steam";
+import { CSFloatSource } from "../src/lib/data/csfloat";
 import { getRepository } from "../src/lib/store/repository";
 import type { Candle, SourceId } from "../src/lib/types";
 import type { DataSource } from "../src/lib/data/source";
@@ -67,7 +68,11 @@ async function main() {
   loadEnv();
   const days = Number(process.argv[2]) || 180;
   const repo = getRepository();
-  const sources: DataSource[] = [new SkinportSource(CURRENCY), new SteamSource(CURRENCY)];
+  const sources: DataSource[] = [
+    new SkinportSource(CURRENCY),
+    new SteamSource(CURRENCY),
+    new CSFloatSource(CURRENCY),
+  ];
 
   for (const skin of TRACKED_SKINS) {
     for (const source of sources) {
