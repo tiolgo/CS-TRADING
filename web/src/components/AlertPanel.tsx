@@ -1,0 +1,128 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+export type PriceAlert = {
+  id: number;
+  skinSlug: string;
+  skinName?: string;
+  source: "steam" | "skinport";
+  comparator: "above" | "below";
+  threshold: number;
+  active: boolean;
+  lastTriggeredAt: string | null;
+};
+
+/** Panneau de gestion des alertes pour un skin (sur /skin/[slug]). */
+export default function AlertPanel({ slug, defaultPrice }: { slug: string; defaultPrice?: number | null }) {
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
+  const [source, setSource] = useState<"steam" | "skinport">("steam");
+  const [comparator, setComparator] = useState<"above" | "below">("above");
+  const [threshold, setThreshold] = useState(defaultPrice != null ? String(defaultPrice) : "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await fetch(`/api/alerts?slug=${encodeURIComponent(slug)}`, { cache: "no-store" });
+    if (r.ok) setAlerts((await r.json()).alerts);
+  }, [slug]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    const res = await fetch("/api/alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ skinSlug: slug, source, comparator, threshold: Number(threshold) }),
+    });
+    if (res.ok) {
+      setThreshold("");
+      await load();
+    } else {
+      setErr((await res.json().catch(() => ({}))).error ?? "Erreur");
+    }
+    setBusy(false);
+  }
+
+  async function act(method: "DELETE" | "PATCH", body: object) {
+    await fetch("/api/alerts", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    await load();
+  }
+
+  const sel = "rounded border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm focus:border-amber-500 focus:outline-none";
+
+  return (
+    <div className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
+      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-400">Alertes de prix</h3>
+
+      <form onSubmit={create} className="flex flex-wrap items-end gap-2">
+        <select value={source} onChange={(e) => setSource(e.target.value as "steam" | "skinport")} className={sel}>
+          <option value="steam">Steam</option>
+          <option value="skinport">Skinport</option>
+        </select>
+        <select value={comparator} onChange={(e) => setComparator(e.target.value as "above" | "below")} className={sel}>
+          <option value="above">passe au-dessus de ≥</option>
+          <option value="below">passe en dessous de ≤</option>
+        </select>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          required
+          placeholder="prix ($)"
+          value={threshold}
+          onChange={(e) => setThreshold(e.target.value)}
+          className={`${sel} w-28`}
+        />
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded bg-amber-500 px-4 py-1.5 text-sm font-semibold text-black hover:bg-amber-400 disabled:opacity-50"
+        >
+          Créer
+        </button>
+        {err && <span className="text-sm text-red-400">{err}</span>}
+      </form>
+
+      <ul className="mt-4 space-y-2">
+        {alerts.length === 0 && <li className="text-sm text-zinc-500">Aucune alerte sur ce skin.</li>}
+        {alerts.map((a) => (
+          <li
+            key={a.id}
+            className="flex flex-wrap items-center gap-3 rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm"
+          >
+            <span className="font-medium text-zinc-200">
+              {a.source} {a.comparator === "above" ? "≥" : "≤"} {a.threshold.toFixed(2)} $
+            </span>
+            {a.active ? (
+              <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
+            ) : (
+              <span className="rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">
+                déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
+              </span>
+            )}
+            <div className="ml-auto flex gap-3 text-xs">
+              {!a.active && (
+                <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-amber-400 hover:underline">
+                  Réarmer
+                </button>
+              )}
+              <button onClick={() => act("DELETE", { id: a.id })} className="text-zinc-500 hover:text-red-400">
+                Supprimer
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

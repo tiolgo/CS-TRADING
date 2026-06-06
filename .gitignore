@@ -1,0 +1,18 @@
+# Dépendances / build (couvre aussi web/ via patterns sans slash initial)
+node_modules/
+.next/
+out/
+build/
+
+# Données locales (dev) et env
+.data/
+.env
+.env.local
+.env.*.local
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
+.vercel

@@ -1,0 +1,403 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  createChart,
+  CandlestickSeries,
+  LineSeries,
+  ColorType,
+  LineStyle,
+  type IChartApi,
+  type ISeriesApi,
+  type UTCTimestamp,
+} from "lightweight-charts";
+import { sma, rsi, bollinger, stochastic } from "@/lib/indicators";
+import { createSupabaseBrowser } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import type { Candle, SourceId, Timeframe } from "@/lib/types";
+
+/** Fusionne une bougie reçue en temps réel dans la série (remplace / ajoute). */
+function mergeCandle(prev: Candle[], c: Candle): Candle[] {
+  if (prev.length === 0) return [c];
+  const last = prev[prev.length - 1];
+  if (c.ts === last.ts) {
+    const copy = prev.slice();
+    copy[copy.length - 1] = c;
+    return copy;
+  }
+  if (c.ts > last.ts) return [...prev, c];
+  const idx = prev.findIndex((p) => p.ts === c.ts);
+  if (idx >= 0) {
+    const copy = prev.slice();
+    copy[idx] = c;
+    return copy;
+  }
+  return prev;
+}
+
+const TIMEFRAMES: Timeframe[] = ["5m", "1h", "1d"];
+const SOURCES: { id: SourceId; label: string }[] = [
+  { id: "steam", label: "Steam" },
+  { id: "skinport", label: "Skinport" },
+];
+const REFRESH_MS = 60_000;
+
+type LinePoint = { time: UTCTimestamp; value: number };
+
+export default function PriceChart({ slug }: { slug: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const candleRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+
+  // Séries d'indicateurs recréées à chaque changement de structure.
+  const indRef = useRef<{
+    sma?: ISeriesApi<"Line">;
+    bbUpper?: ISeriesApi<"Line">;
+    bbMid?: ISeriesApi<"Line">;
+    bbLower?: ISeriesApi<"Line">;
+    rsi?: ISeriesApi<"Line">;
+    stochK?: ISeriesApi<"Line">;
+    stochD?: ISeriesApi<"Line">;
+  }>({});
+  const createdRef = useRef<ISeriesApi<"Line">[]>([]);
+  const lastFitKey = useRef<string>("");
+
+  const [source, setSource] = useState<SourceId>("steam");
+  const [tf, setTf] = useState<Timeframe>("1d");
+  const [candles, setCandles] = useState<Candle[]>([]);
+  const [currency, setCurrency] = useState("USD");
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+  const [live, setLive] = useState(false);
+
+  // Réglages indicateurs
+  const [smaOn, setSmaOn] = useState(true);
+  const [smaP, setSmaP] = useState(20);
+  const [bbOn, setBbOn] = useState(false);
+  const [bbP, setBbP] = useState(20);
+  const [bbK, setBbK] = useState(2);
+  const [rsiOn, setRsiOn] = useState(false);
+  const [rsiP, setRsiP] = useState(14);
+  const [stochOn, setStochOn] = useState(false);
+  const [stochK, setStochK] = useState(14);
+  const [stochD, setStochD] = useState(3);
+
+  const [structVer, setStructVer] = useState(0);
+
+  // 1) Création unique du graphique + série de bougies (pane 0).
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const chart = createChart(el, {
+      autoSize: true,
+      layout: {
+        background: { type: ColorType.Solid, color: "#0b0e11" },
+        textColor: "#d1d4dc",
+        fontFamily: "var(--font-geist-sans), sans-serif",
+        panes: { separatorColor: "#2a2e39", separatorHoverColor: "#3a3f4b" },
+      },
+      grid: { vertLines: { color: "#161a1f" }, horzLines: { color: "#161a1f" } },
+      rightPriceScale: { borderColor: "#2a2e39" },
+      timeScale: { borderColor: "#2a2e39", timeVisible: true, secondsVisible: false },
+    });
+    candleRef.current = chart.addSeries(CandlestickSeries, {
+      upColor: "#26a69a",
+      downColor: "#ef5350",
+      borderVisible: false,
+      wickUpColor: "#26a69a",
+      wickDownColor: "#ef5350",
+    });
+    chartRef.current = chart;
+    return () => {
+      chart.remove();
+      chartRef.current = null;
+      candleRef.current = null;
+      indRef.current = {};
+      createdRef.current = [];
+    };
+  }, []);
+
+  // 2) Chargement des bougies + auto-refresh sur changement source/timeframe.
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      try {
+        const res = await fetch(`/api/skins/${slug}/candles?source=${source}&tf=${tf}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`API ${res.status}`);
+        const data = (await res.json()) as { candles: Candle[]; currency: string };
+        if (!alive) return;
+        setCandles(data.candles);
+        setCurrency(data.currency);
+        setError(null);
+        setLastUpdate(new Date());
+      } catch (e) {
+        if (alive) setError((e as Error).message);
+      }
+    }
+    load();
+    const id = setInterval(load, REFRESH_MS);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [slug, source, tf]);
+
+  useEffect(() => {
+    chartRef.current?.applyOptions({
+      timeScale: { timeVisible: tf !== "1d", secondsVisible: false },
+    });
+  }, [tf]);
+
+  // 3) (Re)construction de la structure des séries quand on (dé)active un indicateur.
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+
+    // Nettoyage : on retire les séries d'indicateurs et les panes d'oscillateurs.
+    for (const s of createdRef.current) chart.removeSeries(s);
+    createdRef.current = [];
+    indRef.current = {};
+    while (chart.panes().length > 1) chart.removePane(chart.panes().length - 1);
+
+    const track = (s: ISeriesApi<"Line">) => {
+      createdRef.current.push(s);
+      return s;
+    };
+
+    // Overlays (pane 0) : Bollinger puis SMA.
+    if (bbOn) {
+      indRef.current.bbUpper = track(
+        chart.addSeries(LineSeries, { color: "#4b96f0", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }),
+      );
+      indRef.current.bbMid = track(
+        chart.addSeries(LineSeries, { color: "#7e7e8f", lineWidth: 1, lineStyle: LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false }),
+      );
+      indRef.current.bbLower = track(
+        chart.addSeries(LineSeries, { color: "#4b96f0", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }),
+      );
+    }
+    if (smaOn) {
+      indRef.current.sma = track(
+        chart.addSeries(LineSeries, { color: "#f0b90b", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
+      );
+    }
+
+    // Sous-graphes : RSI puis Stochastique, en panes contiguës à partir de 1.
+    let pane = 1;
+    if (rsiOn) {
+      const r = track(
+        chart.addSeries(LineSeries, { color: "#d1d4dc", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
+      );
+      r.createPriceLine({ price: 70, color: "#ef5350", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "70" });
+      r.createPriceLine({ price: 30, color: "#26a69a", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "30" });
+      indRef.current.rsi = r;
+      pane++;
+    }
+    if (stochOn) {
+      const k = track(
+        chart.addSeries(LineSeries, { color: "#26a69a", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
+      );
+      const d = track(
+        chart.addSeries(LineSeries, { color: "#ef5350", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane),
+      );
+      k.createPriceLine({ price: 80, color: "#ef5350", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "80" });
+      k.createPriceLine({ price: 20, color: "#26a69a", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "20" });
+      indRef.current.stochK = k;
+      indRef.current.stochD = d;
+      pane++;
+    }
+
+    // Le pane des prix occupe plus de place que les oscillateurs.
+    const panes = chart.panes();
+    panes.forEach((p, i) => p.setStretchFactor(i === 0 ? 3 : 1));
+
+    setStructVer((v) => v + 1);
+  }, [smaOn, bbOn, rsiOn, stochOn]);
+
+  // 4) (Re)rendu des données : bougies + indicateurs.
+  useEffect(() => {
+    const candleSeries = candleRef.current;
+    if (!candleSeries) return;
+
+    candleSeries.setData(
+      candles.map((c) => ({ time: c.ts as UTCTimestamp, open: c.open, high: c.high, low: c.low, close: c.close })),
+    );
+
+    const toLine = (arr: (number | null)[]): LinePoint[] =>
+      candles
+        .map((c, i) => ({ time: c.ts as UTCTimestamp, value: arr[i] }))
+        .filter((p): p is LinePoint => p.value != null);
+
+    const closes = candles.map((c) => c.close);
+    const ind = indRef.current;
+
+    if (ind.sma) ind.sma.setData(toLine(sma(closes, smaP)));
+    if (ind.bbUpper && ind.bbMid && ind.bbLower) {
+      const bb = bollinger(closes, bbP, bbK);
+      ind.bbUpper.setData(toLine(bb.upper));
+      ind.bbMid.setData(toLine(bb.middle));
+      ind.bbLower.setData(toLine(bb.lower));
+    }
+    if (ind.rsi) ind.rsi.setData(toLine(rsi(closes, rsiP)));
+    if (ind.stochK && ind.stochD) {
+      const st = stochastic(
+        candles.map((c) => c.high),
+        candles.map((c) => c.low),
+        closes,
+        stochK,
+        stochD,
+      );
+      ind.stochK.setData(toLine(st.k));
+      ind.stochD.setData(toLine(st.d));
+    }
+
+    // Ajuste le zoom uniquement quand la série change (source/tf), pas à chaque tick live.
+    const fitKey = `${source}|${tf}`;
+    if (candles.length > 0 && lastFitKey.current !== fitKey) {
+      chartRef.current?.timeScale().fitContent();
+      lastFitKey.current = fitKey;
+    }
+  }, [candles, structVer, smaP, bbP, bbK, rsiP, stochK, stochD, source, tf]);
+
+  // 5) Temps réel : push des nouvelles bougies (Supabase Realtime) si configuré.
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    const supabase = createSupabaseBrowser();
+    const channel = supabase
+      .channel(`candles-${slug}-${source}-${tf}`)
+      .on(
+        // Pas de filtre serveur (limité avec une PK composite) : on filtre côté client.
+        "postgres_changes",
+        { event: "*", schema: "public", table: "candles" },
+        (payload) => {
+          const r = payload.new as Record<string, unknown> | null;
+          if (!r || r.skin_slug !== slug || r.source !== source || r.timeframe !== tf) return;
+          setCandles((prev) =>
+            mergeCandle(prev, {
+              skinSlug: r.skin_slug as string,
+              source: r.source as SourceId,
+              timeframe: r.timeframe as Timeframe,
+              ts: Number(r.ts),
+              open: r.open as number,
+              high: r.high as number,
+              low: r.low as number,
+              close: r.close as number,
+              volume: (r.volume as number) ?? undefined,
+              synthetic: r.synthetic as boolean,
+            }),
+          );
+          setLastUpdate(new Date());
+        },
+      )
+      .subscribe((status) => setLive(status === "SUBSCRIBED"));
+
+    return () => {
+      setLive(false);
+      supabase.removeChannel(channel);
+    };
+  }, [slug, source, tf]);
+
+  const last = candles[candles.length - 1];
+  const firstReal = candles.find((c) => !c.synthetic);
+  const hasSynthetic = candles.some((c) => c.synthetic);
+  const height = 480 + (rsiOn ? 150 : 0) + (stochOn ? 150 : 0);
+
+  const btn = (active: boolean) =>
+    `px-3 py-1 rounded text-sm font-medium transition-colors ${
+      active ? "bg-amber-500 text-black" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+    }`;
+  const numCls = "w-14 rounded bg-zinc-800 px-2 py-1 text-zinc-100";
+  const chk = "accent-amber-500";
+
+  return (
+    <div className="w-full">
+      {/* Source / timeframe / dernier prix */}
+      <div className="mb-3 flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-1">
+          {SOURCES.map((s) => (
+            <button key={s.id} className={btn(source === s.id)} onClick={() => setSource(s.id)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          {TIMEFRAMES.map((t) => (
+            <button key={t} className={btn(tf === t)} onClick={() => setTf(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+        {last && (
+          <span className="ml-auto text-sm text-zinc-400">
+            Dernier :{" "}
+            <span className="font-semibold text-zinc-100">
+              {last.close.toFixed(2)} {currency}
+            </span>
+          </span>
+        )}
+      </div>
+
+      {/* Indicateurs */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-zinc-300">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className={chk} checked={smaOn} onChange={(e) => setSmaOn(e.target.checked)} />
+          <span className="text-amber-400">SMA</span>
+          <input type="number" min={2} max={200} value={smaP} onChange={(e) => setSmaP(Math.max(2, +e.target.value || 2))} className={numCls} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className={chk} checked={bbOn} onChange={(e) => setBbOn(e.target.checked)} />
+          <span className="text-blue-400">Bollinger</span>
+          <input type="number" min={2} max={200} value={bbP} onChange={(e) => setBbP(Math.max(2, +e.target.value || 2))} className={numCls} />
+          <span className="text-zinc-500">×</span>
+          <input type="number" min={1} max={4} step={0.5} value={bbK} onChange={(e) => setBbK(Math.max(0.5, +e.target.value || 2))} className={numCls} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className={chk} checked={rsiOn} onChange={(e) => setRsiOn(e.target.checked)} />
+          <span>RSI</span>
+          <input type="number" min={2} max={100} value={rsiP} onChange={(e) => setRsiP(Math.max(2, +e.target.value || 2))} className={numCls} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className={chk} checked={stochOn} onChange={(e) => setStochOn(e.target.checked)} />
+          <span>Stoch</span>
+          <input type="number" min={2} max={100} value={stochK} onChange={(e) => setStochK(Math.max(2, +e.target.value || 2))} className={numCls} />
+          <span className="text-zinc-500">%D</span>
+          <input type="number" min={1} max={50} value={stochD} onChange={(e) => setStochD(Math.max(1, +e.target.value || 1))} className={numCls} />
+        </label>
+      </div>
+
+      <div ref={containerRef} style={{ height }} className="w-full rounded-lg border border-zinc-800" />
+
+      {/* Notes & état */}
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
+        {error && <span className="text-red-400">Erreur : {error}</span>}
+        {candles.length === 0 && !error && (
+          <span className="text-amber-400">
+            Pas encore d&apos;historique pour ce skin — il se construit au fil des relevés.
+          </span>
+        )}
+        {hasSynthetic && firstReal && (
+          <span>
+            Historique avant le {new Date(firstReal.ts * 1000).toLocaleDateString("fr-FR")} ={" "}
+            <span className="text-amber-400">amorçage synthétique</span> ; données réelles ensuite.
+          </span>
+        )}
+        {hasSynthetic && !firstReal && (
+          <span className="text-amber-400">
+            Historique = amorçage synthétique (les vraies données arrivent via l&apos;ingestion).
+          </span>
+        )}
+        <span className="ml-auto flex items-center gap-3">
+          {live && (
+            <span className="flex items-center gap-1 text-emerald-400">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              live
+            </span>
+          )}
+          {lastUpdate && <span>MàJ {lastUpdate.toLocaleTimeString("fr-FR")}</span>}
+        </span>
+      </div>
+    </div>
+  );
+}

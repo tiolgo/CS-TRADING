@@ -1,0 +1,127 @@
+import type { NextRequest } from "next/server";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { resolveSkin } from "@/lib/resolve";
+import type { SourceId } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const SOURCES: SourceId[] = ["steam", "skinport"];
+const COMPARATORS = ["above", "below"] as const;
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function toAlert(r: any) {
+  return {
+    id: r.id,
+    skinSlug: r.skin_slug,
+    source: r.source as SourceId,
+    comparator: r.comparator as "above" | "below",
+    threshold: r.threshold,
+    active: r.active,
+    lastTriggeredAt: r.last_triggered_at,
+    createdAt: r.created_at,
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** GET ?slug= → alertes de l'utilisateur (filtrées par skin si fourni). */
+export async function GET(req: NextRequest) {
+  if (!isSupabaseConfigured()) return Response.json({ error: "non authentifié" }, { status: 401 });
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
+
+  const slug = req.nextUrl.searchParams.get("slug");
+  let q = supabase.from("alerts").select("*").eq("user_id", user.id);
+  if (slug) q = q.eq("skin_slug", slug);
+  const { data, error } = await q.order("created_at", { ascending: false });
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+
+  const alerts = await Promise.all(
+    (data ?? []).map(async (r) => {
+      const a = toAlert(r);
+      const skin = await resolveSkin(a.skinSlug);
+      return { ...a, skinName: skin ? `${skin.weapon} | ${skin.name}` : a.skinSlug };
+    }),
+  );
+  return Response.json({ alerts });
+}
+
+export async function POST(req: NextRequest) {
+  if (!isSupabaseConfigured()) return Response.json({ error: "non authentifié" }, { status: 401 });
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
+
+  const body = (await req.json()) as {
+    skinSlug?: string;
+    source?: string;
+    comparator?: string;
+    threshold?: number;
+  };
+
+  const source = (body.source ?? "steam") as SourceId;
+  const comparator = body.comparator as "above" | "below";
+  const threshold = Number(body.threshold);
+
+  if (!body.skinSlug || !(await resolveSkin(body.skinSlug)))
+    return Response.json({ error: "skin invalide" }, { status: 400 });
+  if (!SOURCES.includes(source)) return Response.json({ error: "source invalide" }, { status: 400 });
+  if (!COMPARATORS.includes(comparator))
+    return Response.json({ error: "comparateur invalide" }, { status: 400 });
+  if (!Number.isFinite(threshold) || threshold <= 0)
+    return Response.json({ error: "seuil invalide" }, { status: 400 });
+
+  const { data, error } = await supabase
+    .from("alerts")
+    .insert({
+      user_id: user.id,
+      skin_slug: body.skinSlug,
+      source,
+      comparator,
+      threshold,
+      active: true,
+    })
+    .select("*")
+    .single();
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json({ alert: toAlert(data) });
+}
+
+export async function PATCH(req: NextRequest) {
+  if (!isSupabaseConfigured()) return Response.json({ error: "non authentifié" }, { status: 401 });
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
+
+  const { id, active } = (await req.json()) as { id?: number; active?: boolean };
+  if (id == null) return Response.json({ error: "id manquant" }, { status: 400 });
+
+  // Réarmement : on remet active=true et on efface le dernier déclenchement.
+  const patch =
+    active === true ? { active: true, last_triggered_at: null } : { active: !!active };
+  const { error } = await supabase.from("alerts").update(patch).eq("id", id).eq("user_id", user.id);
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json({ ok: true });
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!isSupabaseConfigured()) return Response.json({ error: "non authentifié" }, { status: 401 });
+  const supabase = await createSupabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
+
+  const { id } = (await req.json()) as { id?: number };
+  if (id == null) return Response.json({ error: "id manquant" }, { status: 400 });
+  const { error } = await supabase.from("alerts").delete().eq("id", id).eq("user_id", user.id);
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json({ ok: true });
+}
