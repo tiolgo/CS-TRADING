@@ -10,13 +10,18 @@ export interface TopItem {
 }
 
 /**
- * Top N skins par liquidité (nombre d'annonces en vente) = proxy "les plus échangés".
+ * Top N skins selon un critère :
+ *  - "liquidity" = plus d'annonces en vente (proxy "les plus échangés")
+ *  - "price_desc" = les plus chers
  * Série : vraies bougies si le skin est suivi, sinon aperçu synthétique déterministe.
  * Se met à jour avec le catalogue (cron / npm run catalog).
  */
-export async function getTopTraded(limit = 5): Promise<TopItem[]> {
+export async function getTop(
+  sort: "liquidity" | "price_desc",
+  limit = 5,
+): Promise<TopItem[]> {
   const repo = getRepository();
-  const { items } = await repo.listCatalog({ sort: "liquidity", limit });
+  const { items } = await repo.listCatalog({ sort, limit });
 
   const out: TopItem[] = [];
   for (const skin of items) {
