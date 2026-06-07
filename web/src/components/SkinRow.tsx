@@ -4,17 +4,29 @@ import type { TopItem } from "@/lib/home";
 
 const CAT_LABEL = { normal: null, stattrak: "StatTrak™", souvenir: "Souvenir" } as const;
 
+function formatPrice(n: number | null): string {
+  if (n == null) return "—";
+  const opts: Intl.NumberFormatOptions =
+    n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `${new Intl.NumberFormat("fr-FR", opts).format(n)} $`;
+}
+
 /** Ligne d'un classement de skins : rang, image, infos, sparkline, prix + variation. */
 export default function SkinRow({ item, rank }: { item: TopItem; rank: number }) {
   const { skin, series, change } = item;
   const catLabel = skin.category ? CAT_LABEL[skin.category] : null;
   const up = change >= 0;
+  const rc = skin.rarityColor;
 
   return (
     <Link
       href={`/skin/${skin.slug}`}
       className="flex items-center gap-4 rounded-2xl glass p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-purple/40"
-      style={skin.rarityColor ? { borderLeft: `3px solid ${skin.rarityColor}` } : undefined}
+      style={
+        rc
+          ? { borderLeft: `4px solid ${rc}`, boxShadow: `inset 16px 0 32px -20px ${rc}, -1px 0 16px -5px ${rc}` }
+          : undefined
+      }
     >
       <span className="hidden w-5 text-center font-display text-lg font-bold text-muted sm:block">
         {rank}
@@ -46,11 +58,11 @@ export default function SkinRow({ item, rank }: { item: TopItem; rank: number })
         <Sparkline points={series} id={skin.slug} />
       </div>
 
-      <div className="w-24 shrink-0 text-right">
-        <div className="font-display text-lg font-semibold">
-          {skin.price != null ? `${skin.price.toFixed(2)} $` : "—"}
+      <div className="shrink-0 text-right">
+        <div className="whitespace-nowrap font-display text-xl font-bold text-yellow-300 [text-shadow:0_0_18px_rgba(253,224,71,0.45)]">
+          {formatPrice(skin.price)}
         </div>
-        <div className={up ? "text-xs text-emerald-400" : "text-xs text-red-400"}>
+        <div className={up ? "text-xs font-medium text-emerald-400" : "text-xs font-medium text-red-400"}>
           {up ? "+" : ""}
           {change.toFixed(1)}%
         </div>
