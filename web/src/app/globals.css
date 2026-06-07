@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Palette — dark-first : noir / blanc / doré / violet */
+  --color-ink: #08080a; /* fond profond */
+  --color-surface: #0f0f13; /* cartes */
+  --color-surface-2: #17171d; /* surfaces élevées */
+  --color-line: rgba(255, 255, 255, 0.08); /* bordures discrètes */
+  --color-muted: #9a9aa6; /* texte secondaire */
+  --color-gold: #d4af37;
+  --color-gold-soft: #ecc977;
+  --color-purple: #8b5cf6;
+  --color-purple-soft: #a78bfa;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-ink);
+  color: #f4f4f6;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Halo ambiant violet + doré, fixé en fond */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 50% -8%, rgba(139, 92, 246, 0.16), transparent 70%),
+    radial-gradient(40% 40% at 92% 8%, rgba(212, 175, 55, 0.08), transparent 70%);
+}
+
+/* Titres : font display + tracking serré */
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(180deg, #ffffff 0%, var(--color-gold-soft) 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-purple {
+  background: linear-gradient(120deg, #ffffff, var(--color-purple-soft));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cartes verre */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(12px);
+}
+
+.glow-gold {
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.25),
+    0 10px 50px -12px rgba(212, 175, 55, 0.4);
+}
+.glow-purple {
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.25),
+    0 10px 55px -12px rgba(139, 92, 246, 0.45);
+}
+
+::selection {
+  background: rgba(212, 175, 55, 0.32);
+  color: #fff;
+}
+
+/* Scrollbar discrète */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a31 transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a2a31;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

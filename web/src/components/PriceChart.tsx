@@ -92,14 +92,17 @@ export default function PriceChart({ slug }: { slug: string }) {
     const chart = createChart(el, {
       autoSize: true,
       layout: {
-        background: { type: ColorType.Solid, color: "#0b0e11" },
-        textColor: "#d1d4dc",
-        fontFamily: "var(--font-geist-sans), sans-serif",
-        panes: { separatorColor: "#2a2e39", separatorHoverColor: "#3a3f4b" },
+        background: { type: ColorType.Solid, color: "rgba(0,0,0,0)" },
+        textColor: "#9a9aa6",
+        fontFamily: "var(--font-inter), sans-serif",
+        panes: { separatorColor: "rgba(255,255,255,0.08)", separatorHoverColor: "rgba(255,255,255,0.16)" },
       },
-      grid: { vertLines: { color: "#161a1f" }, horzLines: { color: "#161a1f" } },
-      rightPriceScale: { borderColor: "#2a2e39" },
-      timeScale: { borderColor: "#2a2e39", timeVisible: true, secondsVisible: false },
+      grid: {
+        vertLines: { color: "rgba(255,255,255,0.04)" },
+        horzLines: { color: "rgba(255,255,255,0.04)" },
+      },
+      rightPriceScale: { borderColor: "rgba(255,255,255,0.08)" },
+      timeScale: { borderColor: "rgba(255,255,255,0.08)", timeVisible: true, secondsVisible: false },
     });
     candleRef.current = chart.addSeries(CandlestickSeries, {
       upColor: "#26a69a",
@@ -181,7 +184,7 @@ export default function PriceChart({ slug }: { slug: string }) {
     }
     if (smaOn) {
       indRef.current.sma = track(
-        chart.addSeries(LineSeries, { color: "#f0b90b", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
+        chart.addSeries(LineSeries, { color: "#d4af37", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
       );
     }
 
@@ -307,10 +310,10 @@ export default function PriceChart({ slug }: { slug: string }) {
 
   const btn = (active: boolean) =>
     `px-3 py-1 rounded text-sm font-medium transition-colors ${
-      active ? "bg-amber-500 text-black" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+      active ? "bg-gold text-ink" : "bg-white/5 text-muted hover:bg-white/10"
     }`;
-  const numCls = "w-14 rounded bg-zinc-800 px-2 py-1 text-zinc-100";
-  const chk = "accent-amber-500";
+  const numCls = "w-14 rounded border border-line bg-surface-2 px-2 py-1 text-white";
+  const chk = "accent-[#d4af37]";
 
   return (
     <div className="w-full">
@@ -331,9 +334,9 @@ export default function PriceChart({ slug }: { slug: string }) {
           ))}
         </div>
         {last && (
-          <span className="ml-auto text-sm text-zinc-400">
+          <span className="ml-auto text-sm text-muted">
             Dernier :{" "}
-            <span className="font-semibold text-zinc-100">
+            <span className="font-display font-semibold text-gold">
               {last.close.toFixed(2)} {currency}
             </span>
           </span>
@@ -341,10 +344,10 @@ export default function PriceChart({ slug }: { slug: string }) {
       </div>
 
       {/* Indicateurs */}
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-sm text-zinc-300">
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl glass px-3 py-2 text-sm text-zinc-300">
         <label className="flex items-center gap-2">
           <input type="checkbox" className={chk} checked={smaOn} onChange={(e) => setSmaOn(e.target.checked)} />
-          <span className="text-amber-400">SMA</span>
+          <span className="text-gold">SMA</span>
           <input type="number" min={2} max={200} value={smaP} onChange={(e) => setSmaP(Math.max(2, +e.target.value || 2))} className={numCls} />
         </label>
         <label className="flex items-center gap-2">
@@ -368,24 +371,24 @@ export default function PriceChart({ slug }: { slug: string }) {
         </label>
       </div>
 
-      <div ref={containerRef} style={{ height }} className="w-full rounded-lg border border-zinc-800" />
+      <div ref={containerRef} style={{ height }} className="w-full rounded-lg" />
 
       {/* Notes & état */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         {error && <span className="text-red-400">Erreur : {error}</span>}
         {candles.length === 0 && !error && (
-          <span className="text-amber-400">
+          <span className="text-gold">
             Pas encore d&apos;historique pour ce skin — il se construit au fil des relevés.
           </span>
         )}
         {hasSynthetic && firstReal && (
           <span>
             Historique avant le {new Date(firstReal.ts * 1000).toLocaleDateString("fr-FR")} ={" "}
-            <span className="text-amber-400">amorçage synthétique</span> ; données réelles ensuite.
+            <span className="text-gold">amorçage synthétique</span> ; données réelles ensuite.
           </span>
         )}
         {hasSynthetic && !firstReal && (
-          <span className="text-amber-400">
+          <span className="text-gold">
             Historique = amorçage synthétique (les vraies données arrivent via l&apos;ingestion).
           </span>
         )}

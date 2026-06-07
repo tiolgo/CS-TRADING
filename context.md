@@ -161,8 +161,11 @@ Lightweight Charts **n'embarque pas** les indicateurs → on les calcule et on l
 - Test e2e `npm run test:alerts` (validé : déclenché sur prix Steam réel). Notifs email/push = plus tard ; in-app via statut "déclenchée".
 - ⏳ À planifier : lancer `check:alerts` après chaque `ingest` (Phase 8 / scheduler).
 
-### Phase 6 — Abonnements (Stripe)
-- Free / Tier 1 (charts) / Tier 2 (alertes + avancé). Checkout + webhooks → Supabase. Feature gating.
+### Phase 6 — Abonnements (Stripe) — ✅ CODÉ (2026-06-06) · à activer avec un compte Stripe
+- Checkout (subscription) `/api/checkout` → Stripe ; webhook `/api/stripe/webhook` → `profiles.tier` (migration `04_stripe.sql`).
+- Page `/pricing` (Free / Tier 1 Pro 9€ / Tier 2 Trader 19€), boutons checkout, badge « Plan actuel ».
+- **Gating** : création d'alertes réservée au **Tier 2** (serveur 403 + UI). Inactif sans config Stripe (dégradation propre).
+- Setup à faire (compte Stripe) : cf. §Activer Stripe ci-dessous.
 
 ### Phase 7 — Landing page tape-à-l'œil — ✅ FAIT (2026-06-06)
 - Héro 3D **AK-47 doré (placeholder de primitives)** en R3F, rotation idle + **scrub au scroll** ; canvas en **sticky** dans une section 200vh (effet épinglé natif, sans GSAP pin).
@@ -175,6 +178,7 @@ Lightweight Charts **n'embarque pas** les indicateurs → on les calcule et on l
 ### Phase 8 — Temps réel & polish — ✅ TEMPS RÉEL FAIT (2026-06-06)
 - ✅ Supabase Realtime → push des nouvelles bougies vers charts ouvertes (badge ● live). Migration `supabase/03_realtime.sql`. Validé via `npm run test:realtime`.
   ⚠️ Filtre serveur `postgres_changes` KO avec PK composite → on s'abonne sans filtre et on filtre **côté client** (skin_slug/source/tf).
+- **Abonnements Stripe (Phase 6)** : `/pricing`, `/api/checkout`, `/api/stripe/webhook`, `lib/{stripe,tier}.ts`, gating alertes=Tier 2. Migration `04_stripe.sql`.
 - ✅ Adapter **CSFloat** (3e source, `lib/data/csfloat.ts`) : bouton source sur le chart + alertes. Inerte sans `CSFLOAT_API_KEY` (clé gratuite : profil CSFloat → Developer). Prix en cents → listing buy-now le moins cher. ⚠️ Ingéré par le worker local (per-item, comme Steam), pas par le cron Vercel (Skinport-only).
 - ⏳ Reste (polish) : caching, toggle de source enrichi.
 
@@ -315,6 +319,22 @@ Cron Vercel = **quotidien** (`0 3 * * *`, limite plan Hobby) → pour du 5 min :
    `https://<app>.vercel.app/api/cron?key=<CRON_SECRET>`, ou garder `npm run worker` en local.
 6. **Steam en prod** : le cron fait du **Skinport-only** (rapide). L'historique Steam se construit via le
    worker local (`npm run worker`) ou un environnement à long timeout (Steam = 3,5 s/skin, dépasse le serverless).
+
+### Activer Stripe (Phase 6) — optionnel
+Sans config Stripe, les boutons d'abonnement affichent « non configuré » (le reste marche).
+1. Compte sur stripe.com (reste en **mode test**).
+2. **Products** → créer 2 produits avec un **prix récurrent mensuel** (Tier 1, Tier 2) → copier les **Price IDs** (`price_…`).
+3. **Developers → API keys** → copier la **Secret key** (`sk_test_…`).
+4. **Developers → Webhooks → Add endpoint** :
+   - URL : `https://<app>.vercel.app/api/stripe/webhook`
+   - Events : `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - copier le **Signing secret** (`whsec_…`).
+   - *(Local : `stripe listen --forward-to localhost:3000/api/stripe/webhook` donne un whsec de dev.)*
+5. Exécuter `web/supabase/04_stripe.sql` dans Supabase.
+6. Renseigner l'env (`.env.local` **et** Vercel) : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+   `STRIPE_PRICE_TIER1`, `STRIPE_PRICE_TIER2`, `NEXT_PUBLIC_SITE_URL` (= URL Vercel en prod).
+7. Redéployer (Vercel) / redémarrer (`npm run dev`). Tester avec la carte **4242 4242 4242 4242** (date future, CVC quelconque).
+⚠️ Vrais paiements = passer Stripe en **live** + Vercel **Pro** (Hobby = non-commercial).
 
 ### ⚠️ Spécifique Next.js 16 (≠ ton training data)
 - `web/AGENTS.md` impose de **lire `web/node_modules/next/dist/docs/` avant de coder** du Next.

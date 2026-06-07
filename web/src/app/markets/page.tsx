@@ -37,6 +37,10 @@ function qstring(
   return s ? `?${s}` : "";
 }
 
+const selectCls =
+  "rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white focus:border-gold/50 focus:outline-none";
+const labelCls = "text-xs font-medium uppercase tracking-wide text-muted";
+
 export default async function MarketsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const current = {
@@ -68,120 +72,99 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
   });
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const selectCls =
-    "rounded border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none";
+  const hasFilters =
+    current.q || current.weapon || current.exterior || current.category || current.rarity || current.collection;
 
   return (
-    <div className="min-h-full bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="mb-4 text-2xl font-bold tracking-tight">Marchés</h1>
+      <main className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6">
+        <div className="mb-6">
+          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Marchés</h1>
+          <p className="mt-1 text-sm text-muted">
+            {total.toLocaleString("fr-FR")} skin{total > 1 ? "s" : ""} · page {page}/{pages}
+          </p>
+        </div>
 
-        {/* Filtres (formulaire GET natif, sans JS) */}
-        <form action="/markets" className="mb-5 flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-zinc-500">Recherche</label>
-            <input
-              name="q"
-              defaultValue={current.q}
-              placeholder="Nom du skin…"
-              className={`${selectCls} w-48`}
-            />
+        {/* Filtres */}
+        <form action="/markets" className="mb-7 flex flex-wrap items-end gap-3 rounded-2xl glass p-4">
+          <div className="flex flex-col gap-1.5">
+            <label className={labelCls}>Recherche</label>
+            <input name="q" defaultValue={current.q} placeholder="Nom du skin…" className={`${selectCls} w-48`} />
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-zinc-500">Arme</label>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelCls}>Arme</label>
             <select name="weapon" defaultValue={current.weapon ?? ""} className={selectCls}>
               <option value="">Toutes</option>
               {facets.weapons.map((w) => (
-                <option key={w} value={w}>
-                  {w}
-                </option>
+                <option key={w} value={w}>{w}</option>
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-zinc-500">Usure</label>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelCls}>Usure</label>
             <select name="exterior" defaultValue={current.exterior ?? ""} className={selectCls}>
               <option value="">Toutes</option>
               {EXTERIORS.map((e) => (
-                <option key={e} value={e}>
-                  {e}
-                </option>
+                <option key={e} value={e}>{e}</option>
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-zinc-500">Catégorie</label>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelCls}>Catégorie</label>
             <select name="category" defaultValue={current.category ?? ""} className={selectCls}>
               <option value="">Toutes</option>
               {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
+                <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </select>
           </div>
           {facets.rarities.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-zinc-500">Rareté</label>
+            <div className="flex flex-col gap-1.5">
+              <label className={labelCls}>Rareté</label>
               <select name="rarity" defaultValue={current.rarity ?? ""} className={selectCls}>
                 <option value="">Toutes</option>
                 {facets.rarities.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
+                  <option key={r} value={r}>{r}</option>
                 ))}
               </select>
             </div>
           )}
           {facets.collections.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-zinc-500">Collection</label>
+            <div className="flex flex-col gap-1.5">
+              <label className={labelCls}>Collection</label>
               <select name="collection" defaultValue={current.collection ?? ""} className={selectCls}>
                 <option value="">Toutes</option>
                 {facets.collections.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
           )}
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-zinc-500">Tri</label>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelCls}>Tri</label>
             <select name="sort" defaultValue={current.sort ?? "liquidity"} className={selectCls}>
               {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
+                <option key={s.value} value={s.value}>{s.label}</option>
               ))}
             </select>
           </div>
           <button
             type="submit"
-            className="rounded bg-amber-500 px-4 py-1.5 text-sm font-medium text-black hover:bg-amber-400"
+            className="rounded-lg bg-gold px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft"
           >
             Filtrer
           </button>
-          {(current.q ||
-            current.weapon ||
-            current.exterior ||
-            current.category ||
-            current.rarity ||
-            current.collection) && (
-            <Link href="/markets" className="px-2 py-1.5 text-sm text-zinc-400 hover:text-zinc-100">
+          {hasFilters && (
+            <Link href="/markets" className="px-2 py-2 text-sm text-muted transition-colors hover:text-white">
               Réinitialiser
             </Link>
           )}
         </form>
 
-        <p className="mb-3 text-sm text-zinc-500">
-          {total.toLocaleString("fr-FR")} skin{total > 1 ? "s" : ""} · page {page}/{pages}
-        </p>
-
         {items.length === 0 ? (
-          <p className="rounded-lg border border-zinc-800 bg-zinc-900 p-6 text-zinc-400">
-            Aucun résultat. As-tu lancé <code className="text-zinc-300">npm run catalog</code> ?
+          <p className="rounded-2xl glass p-8 text-center text-muted">
+            Aucun résultat pour ces filtres.
           </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -195,33 +178,27 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
 
         {/* Pagination */}
         {pages > 1 && (
-          <div className="mt-6 flex items-center justify-center gap-3 text-sm">
+          <div className="mt-8 flex items-center justify-center gap-3 text-sm">
             {page > 1 ? (
               <Link
                 href={`/markets${qstring(current, { page: page - 1 })}`}
-                className="rounded border border-zinc-700 px-3 py-1.5 hover:border-amber-500"
+                className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-gold/50"
               >
                 ← Précédent
               </Link>
             ) : (
-              <span className="rounded border border-zinc-800 px-3 py-1.5 text-zinc-600">
-                ← Précédent
-              </span>
+              <span className="rounded-lg border border-line/50 px-4 py-2 text-zinc-600">← Précédent</span>
             )}
-            <span className="text-zinc-500">
-              {page} / {pages}
-            </span>
+            <span className="text-muted">{page} / {pages}</span>
             {page < pages ? (
               <Link
                 href={`/markets${qstring(current, { page: page + 1 })}`}
-                className="rounded border border-zinc-700 px-3 py-1.5 hover:border-amber-500"
+                className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-gold/50"
               >
                 Suivant →
               </Link>
             ) : (
-              <span className="rounded border border-zinc-800 px-3 py-1.5 text-zinc-600">
-                Suivant →
-              </span>
+              <span className="rounded-lg border border-line/50 px-4 py-2 text-zinc-600">Suivant →</span>
             )}
           </div>
         )}

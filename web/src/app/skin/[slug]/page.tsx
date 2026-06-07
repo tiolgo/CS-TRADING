@@ -17,26 +17,27 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
   if (!skin) notFound();
 
   const [user, tier] = await Promise.all([getCurrentUser(), getCurrentTier()]);
-  // Gating : charts réservées aux inscrits — uniquement quand l'auth est active.
   const gated = isSupabaseConfigured() && !user;
   const catLabel = skin.category ? CATEGORY_LABEL[skin.category] : null;
 
   return (
-    <div className="min-h-full bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 py-6">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <main className="mx-auto max-w-5xl px-4 pb-20 pt-24 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {skin.imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={skin.imageUrl} alt="" className="h-16 w-24 object-contain" />
+              <div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl glass">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={skin.imageUrl} alt="" className="max-h-16 max-w-24 object-contain" />
+              </div>
             )}
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
                 {skin.isSpecial ? "★ " : ""}
                 {skin.weapon} | {skin.name}
               </h1>
-              <p className="text-sm text-zinc-400">
+              <p className="mt-1 text-sm text-muted">
                 {skin.exterior}
                 {catLabel ? ` · ${catLabel}` : ""}
                 {skin.rarity && (
@@ -54,29 +55,32 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
             {user && <WatchButton slug={skin.slug} />}
             {skin.price != null && (
               <div className="text-right">
-                <div className="text-xs uppercase tracking-wide text-zinc-500">Prix Skinport</div>
-                <div className="text-xl font-semibold">{skin.price.toFixed(2)} $</div>
+                <div className="text-xs uppercase tracking-wide text-muted">Prix Skinport</div>
+                <div className="font-display text-2xl font-bold text-gold">{skin.price.toFixed(2)} $</div>
               </div>
             )}
           </div>
         </div>
 
         {gated ? (
-          <div className="flex flex-col items-center gap-4 rounded-lg border border-zinc-800 bg-zinc-900 p-12 text-center">
-            <p className="text-lg font-semibold">Inscris-toi pour voir les charts</p>
-            <p className="max-w-md text-sm text-zinc-400">
-              Les charts et indicateurs sont gratuits, sur inscription.
+          <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl glass p-14 text-center">
+            <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_120%_at_50%_0%,rgba(139,92,246,0.15),transparent)]" />
+            <p className="font-display text-xl font-bold">Inscris-toi pour voir les charts</p>
+            <p className="max-w-md text-sm text-muted">
+              Les charts et indicateurs sont gratuits, sur simple inscription.
             </p>
             <Link
               href="/login"
-              className="rounded-full bg-amber-500 px-6 py-2.5 text-sm font-semibold text-black hover:bg-amber-400"
+              className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft"
             >
               Créer un compte / se connecter
             </Link>
           </div>
         ) : (
           <>
-            <PriceChart slug={skin.slug} />
+            <div className="rounded-2xl glass p-3 sm:p-4">
+              <PriceChart slug={skin.slug} />
+            </div>
             {user && (
               <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier === "tier2"} />
             )}

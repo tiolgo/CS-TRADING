@@ -39,29 +39,25 @@ export default function LoginPage() {
     }
   }
 
+  const inputCls =
+    "rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-white placeholder:text-muted focus:border-gold/50 focus:outline-none";
+
   return (
-    <div className="min-h-full bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto flex max-w-md flex-col px-4 py-16">
-        <h1 className="mb-6 text-2xl font-bold tracking-tight">
+      <main className="mx-auto flex max-w-md flex-col px-4 pb-20 pt-32">
+        <h1 className="mb-6 font-display text-3xl font-bold tracking-tight">
           {mode === "signin" ? "Connexion" : "Créer un compte"}
         </h1>
 
         {!configured ? (
-          <p className="rounded-lg border border-amber-600/40 bg-amber-500/10 p-4 text-sm text-amber-300">
+          <p className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm text-gold-soft">
             Supabase n&apos;est pas encore configuré. Renseigne <code>web/.env.local</code> et exécute{" "}
             <code>web/supabase/schema.sql</code> (voir <code>context.md</code> §8).
           </p>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-3">
-            <input
-              type="email"
-              required
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
-            />
+          <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl glass p-6">
+            <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
             <input
               type="password"
               required
@@ -69,12 +65,12 @@ export default function LoginPage() {
               placeholder="Mot de passe (6+ caractères)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
+              className={inputCls}
             />
             <button
               type="submit"
               disabled={loading}
-              className="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black hover:bg-amber-400 disabled:opacity-50"
+              className="mt-1 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft disabled:opacity-50"
             >
               {loading ? "…" : mode === "signin" ? "Se connecter" : "Créer le compte"}
             </button>
@@ -89,11 +85,9 @@ export default function LoginPage() {
               setMode(mode === "signin" ? "signup" : "signin");
               setMsg(null);
             }}
-            className="mt-6 text-sm text-zinc-400 hover:text-zinc-100"
+            className="mt-6 text-sm text-muted transition-colors hover:text-white"
           >
-            {mode === "signin"
-              ? "Pas de compte ? Créer un compte"
-              : "Déjà un compte ? Se connecter"}
+            {mode === "signin" ? "Pas de compte ? Créer un compte" : "Déjà un compte ? Se connecter"}
           </button>
         )}
       </main>

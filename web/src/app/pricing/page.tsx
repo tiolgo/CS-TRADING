@@ -15,24 +15,31 @@ export default async function PricingPage({
   const [tier, user] = await Promise.all([getCurrentTier(), getCurrentUser()]);
 
   return (
-    <div className="min-h-full bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="mb-2 text-3xl font-bold tracking-tight">Abonnements</h1>
-        <p className="mb-8 text-zinc-400">Charts gratuites sur inscription. Options avancées en payant.</p>
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
+        <div className="text-center">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Abonnements</span>
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl">Des offres simples</h1>
+          <p className="mx-auto mt-3 max-w-md text-muted">
+            Charts gratuites sur inscription. Options avancées en payant.
+          </p>
+        </div>
 
         {sp.success && (
-          <p className="mb-6 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-300">
+          <p className="mx-auto mt-8 max-w-xl rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-center text-sm text-emerald-300">
             Paiement confirmé 🎉 Ton abonnement est actif (quelques secondes peuvent être nécessaires).
           </p>
         )}
         {sp.canceled && (
-          <p className="mb-6 rounded-lg border border-zinc-700 bg-zinc-900 p-4 text-sm text-zinc-400">
+          <p className="mx-auto mt-8 max-w-xl rounded-xl glass p-4 text-center text-sm text-muted">
             Paiement annulé.
           </p>
         )}
 
-        <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
+        <div className="mt-12">
+          <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
+        </div>
       </main>
     </div>
   );

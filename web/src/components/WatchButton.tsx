@@ -40,10 +40,10 @@ export default function WatchButton({ slug }: { slug: string }) {
     <button
       onClick={toggle}
       disabled={watching == null || busy}
-      className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+      className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
         watching
-          ? "border-amber-500 bg-amber-500/10 text-amber-400"
-          : "border-zinc-600 text-zinc-300 hover:border-amber-500"
+          ? "border-gold/50 bg-gold/10 text-gold"
+          : "border-line text-zinc-300 hover:border-gold/50"
       }`}
     >
       {watching ? "★ Suivi" : "☆ Suivre"}

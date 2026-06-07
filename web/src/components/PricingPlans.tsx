@@ -30,7 +30,7 @@ const PLANS: Plan[] = [
     tagline: "/ mois",
     paid: true,
     highlight: true,
-    features: ["Tout le Gratuit", "Tous les indicateurs", "Historique étendu", "Watchlists multiples"],
+    features: ["Tous les indicateurs", "Historique étendu", "Watchlists multiples"],
   },
   {
     id: "tier2",
@@ -38,7 +38,7 @@ const PLANS: Plan[] = [
     price: "19 €",
     tagline: "/ mois",
     paid: true,
-    features: ["Tout le Pro", "Alertes de prix", "Sources avancées (CSFloat)", "Accès anticipé"],
+    features: ["Alertes de prix", "Sources avancées (CSFloat)", "Accès anticipé"],
   },
 ];
 
@@ -86,56 +86,52 @@ export default function PricingPlans({
 
   return (
     <>
-      {err && <p className="mb-4 text-sm text-red-400">{err}</p>}
-      <div className="grid items-start gap-6 sm:grid-cols-3">
+      {err && <p className="mb-4 text-center text-sm text-red-400">{err}</p>}
+      <div className="grid items-start gap-5 sm:grid-cols-3">
         {PLANS.map((p) => {
           const isCurrent = currentTier === p.id;
           return (
             <div
               key={p.id}
-              className={`rounded-2xl border p-6 ${
-                p.highlight
-                  ? "border-amber-500 bg-zinc-900 shadow-lg shadow-amber-500/10"
-                  : "border-zinc-800 bg-zinc-900"
-              }`}
+              className={`relative rounded-2xl p-7 ${p.highlight ? "glass glow-purple" : "glass"}`}
             >
               {p.highlight && (
-                <div className="mb-3 inline-block rounded-full bg-amber-500 px-3 py-0.5 text-xs font-semibold text-black">
+                <div className="absolute -top-3 left-7 rounded-full bg-purple px-3 py-0.5 text-xs font-semibold text-white">
                   Populaire
                 </div>
               )}
-              <h3 className="text-xl font-bold">{p.name}</h3>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-bold">{p.price}</span>
-                <span className="text-sm text-zinc-500">{p.tagline}</span>
+              <h3 className="font-display text-lg font-bold">{p.name}</h3>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="font-display text-4xl font-bold">{p.price}</span>
+                <span className="text-sm text-muted">{p.tagline}</span>
               </div>
-              <ul className="mt-5 space-y-2 text-sm text-zinc-300">
+              <ul className="mt-6 space-y-2.5 text-sm text-zinc-300">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <span className="text-amber-400">✓</span>
+                  <li key={f} className="flex items-start gap-2.5">
+                    <span className={p.highlight ? "text-purple-soft" : "text-gold"}>✓</span>
                     {f}
                   </li>
                 ))}
               </ul>
 
               {isCurrent ? (
-                <div className="mt-6 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-sm font-semibold text-emerald-300">
+                <div className="mt-7 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-sm font-semibold text-emerald-300">
                   Plan actuel
                 </div>
               ) : p.paid ? (
                 <button
                   onClick={() => choose(p.id as "tier1" | "tier2")}
                   disabled={busy != null}
-                  className={`mt-6 block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-colors disabled:opacity-50 ${
+                  className={`mt-7 block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-all disabled:opacity-50 ${
                     p.highlight
-                      ? "bg-amber-500 text-black hover:bg-amber-400"
-                      : "border border-zinc-600 text-zinc-200 hover:border-amber-500"
+                      ? "bg-gold text-ink hover:bg-gold-soft"
+                      : "border border-line text-white hover:border-gold/50"
                   }`}
                 >
                   {busy === p.id ? "…" : "Choisir"}
                 </button>
               ) : (
-                <div className="mt-6 px-4 py-2.5 text-center text-sm text-zinc-500">Offre de base</div>
+                <div className="mt-7 px-4 py-2.5 text-center text-sm text-muted">Offre de base</div>
               )}
             </div>
           );

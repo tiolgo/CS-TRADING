@@ -68,14 +68,15 @@ export default function AlertPanel({
     await load();
   }
 
-  const sel = "rounded border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm focus:border-amber-500 focus:outline-none";
+  const sel =
+    "rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-white focus:border-gold/50 focus:outline-none";
 
   return (
-    <div className="mt-6 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-400">Alertes de prix</h3>
+    <div className="mt-6 rounded-2xl glass p-5">
+      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Alertes de prix</h3>
 
       {!canAlert && (
-        <div className="mb-3 rounded border border-amber-600/40 bg-amber-500/10 p-3 text-sm text-amber-300">
+        <div className="mb-3 rounded-lg border border-purple/30 bg-purple/10 p-3 text-sm text-purple-soft">
           Les alertes de prix sont réservées au{" "}
           <Link href="/pricing" className="font-semibold underline">
             Tier 2
@@ -110,7 +111,7 @@ export default function AlertPanel({
         <button
           type="submit"
           disabled={busy}
-          className="rounded bg-amber-500 px-4 py-1.5 text-sm font-semibold text-black hover:bg-amber-400 disabled:opacity-50"
+          className="rounded-lg bg-gold px-4 py-1.5 text-sm font-semibold text-ink hover:bg-gold-soft disabled:opacity-50"
         >
           Créer
         </button>
@@ -118,29 +119,29 @@ export default function AlertPanel({
       </form>
 
       <ul className="mt-4 space-y-2">
-        {alerts.length === 0 && <li className="text-sm text-zinc-500">Aucune alerte sur ce skin.</li>}
+        {alerts.length === 0 && <li className="text-sm text-muted">Aucune alerte sur ce skin.</li>}
         {alerts.map((a) => (
           <li
             key={a.id}
-            className="flex flex-wrap items-center gap-3 rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm"
+            className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-sm"
           >
-            <span className="font-medium text-zinc-200">
+            <span className="font-medium text-white">
               {a.source} {a.comparator === "above" ? "≥" : "≤"} {a.threshold.toFixed(2)} $
             </span>
             {a.active ? (
               <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
             ) : (
-              <span className="rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">
+              <span className="rounded bg-gold/15 px-2 py-0.5 text-xs text-gold">
                 déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
               </span>
             )}
             <div className="ml-auto flex gap-3 text-xs">
               {!a.active && (
-                <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-amber-400 hover:underline">
+                <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-gold hover:underline">
                   Réarmer
                 </button>
               )}
-              <button onClick={() => act("DELETE", { id: a.id })} className="text-zinc-500 hover:text-red-400">
+              <button onClick={() => act("DELETE", { id: a.id })} className="text-muted hover:text-red-400">
                 Supprimer
               </button>
             </div>

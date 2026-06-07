@@ -10,6 +10,9 @@ build/
 .env.local
 .env.*.local
 
+# Assets source bruts (les sorties traitées sont dans web/public)
+/visuals
+
 # OS / éditeurs
 .DS_Store
 Thumbs.db

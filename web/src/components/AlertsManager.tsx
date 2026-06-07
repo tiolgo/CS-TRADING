@@ -25,10 +25,10 @@ export default function AlertsManager() {
     await load();
   }
 
-  if (alerts == null) return <p className="text-zinc-500">Chargement…</p>;
+  if (alerts == null) return <p className="text-muted">Chargement…</p>;
   if (alerts.length === 0)
     return (
-      <p className="text-zinc-400">
+      <p className="text-muted">
         Aucune alerte. Crée-en depuis la page d&apos;un skin (section « Alertes de prix »).
       </p>
     );
@@ -38,9 +38,9 @@ export default function AlertsManager() {
       {alerts.map((a) => (
         <li
           key={a.id}
-          className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm"
+          className="flex flex-wrap items-center gap-3 rounded-lg glass px-4 py-3 text-sm"
         >
-          <Link href={`/skin/${a.skinSlug}`} className="font-medium text-zinc-100 hover:text-amber-400">
+          <Link href={`/skin/${a.skinSlug}`} className="font-medium text-white hover:text-gold">
             {a.skinName ?? a.skinSlug}
           </Link>
           <span className="text-zinc-300">
@@ -49,17 +49,17 @@ export default function AlertsManager() {
           {a.active ? (
             <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
           ) : (
-            <span className="rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">
+            <span className="rounded bg-gold/15 px-2 py-0.5 text-xs text-gold">
               déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
             </span>
           )}
           <div className="ml-auto flex gap-3 text-xs">
             {!a.active && (
-              <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-amber-400 hover:underline">
+              <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-gold hover:underline">
                 Réarmer
               </button>
             )}
-            <button onClick={() => act("DELETE", { id: a.id })} className="text-zinc-500 hover:text-red-400">
+            <button onClick={() => act("DELETE", { id: a.id })} className="text-muted hover:text-red-400">
               Supprimer
             </button>
           </div>
