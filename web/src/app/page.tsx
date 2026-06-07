@@ -50,17 +50,11 @@ export default async function Home() {
 
         {/* 2 — LES PLUS ÉCHANGÉS */}
         <section className="pb-20">
-          <div className="flex items-end justify-between">
-            <SectionHead
-              kicker="Top liquidité"
-              title={<>Les plus <span className="text-gradient">échangés</span></>}
-              sub="Les skins avec le plus d'annonces en vente."
-            />
-            <span className="mb-7 flex items-center gap-2 text-xs text-muted">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-purple-soft" />
-              live
-            </span>
-          </div>
+          <SectionHead
+            kicker="Top liquidité"
+            title={<>Les plus <span className="text-gradient">échangés</span></>}
+            sub="Les skins avec le plus d'annonces en vente."
+          />
           <ul className="space-y-3">
             {traded.map((t, i) => (
               <li key={t.skin.slug}>
