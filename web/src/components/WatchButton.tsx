@@ -42,8 +42,8 @@ export default function WatchButton({ slug }: { slug: string }) {
       disabled={watching == null || busy}
       className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
         watching
-          ? "border-gold/50 bg-gold/10 text-gold"
-          : "border-line text-zinc-300 hover:border-gold/50"
+          ? "border-purple/50 bg-purple/10 text-accent"
+          : "border-line text-zinc-300 hover:border-purple/50"
       }`}
     >
       {watching ? "★ Suivi" : "☆ Suivre"}

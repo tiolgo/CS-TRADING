@@ -73,7 +73,7 @@ export default function SiteHeader() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Rechercher un skin (ex. Redline)…"
-              className="w-full rounded-full border border-line bg-white/5 py-2 pl-10 pr-4 text-sm text-white placeholder:text-muted backdrop-blur transition-colors focus:border-gold/50 focus:bg-white/[0.07] focus:outline-none"
+              className="w-full rounded-full border border-line bg-white/5 py-2 pl-10 pr-4 text-sm text-white placeholder:text-muted backdrop-blur transition-colors focus:border-purple/50 focus:bg-white/[0.07] focus:outline-none"
             />
           </div>
         </form>
@@ -101,7 +101,7 @@ export default function SiteHeader() {
             ) : (
               <Link
                 href="/login"
-                className="rounded-full bg-gold px-4 py-1.5 font-semibold text-ink transition-colors hover:bg-gold-soft"
+                className="rounded-full bg-white px-4 py-1.5 font-semibold text-ink transition-colors hover:bg-white/90"
               >
                 Connexion
               </Link>

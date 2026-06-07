@@ -108,7 +108,7 @@ export default function PricingPlans({
               <ul className="mt-6 space-y-2.5 text-sm text-zinc-300">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
-                    <span className={p.highlight ? "text-purple-soft" : "text-gold"}>✓</span>
+                    <span className={p.highlight ? "text-purple-soft" : "text-accent"}>✓</span>
                     {f}
                   </li>
                 ))}
@@ -124,8 +124,8 @@ export default function PricingPlans({
                   disabled={busy != null}
                   className={`mt-7 block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-all disabled:opacity-50 ${
                     p.highlight
-                      ? "bg-gold text-ink hover:bg-gold-soft"
-                      : "border border-line text-white hover:border-gold/50"
+                      ? "bg-white text-ink hover:bg-white/90"
+                      : "border border-line text-white hover:border-purple/50"
                   }`}
                 >
                   {busy === p.id ? "…" : "Choisir"}

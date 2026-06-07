@@ -40,7 +40,7 @@ export default function AlertsManager() {
           key={a.id}
           className="flex flex-wrap items-center gap-3 rounded-lg glass px-4 py-3 text-sm"
         >
-          <Link href={`/skin/${a.skinSlug}`} className="font-medium text-white hover:text-gold">
+          <Link href={`/skin/${a.skinSlug}`} className="font-medium text-white hover:text-accent">
             {a.skinName ?? a.skinSlug}
           </Link>
           <span className="text-zinc-300">
@@ -49,13 +49,13 @@ export default function AlertsManager() {
           {a.active ? (
             <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
           ) : (
-            <span className="rounded bg-gold/15 px-2 py-0.5 text-xs text-gold">
+            <span className="rounded bg-purple/15 px-2 py-0.5 text-xs text-accent">
               déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
             </span>
           )}
           <div className="ml-auto flex gap-3 text-xs">
             {!a.active && (
-              <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-gold hover:underline">
+              <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-accent hover:underline">
                 Réarmer
               </button>
             )}

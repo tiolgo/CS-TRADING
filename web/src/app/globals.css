@@ -1,19 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette — dark-first : noir / blanc / doré / violet */
-  --color-ink: #08080a; /* fond profond */
-  --color-surface: #0f0f13; /* cartes */
-  --color-surface-2: #17171d; /* surfaces élevées */
-  --color-line: rgba(255, 255, 255, 0.08); /* bordures discrètes */
-  --color-muted: #9a9aa6; /* texte secondaire */
-  --color-gold: #d4af37;
-  --color-gold-soft: #ecc977;
+  /* Palette — noir / blanc / violet (pas de doré) */
+  --color-ink: #08080a;
+  --color-surface: #101013;
+  --color-surface-2: #18181e;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --color-muted: #8e8e98;
   --color-purple: #8b5cf6;
-  --color-purple-soft: #a78bfa;
+  --color-purple-soft: #b6a2ff;
+  --color-purple-deep: #6d28d9;
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-space);
+  --font-display: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -22,18 +21,17 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  background-color: var(--color-ink);
 }
 
 body {
-  background-color: var(--color-ink);
-  color: #f4f4f6;
+  color: #f3f3f5;
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Halo ambiant violet + doré, fixé en fond */
+/* Halo ambiant violet, fixé en fond */
 body::before {
   content: "";
   position: fixed;
@@ -41,65 +39,113 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(55% 45% at 50% -8%, rgba(139, 92, 246, 0.16), transparent 70%),
-    radial-gradient(40% 40% at 92% 8%, rgba(212, 175, 55, 0.08), transparent 70%);
+    radial-gradient(50% 40% at 50% -6%, rgba(139, 92, 246, 0.18), transparent 70%),
+    radial-gradient(45% 45% at 88% 12%, rgba(109, 40, 217, 0.1), transparent 70%);
 }
 
-/* Titres : font display + tracking serré */
 .font-display {
   font-family: var(--font-display), var(--font-sans), sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
-.text-gradient-gold {
-  background: linear-gradient(180deg, #ffffff 0%, var(--color-gold-soft) 130%);
+.text-accent {
+  color: var(--color-purple-soft);
+}
+.text-gradient {
+  background: linear-gradient(110deg, #ffffff 30%, var(--color-purple-soft));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.text-gradient-purple {
-  background: linear-gradient(120deg, #ffffff, var(--color-purple-soft));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Cartes verre */
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
   border: 1px solid var(--color-line);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
 }
 
-.glow-gold {
-  box-shadow:
-    0 0 0 1px rgba(212, 175, 55, 0.25),
-    0 10px 50px -12px rgba(212, 175, 55, 0.4);
-}
 .glow-purple {
   box-shadow:
-    0 0 0 1px rgba(139, 92, 246, 0.25),
-    0 10px 55px -12px rgba(139, 92, 246, 0.45);
+    0 0 0 1px rgba(139, 92, 246, 0.22),
+    0 14px 60px -14px rgba(139, 92, 246, 0.5);
 }
 
 ::selection {
-  background: rgba(212, 175, 55, 0.32);
+  background: rgba(139, 92, 246, 0.4);
   color: #fff;
 }
 
-/* Scrollbar discrète */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a31 transparent;
+  scrollbar-color: #26262e transparent;
 }
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #2a2a31;
+  background: #26262e;
   border-radius: 9999px;
+}
+
+/* Curseur custom (desktop, pointeur fin uniquement) */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  border-radius: 9999px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  margin: -3px 0 0 -3px;
+}
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, opacity 0.25s ease;
+}
+
+.cursor-ring.is-active {
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: none;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

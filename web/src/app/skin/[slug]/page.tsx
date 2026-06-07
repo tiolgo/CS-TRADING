@@ -56,7 +56,7 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
             {skin.price != null && (
               <div className="text-right">
                 <div className="text-xs uppercase tracking-wide text-muted">Prix Skinport</div>
-                <div className="font-display text-2xl font-bold text-gold">{skin.price.toFixed(2)} $</div>
+                <div className="font-display text-2xl font-bold text-accent">{skin.price.toFixed(2)} $</div>
               </div>
             )}
           </div>
@@ -71,7 +71,7 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
             </p>
             <Link
               href="/login"
-              className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft"
+              className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
             >
               Créer un compte / se connecter
             </Link>

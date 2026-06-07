@@ -40,7 +40,7 @@ export default function LoginPage() {
   }
 
   const inputCls =
-    "rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-white placeholder:text-muted focus:border-gold/50 focus:outline-none";
+    "rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-white placeholder:text-muted focus:border-purple/50 focus:outline-none";
 
   return (
     <div className="min-h-screen text-white">
@@ -51,7 +51,7 @@ export default function LoginPage() {
         </h1>
 
         {!configured ? (
-          <p className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm text-gold-soft">
+          <p className="rounded-xl border border-purple/30 bg-purple/10 p-4 text-sm text-purple-soft">
             Supabase n&apos;est pas encore configuré. Renseigne <code>web/.env.local</code> et exécute{" "}
             <code>web/supabase/schema.sql</code> (voir <code>context.md</code> §8).
           </p>
@@ -70,7 +70,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft disabled:opacity-50"
+              className="mt-1 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90 disabled:opacity-50"
             >
               {loading ? "…" : mode === "signin" ? "Se connecter" : "Créer le compte"}
             </button>

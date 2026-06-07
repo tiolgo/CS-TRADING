@@ -69,7 +69,7 @@ export default function AlertPanel({
   }
 
   const sel =
-    "rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-white focus:border-gold/50 focus:outline-none";
+    "rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-white focus:border-purple/50 focus:outline-none";
 
   return (
     <div className="mt-6 rounded-2xl glass p-5">
@@ -111,7 +111,7 @@ export default function AlertPanel({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-gold px-4 py-1.5 text-sm font-semibold text-ink hover:bg-gold-soft disabled:opacity-50"
+          className="rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-ink hover:bg-white/90 disabled:opacity-50"
         >
           Créer
         </button>
@@ -131,13 +131,13 @@ export default function AlertPanel({
             {a.active ? (
               <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
             ) : (
-              <span className="rounded bg-gold/15 px-2 py-0.5 text-xs text-gold">
+              <span className="rounded bg-purple/15 px-2 py-0.5 text-xs text-accent">
                 déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
               </span>
             )}
             <div className="ml-auto flex gap-3 text-xs">
               {!a.active && (
-                <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-gold hover:underline">
+                <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-accent hover:underline">
                   Réarmer
                 </button>
               )}

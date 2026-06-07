@@ -12,7 +12,7 @@ export default function SkinCard({ skin }: { skin: CatalogSkin }) {
   return (
     <Link
       href={`/skin/${skin.slug}`}
-      className="group relative flex items-center gap-3 overflow-hidden rounded-xl glass p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40"
+      className="group relative flex items-center gap-3 overflow-hidden rounded-xl glass p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-purple/40"
       style={skin.rarityColor ? { borderLeft: `3px solid ${skin.rarityColor}` } : undefined}
     >
       <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-black/40">
@@ -37,7 +37,7 @@ export default function SkinCard({ skin }: { skin: CatalogSkin }) {
       </div>
 
       <div className="shrink-0 text-right">
-        <div className="font-display text-sm font-semibold text-gold">
+        <div className="font-display text-sm font-semibold text-accent">
           {skin.price != null ? `${skin.price.toFixed(2)} $` : "—"}
         </div>
         {skin.quantity != null && <div className="text-xs text-muted">{skin.quantity} en vente</div>}

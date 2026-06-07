@@ -184,7 +184,7 @@ export default function PriceChart({ slug }: { slug: string }) {
     }
     if (smaOn) {
       indRef.current.sma = track(
-        chart.addSeries(LineSeries, { color: "#d4af37", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
+        chart.addSeries(LineSeries, { color: "#b6a2ff", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
       );
     }
 
@@ -310,10 +310,10 @@ export default function PriceChart({ slug }: { slug: string }) {
 
   const btn = (active: boolean) =>
     `px-3 py-1 rounded text-sm font-medium transition-colors ${
-      active ? "bg-gold text-ink" : "bg-white/5 text-muted hover:bg-white/10"
+      active ? "bg-white text-ink" : "bg-white/5 text-muted hover:bg-white/10"
     }`;
   const numCls = "w-14 rounded border border-line bg-surface-2 px-2 py-1 text-white";
-  const chk = "accent-[#d4af37]";
+  const chk = "accent-[#b6a2ff]";
 
   return (
     <div className="w-full">
@@ -336,7 +336,7 @@ export default function PriceChart({ slug }: { slug: string }) {
         {last && (
           <span className="ml-auto text-sm text-muted">
             Dernier :{" "}
-            <span className="font-display font-semibold text-gold">
+            <span className="font-display font-semibold text-accent">
               {last.close.toFixed(2)} {currency}
             </span>
           </span>
@@ -347,7 +347,7 @@ export default function PriceChart({ slug }: { slug: string }) {
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl glass px-3 py-2 text-sm text-zinc-300">
         <label className="flex items-center gap-2">
           <input type="checkbox" className={chk} checked={smaOn} onChange={(e) => setSmaOn(e.target.checked)} />
-          <span className="text-gold">SMA</span>
+          <span className="text-accent">SMA</span>
           <input type="number" min={2} max={200} value={smaP} onChange={(e) => setSmaP(Math.max(2, +e.target.value || 2))} className={numCls} />
         </label>
         <label className="flex items-center gap-2">
@@ -377,18 +377,18 @@ export default function PriceChart({ slug }: { slug: string }) {
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         {error && <span className="text-red-400">Erreur : {error}</span>}
         {candles.length === 0 && !error && (
-          <span className="text-gold">
-            Pas encore d&apos;historique pour ce skin — il se construit au fil des relevés.
+          <span className="text-accent">
+            Pas encore d&apos;historique pour ce skin. Il se construit au fil des relevés.
           </span>
         )}
         {hasSynthetic && firstReal && (
           <span>
             Historique avant le {new Date(firstReal.ts * 1000).toLocaleDateString("fr-FR")} ={" "}
-            <span className="text-gold">amorçage synthétique</span> ; données réelles ensuite.
+            <span className="text-accent">amorçage synthétique</span> ; données réelles ensuite.
           </span>
         )}
         {hasSynthetic && !firstReal && (
-          <span className="text-gold">
+          <span className="text-accent">
             Historique = amorçage synthétique (les vraies données arrivent via l&apos;ingestion).
           </span>
         )}

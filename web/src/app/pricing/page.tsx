@@ -19,7 +19,7 @@ export default async function PricingPage({
       <SiteHeader />
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
         <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Abonnements</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Abonnements</span>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl">Des offres simples</h1>
           <p className="mx-auto mt-3 max-w-md text-muted">
             Charts gratuites sur inscription. Options avancées en payant.

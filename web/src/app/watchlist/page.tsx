@@ -40,7 +40,7 @@ export default async function WatchlistPage() {
         <p className="mb-4 text-muted">Connecte-toi pour gérer ta watchlist.</p>
         <Link
           href="/login"
-          className="rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft"
+          className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
         >
           Connexion
         </Link>

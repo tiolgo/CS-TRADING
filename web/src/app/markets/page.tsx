@@ -38,7 +38,7 @@ function qstring(
 }
 
 const selectCls =
-  "rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white focus:border-gold/50 focus:outline-none";
+  "rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white focus:border-purple/50 focus:outline-none";
 const labelCls = "text-xs font-medium uppercase tracking-wide text-muted";
 
 export default async function MarketsPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -151,7 +151,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-gold px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-gold-soft"
+            className="rounded-lg bg-white px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
           >
             Filtrer
           </button>
@@ -182,7 +182,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
             {page > 1 ? (
               <Link
                 href={`/markets${qstring(current, { page: page - 1 })}`}
-                className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-gold/50"
+                className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-purple/50"
               >
                 ← Précédent
               </Link>
@@ -193,7 +193,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
             {page < pages ? (
               <Link
                 href={`/markets${qstring(current, { page: page + 1 })}`}
-                className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-gold/50"
+                className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-purple/50"
               >
                 Suivant →
               </Link>
