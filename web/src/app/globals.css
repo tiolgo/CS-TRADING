@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette — noir / blanc / violet (pas de doré) */
+  /* Palette — noir / blanc / violet */
   --color-ink: #08080a;
   --color-surface: #101013;
   --color-surface-2: #18181e;
@@ -39,8 +39,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(50% 40% at 50% -6%, rgba(139, 92, 246, 0.18), transparent 70%),
-    radial-gradient(45% 45% at 88% 12%, rgba(109, 40, 217, 0.1), transparent 70%);
+    radial-gradient(50% 40% at 50% -6%, rgba(139, 92, 246, 0.16), transparent 70%),
+    radial-gradient(45% 45% at 88% 12%, rgba(109, 40, 217, 0.09), transparent 70%);
 }
 
 .font-display {
@@ -86,51 +86,6 @@ body::before {
 *::-webkit-scrollbar-thumb {
   background: #26262e;
   border-radius: 9999px;
-}
-
-/* Curseur custom (desktop, pointeur fin uniquement) */
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  border-radius: 9999px;
-  pointer-events: none;
-  mix-blend-mode: difference;
-  will-change: transform;
-}
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  background: #fff;
-  margin: -3px 0 0 -3px;
-}
-.cursor-ring {
-  width: 36px;
-  height: 36px;
-  margin: -18px 0 0 -18px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, opacity 0.25s ease;
-}
-
-.cursor-ring.is-active {
-  width: 58px;
-  height: 58px;
-  margin: -29px 0 0 -29px;
-  opacity: 0.5;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body {
-    cursor: none;
-  }
-}
-@media (hover: none), (pointer: coarse) {
-  .cursor-dot,
-  .cursor-ring {
-    display: none;
-  }
 }
 
 /* Lenis smooth scroll */

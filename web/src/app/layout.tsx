@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
-import CustomCursor from "@/components/CustomCursor";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const bricolage = Bricolage_Grotesque({
@@ -30,7 +29,6 @@ export default function RootLayout({
     >
       <body className="min-h-full">
         <SmoothScroll />
-        <CustomCursor />
         {children}
       </body>
     </html>
