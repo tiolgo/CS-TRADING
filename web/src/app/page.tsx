@@ -1,4 +1,3 @@
-import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
 import BuzzCard from "@/components/BuzzCard";
@@ -38,33 +37,15 @@ export default async function Home() {
 
       <main className="mx-auto max-w-5xl px-4 sm:px-6">
         {/* 1 — HERO */}
-        <section className="flex flex-col items-center pb-20 pt-40 text-center">
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-4 py-1.5 text-xs font-medium text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-purple-soft shadow-[0_0_10px_2px_rgba(182,162,255,0.6)]" />
-            cschart.com
-          </span>
-          <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
-            La meilleure plateforme de <span className="text-gradient">charting</span>
-            <br className="hidden sm:block" /> pour les skins Counter-Strike 2.
-          </h1>
-          <p className="mt-6 max-w-xl text-base text-muted sm:text-lg">
-            Suis les prix, analyse les tendances et reçois des alertes sur tes skins préférés,
-            comme sur une vraie plateforme de trading.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/markets"
-              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition-transform hover:scale-[1.03]"
-            >
-              Explorer les marchés
-            </Link>
-            <Link
-              href="#tarifs"
-              className="rounded-full border border-line bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-purple-soft/60"
-            >
-              Voir les offres
-            </Link>
+        <section className="relative flex min-h-[78vh] flex-col items-center justify-center px-4 pt-20 text-center">
+          <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
+            <div className="hero-glow h-[34rem] w-[34rem] rounded-full bg-purple/25 blur-[130px]" />
           </div>
+          <h1 className="hero-title font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[7rem]">
+            Le charting des skins
+            <br />
+            <span className="hero-accent whitespace-nowrap">Counter-Strike 2</span>
+          </h1>
         </section>
 
         {/* 2 — LES PLUS ÉCHANGÉS */}

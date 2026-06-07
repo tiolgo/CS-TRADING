@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette — noir / blanc / violet */
-  --color-ink: #08080a;
+  /* Palette — noir / blanc / violet vif */
+  --color-ink: #060608;
   --color-surface: #101013;
   --color-surface-2: #18181e;
-  --color-line: rgba(255, 255, 255, 0.09);
-  --color-muted: #8e8e98;
-  --color-purple: #8b5cf6;
-  --color-purple-soft: #b6a2ff;
-  --color-purple-deep: #6d28d9;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-muted: #9a9aa6;
+  --color-purple: #a855f7;
+  --color-purple-soft: #c4b5fd;
+  --color-purple-deep: #7c3aed;
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-bricolage);
+  --font-display: "Clash Display", var(--font-inter), sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -25,13 +25,13 @@ html {
 }
 
 body {
-  color: #f3f3f5;
+  color: #f4f4f6;
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Halo ambiant violet, fixé en fond */
+/* Halo ambiant violet (plus présent) */
 body::before {
   content: "";
   position: fixed;
@@ -39,39 +39,71 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(50% 40% at 50% -6%, rgba(139, 92, 246, 0.16), transparent 70%),
-    radial-gradient(45% 45% at 88% 12%, rgba(109, 40, 217, 0.09), transparent 70%);
+    radial-gradient(55% 45% at 50% -8%, rgba(168, 85, 247, 0.22), transparent 70%),
+    radial-gradient(45% 45% at 90% 10%, rgba(124, 58, 237, 0.12), transparent 70%);
 }
 
 .font-display {
-  font-family: var(--font-display), var(--font-sans), sans-serif;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .text-accent {
   color: var(--color-purple-soft);
 }
 .text-gradient {
-  background: linear-gradient(110deg, #ffffff 30%, var(--color-purple-soft));
+  background: linear-gradient(110deg, #ffffff 20%, var(--color-purple-soft));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+/* Titre hero : dégradé animé + halo lumineux */
+.hero-accent {
+  background: linear-gradient(100deg, #c4b5fd, #a855f7, #f5d0fe, #a855f7);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 7s linear infinite;
+}
+.hero-title {
+  text-shadow: 0 0 50px rgba(168, 85, 247, 0.35);
+}
+.hero-glow {
+  animation: glowPulse 7s ease-in-out infinite;
+}
+@keyframes sheen {
+  to {
+    background-position: 200% center;
+  }
+}
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.12);
+  }
+}
+
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
   border: 1px solid var(--color-line);
   backdrop-filter: blur(14px);
 }
 
 .glow-purple {
   box-shadow:
-    0 0 0 1px rgba(139, 92, 246, 0.22),
-    0 14px 60px -14px rgba(139, 92, 246, 0.5);
+    0 0 0 1px rgba(168, 85, 247, 0.3),
+    0 18px 70px -16px rgba(168, 85, 247, 0.6);
 }
 
 ::selection {
-  background: rgba(139, 92, 246, 0.4);
+  background: rgba(168, 85, 247, 0.45);
   color: #fff;
 }
 
@@ -106,5 +138,9 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .hero-accent,
+  .hero-glow {
+    animation: none;
   }
 }
