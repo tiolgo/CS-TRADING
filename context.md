@@ -198,6 +198,27 @@ Lightweight Charts **n'embarque pas** les indicateurs → on les calcule et on l
 
 ---
 
+## 6 bis. UI & page d'accueil (refonte — à jour 2026-06-07)
+- **Marque** : cschart.com (logo détouré `web/public/logo.png`). **Thème** : noir / blanc / **violet** (PAS de doré).
+  Tokens dans `globals.css` (ink/surface/line/muted/purple/purple-soft, classes `.glass`, `.glow-purple`, `.text-gradient`, `.text-accent`).
+  Fonts : **Bricolage Grotesque** (display) + **Inter** (texte). **Lenis** smooth scroll (`SmoothScroll.tsx`).
+- ⚠️ **Pas de scrubbing / pas de 3D / pas de curseur custom** (retirés). Règles d'écriture : **pas d'em-dash « — »** dans les copies (ça fait IA).
+- **Page d'accueil = 5 sections** (`app/page.tsx`, dynamic, auto-refresh 60s via `HomeAutoRefresh`) :
+  1. **Hero** titre simple ("La meilleure plateforme de charting pour les skins CS2").
+  2. **Les plus échangés** : top 5 par liquidité (`getTop("liquidity")`), ligne `SkinRow` (image + infos + **sparkline violette** + prix + variation).
+  3. **Les plus chers** : top 5 par prix (`getTop("price_desc")`).
+  4. **Le buzz** : posts Reddit (`BuzzCard`), voir sources ci-dessous.
+  5. **Tarifs** (`PricingPlans`).
+- **Sparkline** (`components/Sparkline.tsx`) : vraie série si skin suivi, sinon aperçu synthétique déterministe (`lib/spark.ts`).
+
+### Sources de données GRATUITES (rappel + nouveautés)
+- Prix : Skinport `/v1/items` (primaire), Steam priceoverview, CSFloat (clé gratuite, en attente côté user).
+- **Enrichissement catalogue** (image/rareté/collection) : dataset **ByMykel/CSGO-API** (gratuit, GitHub raw).
+  👉 Piste « nouveaux skins / nouveaux cases » : **diff de ce dataset** dans le temps (apparition de nouvelles entrées) — gratuit, à faire.
+- **Buzz / drops / patterns spéciaux** : **flux RSS Reddit** `https://www.reddit.com/r/<sub>/top.rss?t=week` (GRATUIT, sans clé).
+  ⚠️ Le `.json` de Reddit est bloqué (403) ; le **.rss fonctionne (200)** et est déjà trié par upvotes. Subs : `csgomarketforum`, `GlobalOffensiveTrade`.
+  Implémenté dans `lib/reddit.ts` (parse Atom au regex, cache mémoire 10 min). Pas d'API X (payante) → abandonnée.
+
 ## 7. Glossaire rapide
 - **OHLC** : Open/High/Low/Close — les 4 valeurs d'une bougie.
 - **Float / usure** : valeur 0–1 qui détermine l'exterior (Factory New → Battle-Scarred).

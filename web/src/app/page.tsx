@@ -1,11 +1,11 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
-import TweetCard from "@/components/TweetCard";
+import BuzzCard from "@/components/BuzzCard";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
 import { getTop } from "@/lib/home";
-import { topTweets } from "@/lib/tweets";
+import { fetchBuzz } from "@/lib/reddit";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -23,13 +23,13 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 }
 
 export default async function Home() {
-  const [traded, expensive, tier, user] = await Promise.all([
+  const [traded, expensive, buzz, tier, user] = await Promise.all([
     getTop("liquidity", 5),
     getTop("price_desc", 5),
+    fetchBuzz(6),
     getCurrentTier(),
     getCurrentUser(),
   ]);
-  const tweets = topTweets(5);
 
   return (
     <div className="min-h-screen text-white">
@@ -109,14 +109,20 @@ export default async function Home() {
         <section className="pb-20">
           <SectionHead
             kicker="Le buzz"
-            title={<>Ça parle sur <span className="text-gradient">X</span></>}
-            sub="Les posts les plus likés sur les skins et les gros échanges."
+            title={<>Ça bouge sur <span className="text-gradient">Reddit</span></>}
+            sub="Les posts skins les plus populaires de la semaine."
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {tweets.map((t) => (
-              <TweetCard key={t.id} t={t} />
-            ))}
-          </div>
+          {buzz.length === 0 ? (
+            <p className="rounded-2xl glass p-6 text-center text-sm text-muted">
+              Buzz indisponible pour le moment.
+            </p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {buzz.map((p) => (
+                <BuzzCard key={p.id} post={p} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* 5 — TARIFS */}
