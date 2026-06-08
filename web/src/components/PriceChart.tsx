@@ -5,6 +5,7 @@ import {
   createChart,
   CandlestickSeries,
   LineSeries,
+  HistogramSeries,
   ColorType,
   LineStyle,
   type IChartApi,
@@ -66,6 +67,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const volRef = useRef<ISeriesApi<"Histogram"> | null>(null);
 
   // Séries d'indicateurs recréées à chaque changement de structure.
   const indRef = useRef<{
@@ -131,11 +133,21 @@ export default function PriceChart({ slug }: { slug: string }) {
       wickUpColor: "#26a69a",
       wickDownColor: "#ef5350",
     });
+
+    // Histogramme de liquidité (annonces en vente) au bas du pane des prix.
+    volRef.current = chart.addSeries(HistogramSeries, {
+      priceFormat: { type: "volume" },
+      priceScaleId: "vol",
+      color: "rgba(124,124,143,0.4)",
+    });
+    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
+
     chartRef.current = chart;
     return () => {
       chart.remove();
       chartRef.current = null;
       candleRef.current = null;
+      volRef.current = null;
       indRef.current = {};
       createdRef.current = [];
     };
@@ -248,6 +260,18 @@ export default function PriceChart({ slug }: { slug: string }) {
     candleSeries.setData(
       candles.map((c) => ({ time: c.ts as UTCTimestamp, open: c.open, high: c.high, low: c.low, close: c.close })),
     );
+
+    if (volRef.current) {
+      volRef.current.setData(
+        candles
+          .filter((c) => c.volume != null)
+          .map((c) => ({
+            time: c.ts as UTCTimestamp,
+            value: c.volume as number,
+            color: c.close >= c.open ? "rgba(38,166,154,0.4)" : "rgba(239,83,80,0.4)",
+          })),
+      );
+    }
 
     const toLine = (arr: (number | null)[]): LinePoint[] =>
       candles

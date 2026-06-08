@@ -79,6 +79,7 @@ export async function runMarketIngest(): Promise<MarketIngestResult> {
     seen.add(slug);
     items++;
     const price = it.price;
+    const qty = it.quantity ?? null; // liquidité = nb d'annonces en vente, stockée comme "volume"
     const st = state.get(slug);
     const priceChanged = !st || st.last_price == null || Math.abs(st.last_price - price) > 1e-9;
     const newDay = !st || st.day_ts !== dayTs;
@@ -90,13 +91,13 @@ export async function runMarketIngest(): Promise<MarketIngestResult> {
       const dLow = newDay ? price : Math.min(st!.day_low ?? price, price);
 
       candleRows.push(
-        { skin_slug: slug, source: "skinport", timeframe: "1h", ts: hourTs, open: price, high: price, low: price, close: price, synthetic: false },
-        { skin_slug: slug, source: "skinport", timeframe: "1d", ts: dayTs, open: dOpen, high: dHigh, low: dLow, close: price, synthetic: false },
+        { skin_slug: slug, source: "skinport", timeframe: "1h", ts: hourTs, open: price, high: price, low: price, close: price, volume: qty, synthetic: false },
+        { skin_slug: slug, source: "skinport", timeframe: "1d", ts: dayTs, open: dOpen, high: dHigh, low: dLow, close: price, volume: qty, synthetic: false },
       );
       stateRows.push({ skin_slug: slug, last_price: price, day_ts: dayTs, day_open: dOpen, day_high: dHigh, day_low: dLow, updated_at: ts });
     } else if (newDay) {
       // Prix inchangé mais nouveau jour : on ouvre la bougie du jour (continuité de la courbe).
-      candleRows.push({ skin_slug: slug, source: "skinport", timeframe: "1d", ts: dayTs, open: price, high: price, low: price, close: price, synthetic: false });
+      candleRows.push({ skin_slug: slug, source: "skinport", timeframe: "1d", ts: dayTs, open: price, high: price, low: price, close: price, volume: qty, synthetic: false });
       stateRows.push({ skin_slug: slug, last_price: price, day_ts: dayTs, day_open: price, day_high: price, day_low: price, updated_at: ts });
     }
   }
