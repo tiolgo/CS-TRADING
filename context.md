@@ -219,6 +219,16 @@ Lightweight Charts **n'embarque pas** les indicateurs → on les calcule et on l
   ⚠️ Le `.json` de Reddit est bloqué (403) ; le **.rss fonctionne (200)** et est déjà trié par upvotes. Subs : `csgomarketforum`, `GlobalOffensiveTrade`.
   Implémenté dans `lib/reddit.ts` (parse Atom au regex, cache mémoire 10 min). Pas d'API X (payante) → abandonnée.
 
+### Stratégie data / moat (décidée 2026-06-08)
+- On **bâtit notre propre base de prix** = le moat (l'historique ne se rachète pas rétroactivement à bas prix).
+- **Timeframes : 1h + 1d uniquement** (5 min abandonné : trop de skins sans transaction = doublons inutiles).
+- **Maintien GRATUIT** : `lib/market.ts runMarketIngest()` = **1 appel Skinport** (tout le catalogue) → bougies 1h+1d
+  de chaque skin, en **changes-only** (table `price_state` : on n'écrit que si le prix bouge ; 1 bougie 1d/jour pour la continuité).
+- Lancement : `npm run market` (manuel) ou **cron horaire** `/api/cron/market` (protégé `CRON_SECRET`). Migration `supabase/05_market_state.sql`.
+- **Coût** : 1h+1d pour ~25k skins remplit le free tier en ~semaines → **Supabase Pro ~25 $/mois** (accepté). `getTop` lit les vraies bougies dès qu'elles existent.
+- **Passé (optionnel, payant)** : [csmarketapi](https://csmarketapi.com/) a ~11 ans d'historique (journalier). 1M req/mois = largement assez pour **seeder une fois** (~50k requêtes), puis résilier. Prix par item (pas de bulk) → uniquement pour le seed, pas le maintien.
+- Steam/CSFloat = 5 min sur les skins « chauds » uniquement (par item, rate-limités).
+
 ## 7. Glossaire rapide
 - **OHLC** : Open/High/Low/Close — les 4 valeurs d'une bougie.
 - **Float / usure** : valeur 0–1 qui détermine l'exterior (Factory New → Battle-Scarred).
