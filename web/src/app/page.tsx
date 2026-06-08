@@ -1,10 +1,8 @@
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
-import BuzzCard from "@/components/BuzzCard";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
 import { getTop } from "@/lib/home";
-import { fetchBuzz } from "@/lib/reddit";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -22,10 +20,9 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 }
 
 export default async function Home() {
-  const [traded, expensive, buzz, tier, user] = await Promise.all([
+  const [traded, expensive, tier, user] = await Promise.all([
     getTop("liquidity", 5),
     getTop("price_desc", 5),
-    fetchBuzz(6),
     getCurrentTier(),
     getCurrentUser(),
   ]);
@@ -80,27 +77,7 @@ export default async function Home() {
           </ul>
         </section>
 
-        {/* 4 — BUZZ / TWEETS */}
-        <section className="pb-20">
-          <SectionHead
-            kicker="Le buzz"
-            title={<>Ça bouge sur <span className="text-gradient">Reddit</span></>}
-            sub="Les posts skins les plus populaires de la semaine."
-          />
-          {buzz.length === 0 ? (
-            <p className="rounded-2xl glass p-6 text-center text-sm text-muted">
-              Buzz indisponible pour le moment.
-            </p>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {buzz.map((p) => (
-                <BuzzCard key={p.id} post={p} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* 5 — TARIFS */}
+        {/* 4 — TARIFS */}
         <section id="tarifs" className="py-24">
           <SectionHead
             kicker="Abonnements"
