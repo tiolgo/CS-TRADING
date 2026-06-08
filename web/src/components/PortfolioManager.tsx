@@ -64,6 +64,11 @@ export default function PortfolioManager() {
   const [err, setErr] = useState<string | null>(null);
   const pickRef = useRef<HTMLDivElement>(null);
 
+  // import Steam
+  const [steamId, setSteamId] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+
   async function load() {
     try {
       const res = await fetch("/api/portfolio", { cache: "no-store" });
@@ -138,6 +143,31 @@ export default function PortfolioManager() {
       body: JSON.stringify({ id }),
     });
     await load();
+  }
+
+  async function importSteam() {
+    if (!steamId.trim()) return;
+    setImporting(true);
+    setImportMsg(null);
+    try {
+      const res = await fetch("/api/portfolio/import-steam", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ steamId }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        setImportMsg(d.error ?? "Erreur");
+        return;
+      }
+      setImportMsg(
+        `${d.imported} skin(s) importé(s)${d.alreadyOwned ? ` · ${d.alreadyOwned} déjà présent(s)` : ""}.`,
+      );
+      setSteamId("");
+      await load();
+    } finally {
+      setImporting(false);
+    }
   }
 
   const inputCls =
@@ -226,6 +256,34 @@ export default function PortfolioManager() {
           </button>
         </div>
         {err && <p className="mt-2 text-sm text-red-400">{err}</p>}
+      </div>
+
+      {/* Import Steam */}
+      <div className="rounded-2xl glass p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[220px] flex-1">
+            <label className="text-xs font-medium uppercase tracking-wide text-muted">
+              Importer depuis Steam
+            </label>
+            <input
+              value={steamId}
+              onChange={(e) => setSteamId(e.target.value)}
+              placeholder="SteamID64 ou URL du profil…"
+              className={`mt-1 w-full ${inputCls}`}
+            />
+          </div>
+          <button
+            onClick={importSteam}
+            disabled={!steamId.trim() || importing}
+            className="rounded-full border border-line px-5 py-2 text-sm font-semibold text-white transition-colors hover:border-purple/50 disabled:opacity-40"
+          >
+            {importing ? "Import…" : "Importer l'inventaire"}
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Ton inventaire CS2 doit être public. Le prix d&apos;achat n&apos;est pas importé (Steam ne le fournit pas).
+        </p>
+        {importMsg && <p className="mt-1 text-sm text-accent">{importMsg}</p>}
       </div>
 
       {/* Positions */}
