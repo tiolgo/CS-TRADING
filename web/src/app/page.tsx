@@ -2,7 +2,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
-import { getTop } from "@/lib/home";
+import { getTop, getMovers } from "@/lib/home";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -20,9 +20,11 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 }
 
 export default async function Home() {
-  const [traded, expensive, tier, user] = await Promise.all([
+  const [traded, expensive, gainers, losers, tier, user] = await Promise.all([
     getTop("liquidity", 5),
     getTop("price_desc", 5),
+    getMovers("up", 5),
+    getMovers("down", 5),
     getCurrentTier(),
     getCurrentUser(),
   ]);
@@ -45,7 +47,43 @@ export default async function Home() {
           </h1>
         </section>
 
-        {/* 2 — LES PLUS ÉCHANGÉS */}
+        {/* 2 — TOP MOUVEMENTS DU JOUR */}
+        {(gainers.length > 0 || losers.length > 0) && (
+          <section className="grid gap-x-8 gap-y-10 pb-20 lg:grid-cols-2">
+            {gainers.length > 0 && (
+              <div>
+                <SectionHead
+                  kicker="Aujourd'hui"
+                  title={<>Top <span className="text-gradient">hausses</span></>}
+                />
+                <ul className="space-y-3">
+                  {gainers.map((t, i) => (
+                    <li key={t.skin.slug}>
+                      <SkinRow item={t} rank={i + 1} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {losers.length > 0 && (
+              <div>
+                <SectionHead
+                  kicker="Aujourd'hui"
+                  title={<>Top <span className="text-gradient">baisses</span></>}
+                />
+                <ul className="space-y-3">
+                  {losers.map((t, i) => (
+                    <li key={t.skin.slug}>
+                      <SkinRow item={t} rank={i + 1} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 3 — LES PLUS ÉCHANGÉS */}
         <section className="pb-20">
           <SectionHead
             kicker="Top liquidité"

@@ -1,4 +1,6 @@
 import { getRepository } from "./store/repository";
+import { createSupabaseAdmin } from "./supabase/admin";
+import { isSupabaseAdminConfigured } from "./supabase/config";
 import { syntheticSeries } from "./spark";
 import type { CatalogSkin } from "./types";
 
@@ -30,6 +32,29 @@ export async function getTop(sort: "liquidity" | "price_desc", limit = 5): Promi
 
     const change = ((series[series.length - 1] - series[0]) / series[0]) * 100;
     out.push({ skin, series, change });
+  }
+  return out;
+}
+
+/**
+ * Top hausses / baisses du jour (variation intraday via la fonction SQL `top_movers`).
+ * Supabase requis (sinon liste vide → la section est masquée).
+ */
+export async function getMovers(dir: "up" | "down", limit = 5): Promise<TopItem[]> {
+  if (!isSupabaseAdminConfigured()) return [];
+  const db = createSupabaseAdmin();
+  const { data, error } = await db.rpc("top_movers", { p_dir: dir, p_limit: limit });
+  if (error || !data) return [];
+
+  const repo = getRepository();
+  const out: TopItem[] = [];
+  for (const row of data as { slug: string; change_pct: number }[]) {
+    const skin = await repo.getCatalogSkin(row.slug);
+    if (!skin) continue;
+    const h = await repo.getCandles(skin.slug, "skinport", "1h");
+    const series =
+      h.length >= 2 ? h.slice(-32).map((c) => c.close) : syntheticSeries(skin.slug, skin.price ?? 1, 32);
+    out.push({ skin, series, change: row.change_pct });
   }
   return out;
 }
