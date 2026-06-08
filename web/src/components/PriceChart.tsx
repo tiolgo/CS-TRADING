@@ -10,6 +10,7 @@ import {
   LineStyle,
   type IChartApi,
   type ISeriesApi,
+  type IPriceLine,
   type UTCTimestamp,
 } from "lightweight-charts";
 import { sma, rsi, bollinger, stochastic } from "@/lib/indicators";
@@ -68,6 +69,8 @@ export default function PriceChart({ slug }: { slug: string }) {
   const chartRef = useRef<IChartApi | null>(null);
   const candleRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const toolRef = useRef<"none" | "hline">("none");
+  const priceLinesRef = useRef<IPriceLine[]>([]);
 
   // Séries d'indicateurs recréées à chaque changement de structure.
   const indRef = useRef<{
@@ -92,6 +95,10 @@ export default function PriceChart({ slug }: { slug: string }) {
   const [live, setLive] = useState(false);
   const [indicOpen, setIndicOpen] = useState(false);
   const [baseH, setBaseH] = useState(600);
+  const [winH, setWinH] = useState(900);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [tool, setTool] = useState<"none" | "hline">("none");
+  const [legend, setLegend] = useState<{ o: number; h: number; l: number; c: number } | null>(null);
 
   // Réglages indicateurs
   const [smaOn, setSmaOn] = useState(true);
@@ -141,6 +148,35 @@ export default function PriceChart({ slug }: { slug: string }) {
       color: "rgba(124,124,143,0.4)",
     });
     chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
+
+    // Légende OHLC au survol (crosshair).
+    chart.subscribeCrosshairMove((param) => {
+      const cs = candleRef.current;
+      if (!cs || !param.point || param.time == null) {
+        setLegend(null);
+        return;
+      }
+      const d = param.seriesData.get(cs) as
+        | { open: number; high: number; low: number; close: number }
+        | undefined;
+      setLegend(d ? { o: d.open, h: d.high, l: d.low, c: d.close } : null);
+    });
+
+    // Outil "ligne horizontale" : clic = ajoute une ligne de prix.
+    chart.subscribeClick((param) => {
+      if (toolRef.current !== "hline" || !param.point || !candleRef.current) return;
+      const price = candleRef.current.coordinateToPrice(param.point.y);
+      if (price == null) return;
+      const pl = candleRef.current.createPriceLine({
+        price,
+        color: "#e5e7eb",
+        lineWidth: 1,
+        lineStyle: LineStyle.Solid,
+        axisLabelVisible: true,
+        title: "",
+      });
+      priceLinesRef.current.push(pl);
+    });
 
     chartRef.current = chart;
     return () => {
@@ -349,11 +385,28 @@ export default function PriceChart({ slug }: { slug: string }) {
 
   // Hauteur du chart = ~72% de la fenêtre (façon TradingView), recalculée au resize.
   useEffect(() => {
-    const update = () => setBaseH(Math.max(440, Math.round(window.innerHeight * 0.72)));
+    const update = () => {
+      setBaseH(Math.max(440, Math.round(window.innerHeight * 0.72)));
+      setWinH(window.innerHeight);
+    };
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
+
+  useEffect(() => {
+    toolRef.current = tool;
+  }, [tool]);
+
+  // Échap quitte le plein écran.
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
 
   // Fermeture du menu indicateurs au clic extérieur.
   useEffect(() => {
@@ -368,7 +421,14 @@ export default function PriceChart({ slug }: { slug: string }) {
   const last = candles[candles.length - 1];
   const firstReal = candles.find((c) => !c.synthetic);
   const hasSynthetic = candles.some((c) => c.synthetic);
-  const height = baseH + (rsiOn ? 160 : 0) + (stochOn ? 160 : 0);
+  const chartH = fullscreen ? Math.max(420, winH - 170) : baseH;
+  const height = chartH + (rsiOn ? 160 : 0) + (stochOn ? 160 : 0);
+
+  function clearLines() {
+    const cs = candleRef.current;
+    if (cs) for (const pl of priceLinesRef.current) cs.removePriceLine(pl);
+    priceLinesRef.current = [];
+  }
 
   const seg = (active: boolean) =>
     `rounded-md px-2.5 py-1 text-sm font-medium transition-colors ${
@@ -385,7 +445,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="w-full">
+    <div className={fullscreen ? "fixed inset-0 z-[60] flex flex-col overflow-auto bg-ink p-4" : "w-full"}>
       {/* Barre de contrôles */}
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
@@ -482,6 +542,31 @@ export default function PriceChart({ slug }: { slug: string }) {
           )}
         </div>
 
+        {/* Outils de dessin */}
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
+          <button
+            onClick={() => setTool((t) => (t === "hline" ? "none" : "hline"))}
+            className={seg(tool === "hline")}
+            title="Tracer une ligne horizontale (clic sur le graphique)"
+          >
+            ⎯ Ligne
+          </button>
+          <button
+            onClick={clearLines}
+            className="rounded-md px-2.5 py-1 text-sm text-muted transition-colors hover:text-white"
+            title="Effacer les tracés"
+          >
+            Effacer
+          </button>
+        </div>
+        <button
+          onClick={() => setFullscreen((f) => !f)}
+          className="rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-muted transition-colors hover:text-white"
+          title="Plein écran"
+        >
+          {fullscreen ? "Quitter ⤢" : "Plein écran ⛶"}
+        </button>
+
         {last && (
           <span className="ml-auto text-sm text-muted">
             Dernier :{" "}
@@ -492,7 +577,21 @@ export default function PriceChart({ slug }: { slug: string }) {
         )}
       </div>
 
-      <div ref={containerRef} style={{ height }} className="w-full rounded-lg" />
+      <div className="relative w-full">
+        {legend && (
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex gap-3 rounded-lg bg-ink/70 px-3 py-1.5 text-xs backdrop-blur">
+            <span><span className="text-muted">O</span> {legend.o.toFixed(2)}</span>
+            <span><span className="text-muted">H</span> {legend.h.toFixed(2)}</span>
+            <span><span className="text-muted">B</span> {legend.l.toFixed(2)}</span>
+            <span><span className="text-muted">C</span> {legend.c.toFixed(2)}</span>
+          </div>
+        )}
+        <div
+          ref={containerRef}
+          style={{ height }}
+          className={`w-full rounded-lg ${tool === "hline" ? "cursor-crosshair" : ""}`}
+        />
+      </div>
 
       {/* Notes & état */}
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
