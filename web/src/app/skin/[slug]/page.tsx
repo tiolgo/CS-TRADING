@@ -5,7 +5,9 @@ import SiteHeader from "@/components/SiteHeader";
 import PriceChart from "@/components/PriceChart";
 import WatchButton from "@/components/WatchButton";
 import AlertPanel from "@/components/AlertPanel";
+import SkinStats from "@/components/SkinStats";
 import { resolveSkin, type ResolvedSkin } from "@/lib/resolve";
+import { getSkinStats } from "@/lib/stats";
 import { getCurrentUser } from "@/lib/auth";
 import { getCurrentTier } from "@/lib/tier";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -54,7 +56,11 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
   const skin = await resolveSkin(slug);
   if (!skin) notFound();
 
-  const [user, tier] = await Promise.all([getCurrentUser(), getCurrentTier()]);
+  const [user, tier, stats] = await Promise.all([
+    getCurrentUser(),
+    getCurrentTier(),
+    getSkinStats(skin.slug, skin.price),
+  ]);
   const gated = isSupabaseConfigured() && !user;
   const catLabel = skin.category ? CATEGORY_LABEL[skin.category] : null;
 
@@ -112,16 +118,10 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            {user && <WatchButton slug={skin.slug} />}
-            {skin.price != null && (
-              <div className="text-right">
-                <div className="text-xs uppercase tracking-wide text-muted">Prix Skinport</div>
-                <div className="font-display text-2xl font-bold text-accent">{skin.price.toFixed(2)} $</div>
-              </div>
-            )}
-          </div>
+          <div className="flex items-center gap-4">{user && <WatchButton slug={skin.slug} />}</div>
         </div>
+
+        <SkinStats stats={stats} quantity={skin.quantity} />
 
         {gated ? (
           <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl glass p-14 text-center">
