@@ -47,39 +47,39 @@ export default async function Home() {
           </h1>
         </section>
 
-        {/* 2 — TOP MOUVEMENTS DU JOUR */}
-        {(gainers.length > 0 || losers.length > 0) && (
-          <section className="grid gap-x-8 gap-y-10 pb-20 lg:grid-cols-2">
-            {gainers.length > 0 && (
-              <div>
-                <SectionHead
-                  kicker="Aujourd'hui"
-                  title={<>Top <span className="text-gradient">hausses</span></>}
-                />
-                <ul className="space-y-3">
-                  {gainers.map((t, i) => (
-                    <li key={t.skin.slug}>
-                      <SkinRow item={t} rank={i + 1} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {losers.length > 0 && (
-              <div>
-                <SectionHead
-                  kicker="Aujourd'hui"
-                  title={<>Top <span className="text-gradient">baisses</span></>}
-                />
-                <ul className="space-y-3">
-                  {losers.map((t, i) => (
-                    <li key={t.skin.slug}>
-                      <SkinRow item={t} rank={i + 1} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+        {/* 2 — TOP HAUSSES DU JOUR */}
+        {gainers.length > 0 && (
+          <section className="pb-20">
+            <SectionHead
+              kicker="Aujourd'hui"
+              title={<>Top <span className="text-gradient">hausses</span></>}
+              sub="Plus fortes hausses depuis l'ouverture du jour."
+            />
+            <ul className="space-y-3">
+              {gainers.map((t, i) => (
+                <li key={t.skin.slug}>
+                  <SkinRow item={t} rank={i + 1} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* 2b — TOP BAISSES DU JOUR */}
+        {losers.length > 0 && (
+          <section className="pb-20">
+            <SectionHead
+              kicker="Aujourd'hui"
+              title={<>Top <span className="text-gradient">baisses</span></>}
+              sub="Plus fortes baisses depuis l'ouverture du jour."
+            />
+            <ul className="space-y-3">
+              {losers.map((t, i) => (
+                <li key={t.skin.slug}>
+                  <SkinRow item={t} rank={i + 1} />
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

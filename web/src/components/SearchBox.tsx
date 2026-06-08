@@ -131,7 +131,7 @@ export default function SearchBox() {
       </div>
 
       {showDropdown && (
-        <div className="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl glass shadow-2xl">
+        <div className="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl border border-line bg-[#0c0c11] shadow-2xl">
           {loading && hits.length === 0 ? (
             <div className="px-4 py-3 text-sm text-muted">Recherche…</div>
           ) : hits.length === 0 ? (
