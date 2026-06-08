@@ -63,7 +63,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   const createdRef = useRef<ISeriesApi<"Line">[]>([]);
   const lastFitKey = useRef<string>("");
 
-  const [source, setSource] = useState<SourceId>("steam");
+  const [source, setSource] = useState<SourceId>("skinport");
   const [tf, setTf] = useState<Timeframe>("1d");
   const [candles, setCandles] = useState<Candle[]>([]);
   const [currency, setCurrency] = useState("USD");

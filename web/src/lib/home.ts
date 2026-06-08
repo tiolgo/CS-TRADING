@@ -20,11 +20,12 @@ export async function getTop(sort: "liquidity" | "price_desc", limit = 5): Promi
 
   const out: TopItem[] = [];
   for (const skin of items) {
-    const sp = await repo.getCandles(skin.slug, "skinport", "1d");
-    const src = sp.length >= 2 ? sp : await repo.getCandles(skin.slug, "steam", "1d");
+    // 1h se remplit en heures (le 1d en jours) → on le privilégie pour l'aperçu récent.
+    const h = await repo.getCandles(skin.slug, "skinport", "1h");
+    const d = h.length >= 2 ? h : await repo.getCandles(skin.slug, "skinport", "1d");
     const series =
-      src.length >= 2
-        ? src.slice(-32).map((c) => c.close)
+      d.length >= 2
+        ? d.slice(-32).map((c) => c.close)
         : syntheticSeries(skin.slug, skin.price ?? 1, 32);
 
     const change = ((series[series.length - 1] - series[0]) / series[0]) * 100;

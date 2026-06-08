@@ -66,15 +66,18 @@ export async function runMarketIngest(): Promise<MarketIngestResult> {
   const state = await loadState(db);
   const candleRows: any[] = [];
   const stateRows: any[] = [];
+  const seen = new Set<string>();
   let items = 0;
   let changed = 0;
 
   for (const it of raw) {
     if (it.price == null) continue;
     if (!parseMarketHashName(it.marketHashName)) continue; // skins d'arme uniquement
-    items++;
 
     const slug = slugify(it.marketHashName);
+    if (seen.has(slug)) continue; // dédoublonnage (le flux Skinport peut répéter un slug)
+    seen.add(slug);
+    items++;
     const price = it.price;
     const st = state.get(slug);
     const priceChanged = !st || st.last_price == null || Math.abs(st.last_price - price) > 1e-9;
