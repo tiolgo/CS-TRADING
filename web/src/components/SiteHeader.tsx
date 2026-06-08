@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import SearchBox from "@/components/SearchBox";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -13,7 +14,6 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
  */
 export default function SiteHeader() {
   const router = useRouter();
-  const [q, setQ] = useState("");
   const [email, setEmail] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const authEnabled = isSupabaseConfigured();
@@ -35,12 +35,6 @@ export default function SiteHeader() {
     return () => sub.subscription.unsubscribe();
   }, [authEnabled]);
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const needle = q.trim();
-    if (needle) router.push(`/markets?q=${encodeURIComponent(needle)}`);
-  }
-
   async function logout() {
     await createSupabaseBrowser().auth.signOut();
     setEmail(null);
@@ -58,25 +52,7 @@ export default function SiteHeader() {
           <Image src="/logo.png" alt="cschart.com" width={92} height={31} priority className="h-7 w-auto" />
         </Link>
 
-        <form onSubmit={submit} className="mx-auto w-full max-w-md">
-          <div className="group relative">
-            <svg
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-            >
-              <circle cx="11" cy="11" r="7" strokeWidth="1.6" />
-              <path d="m20 20-3-3" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Rechercher un skin (ex. Redline)…"
-              className="w-full rounded-full border border-line bg-white/5 py-2 pl-10 pr-4 text-sm text-white placeholder:text-muted backdrop-blur transition-colors focus:border-purple/50 focus:bg-white/[0.07] focus:outline-none"
-            />
-          </div>
-        </form>
+        <SearchBox />
 
         <nav className="flex shrink-0 items-center gap-4 text-sm text-muted">
           <Link href="/markets" className="hidden transition-colors hover:text-white sm:inline">
