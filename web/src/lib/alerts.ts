@@ -1,5 +1,6 @@
 import { createSupabaseAdmin } from "./supabase/admin";
 import { resolveSkin } from "./resolve";
+import { notifyUser } from "./notify";
 import { SkinportSource } from "./data/skinport";
 import { SteamSource } from "./data/steam";
 import { CSFloatSource } from "./data/csfloat";
@@ -54,7 +55,11 @@ export async function checkAlerts(): Promise<AlertCheckResult> {
     }
     if (price == null) continue;
 
-    const hit = a.comparator === "above" ? price >= a.threshold : price <= a.threshold;
+    let hit = false;
+    if (a.comparator === "above") hit = price >= a.threshold;
+    else if (a.comparator === "below") hit = price <= a.threshold;
+    else if (a.comparator === "pct_up" && a.ref_price) hit = price >= a.ref_price * (1 + a.threshold / 100);
+    else if (a.comparator === "pct_down" && a.ref_price) hit = price <= a.ref_price * (1 - a.threshold / 100);
     if (!hit) continue;
 
     const { error: upErr } = await db
@@ -65,8 +70,21 @@ export async function checkAlerts(): Promise<AlertCheckResult> {
       console.error(`maj alerte ${a.id}:`, upErr.message);
     } else {
       triggered++;
-      console.log(
-        `🔔 Alerte ${a.id} déclenchée : ${a.skin_slug} ${a.source} ${a.comparator} ${a.threshold} (prix ${price})`,
+      const skin = await resolveSkin(a.skin_slug);
+      const name = skin ? `${skin.weapon} | ${skin.name}` : a.skin_slug;
+      const desc =
+        a.comparator === "above"
+          ? `≥ ${a.threshold} $`
+          : a.comparator === "below"
+            ? `≤ ${a.threshold} $`
+            : a.comparator === "pct_up"
+              ? `+${a.threshold}%`
+              : `−${a.threshold}%`;
+      console.log(`🔔 Alerte ${a.id} déclenchée : ${name} ${a.source} ${desc} (prix ${price})`);
+      await notifyUser(
+        db,
+        a.user_id,
+        `🔔 ${name} (${a.source}) — seuil ${desc} atteint. Prix actuel : ${price.toFixed(2)} $\nhttps://cs-trading-new.vercel.app/skin/${a.skin_slug}`,
       );
     }
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import AlertsManager from "@/components/AlertsManager";
+import NotifySettings from "@/components/NotifySettings";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -48,6 +49,7 @@ export default async function AlertsPage() {
 
   return (
     <Shell>
+      <NotifySettings />
       <AlertsManager />
     </Shell>
   );

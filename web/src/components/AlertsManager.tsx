@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { PriceAlert } from "./AlertPanel";
+import { alertDesc, type PriceAlert } from "./AlertPanel";
 
 /** Liste + gestion de TOUTES les alertes de l'utilisateur (page /alerts). */
 export default function AlertsManager() {
@@ -44,7 +44,7 @@ export default function AlertsManager() {
             {a.skinName ?? a.skinSlug}
           </Link>
           <span className="text-zinc-300">
-            {a.source} {a.comparator === "above" ? "≥" : "≤"} {a.threshold.toFixed(2)} $
+            {a.source} {alertDesc(a)}
           </span>
           {a.active ? (
             <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>

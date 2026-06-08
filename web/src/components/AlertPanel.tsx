@@ -4,16 +4,33 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { SourceId } from "@/lib/types";
 
+export type Comparator = "above" | "below" | "pct_up" | "pct_down";
+
 export type PriceAlert = {
   id: number;
   skinSlug: string;
   skinName?: string;
   source: SourceId;
-  comparator: "above" | "below";
+  comparator: Comparator;
   threshold: number;
+  refPrice?: number | null;
   active: boolean;
   lastTriggeredAt: string | null;
 };
+
+/** Libellé lisible d'une alerte selon son comparateur. */
+export function alertDesc(a: Pick<PriceAlert, "comparator" | "threshold">): string {
+  switch (a.comparator) {
+    case "above":
+      return `≥ ${a.threshold.toFixed(2)} $`;
+    case "below":
+      return `≤ ${a.threshold.toFixed(2)} $`;
+    case "pct_up":
+      return `▲ +${a.threshold}%`;
+    case "pct_down":
+      return `▼ −${a.threshold}%`;
+  }
+}
 
 /** Panneau de gestion des alertes pour un skin (sur /skin/[slug]). */
 export default function AlertPanel({
@@ -27,8 +44,9 @@ export default function AlertPanel({
 }) {
   const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [source, setSource] = useState<SourceId>("steam");
-  const [comparator, setComparator] = useState<"above" | "below">("above");
+  const [comparator, setComparator] = useState<Comparator>("above");
   const [threshold, setThreshold] = useState(defaultPrice != null ? String(defaultPrice) : "");
+  const isPct = comparator === "pct_up" || comparator === "pct_down";
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -94,16 +112,18 @@ export default function AlertPanel({
           <option value="skinport">Skinport</option>
           <option value="csfloat">CSFloat</option>
         </select>
-        <select value={comparator} onChange={(e) => setComparator(e.target.value as "above" | "below")} className={sel}>
+        <select value={comparator} onChange={(e) => setComparator(e.target.value as Comparator)} className={sel}>
           <option value="above">passe au-dessus de ≥</option>
           <option value="below">passe en dessous de ≤</option>
+          <option value="pct_up">monte de +%</option>
+          <option value="pct_down">baisse de −%</option>
         </select>
         <input
           type="number"
           step="0.01"
           min="0.01"
           required
-          placeholder="prix ($)"
+          placeholder={isPct ? "%" : "prix ($)"}
           value={threshold}
           onChange={(e) => setThreshold(e.target.value)}
           className={`${sel} w-28`}
@@ -126,7 +146,7 @@ export default function AlertPanel({
             className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-sm"
           >
             <span className="font-medium text-white">
-              {a.source} {a.comparator === "above" ? "≥" : "≤"} {a.threshold.toFixed(2)} $
+              {a.source} {alertDesc(a)}
             </span>
             {a.active ? (
               <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>

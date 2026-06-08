@@ -7,7 +7,8 @@ import type { SourceId } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 const SOURCES: SourceId[] = ["steam", "skinport", "csfloat"];
-const COMPARATORS = ["above", "below"] as const;
+const COMPARATORS = ["above", "below", "pct_up", "pct_down"] as const;
+type Comparator = (typeof COMPARATORS)[number];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function toAlert(r: any) {
@@ -15,8 +16,9 @@ function toAlert(r: any) {
     id: r.id,
     skinSlug: r.skin_slug,
     source: r.source as SourceId,
-    comparator: r.comparator as "above" | "below",
+    comparator: r.comparator as Comparator,
     threshold: r.threshold,
+    refPrice: r.ref_price ?? null,
     active: r.active,
     lastTriggeredAt: r.last_triggered_at,
     createdAt: r.created_at,
@@ -78,16 +80,22 @@ export async function POST(req: NextRequest) {
   };
 
   const source = (body.source ?? "steam") as SourceId;
-  const comparator = body.comparator as "above" | "below";
+  const comparator = body.comparator as Comparator;
   const threshold = Number(body.threshold);
 
-  if (!body.skinSlug || !(await resolveSkin(body.skinSlug)))
-    return Response.json({ error: "skin invalide" }, { status: 400 });
+  const skin = body.skinSlug ? await resolveSkin(body.skinSlug) : null;
+  if (!skin) return Response.json({ error: "skin invalide" }, { status: 400 });
   if (!SOURCES.includes(source)) return Response.json({ error: "source invalide" }, { status: 400 });
   if (!COMPARATORS.includes(comparator))
     return Response.json({ error: "comparateur invalide" }, { status: 400 });
   if (!Number.isFinite(threshold) || threshold <= 0)
     return Response.json({ error: "seuil invalide" }, { status: 400 });
+
+  // Alertes en % : prix de référence = prix actuel (catalogue Skinport).
+  const isPct = comparator === "pct_up" || comparator === "pct_down";
+  const refPrice = isPct ? (skin.price ?? null) : null;
+  if (isPct && refPrice == null)
+    return Response.json({ error: "Prix de référence indisponible pour ce skin." }, { status: 400 });
 
   const { data, error } = await supabase
     .from("alerts")
@@ -97,6 +105,7 @@ export async function POST(req: NextRequest) {
       source,
       comparator,
       threshold,
+      ref_price: refPrice,
       active: true,
     })
     .select("*")
