@@ -2,6 +2,7 @@ import { getRepository } from "./store/repository";
 import { createSupabaseAdmin } from "./supabase/admin";
 import { isSupabaseAdminConfigured } from "./supabase/config";
 import { syntheticSeries } from "./spark";
+import { INDICES, INDEX_SOURCE } from "./indices";
 import type { CatalogSkin } from "./types";
 
 export interface TopItem {
@@ -55,6 +56,30 @@ export async function getMovers(dir: "up" | "down", limit = 5): Promise<TopItem[
     const series =
       h.length >= 2 ? h.slice(-32).map((c) => c.close) : syntheticSeries(skin.slug, skin.price ?? 1, 32);
     out.push({ skin, series, change: row.change_pct });
+  }
+  return out;
+}
+
+export interface IndexItem {
+  id: string;
+  name: string;
+  level: number;
+  change: number; // % du jour (ouverture vs maintenant)
+  series: number[];
+}
+
+/** Indices du marché (pseudo-symboles source "index") : niveau, variation du jour, sparkline. */
+export async function getIndices(): Promise<IndexItem[]> {
+  const repo = getRepository();
+  const out: IndexItem[] = [];
+  for (const def of INDICES) {
+    const d = await repo.getCandles(def.id, INDEX_SOURCE, "1d");
+    if (d.length === 0) continue;
+    const last = d[d.length - 1];
+    const change = last.open ? ((last.close - last.open) / last.open) * 100 : 0;
+    const h = await repo.getCandles(def.id, INDEX_SOURCE, "1h");
+    const src = h.length >= 2 ? h : d;
+    out.push({ id: def.id, name: def.name, level: last.close, change, series: src.slice(-32).map((c) => c.close) });
   }
   return out;
 }

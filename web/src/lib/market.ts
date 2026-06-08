@@ -2,8 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAdmin } from "./supabase/admin";
 import { isSupabaseAdminConfigured } from "./supabase/config";
 import { SkinportSource } from "./data/skinport";
-import { parseMarketHashName } from "./parse";
+import { parseMarketHashName, type ParsedSkin } from "./parse";
 import { slugify } from "./skins";
+import { computeIndexLevels } from "./indices";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -70,37 +71,45 @@ export async function runMarketIngest(): Promise<MarketIngestResult> {
   let items = 0;
   let changed = 0;
 
-  for (const it of raw) {
-    if (it.price == null) continue;
-    if (!parseMarketHashName(it.marketHashName)) continue; // skins d'arme uniquement
-
-    const slug = slugify(it.marketHashName);
-    if (seen.has(slug)) continue; // dédoublonnage (le flux Skinport peut répéter un slug)
-    seen.add(slug);
-    items++;
-    const price = it.price;
-    const qty = it.quantity ?? null; // liquidité = nb d'annonces en vente, stockée comme "volume"
+  // Émet les bougies 1h/1d (changes-only + OHLC du jour) pour un symbole (skin ou indice).
+  const emit = (slug: string, source: string, price: number, qty: number | null) => {
     const st = state.get(slug);
     const priceChanged = !st || st.last_price == null || Math.abs(st.last_price - price) > 1e-9;
     const newDay = !st || st.day_ts !== dayTs;
-
     if (priceChanged) {
       changed++;
       const dOpen = newDay ? price : (st!.day_open ?? price);
       const dHigh = newDay ? price : Math.max(st!.day_high ?? price, price);
       const dLow = newDay ? price : Math.min(st!.day_low ?? price, price);
-
       candleRows.push(
-        { skin_slug: slug, source: "skinport", timeframe: "1h", ts: hourTs, open: price, high: price, low: price, close: price, volume: qty, synthetic: false },
-        { skin_slug: slug, source: "skinport", timeframe: "1d", ts: dayTs, open: dOpen, high: dHigh, low: dLow, close: price, volume: qty, synthetic: false },
+        { skin_slug: slug, source, timeframe: "1h", ts: hourTs, open: price, high: price, low: price, close: price, volume: qty, synthetic: false },
+        { skin_slug: slug, source, timeframe: "1d", ts: dayTs, open: dOpen, high: dHigh, low: dLow, close: price, volume: qty, synthetic: false },
       );
       stateRows.push({ skin_slug: slug, last_price: price, day_ts: dayTs, day_open: dOpen, day_high: dHigh, day_low: dLow, updated_at: ts });
     } else if (newDay) {
-      // Prix inchangé mais nouveau jour : on ouvre la bougie du jour (continuité de la courbe).
-      candleRows.push({ skin_slug: slug, source: "skinport", timeframe: "1d", ts: dayTs, open: price, high: price, low: price, close: price, volume: qty, synthetic: false });
+      candleRows.push({ skin_slug: slug, source, timeframe: "1d", ts: dayTs, open: price, high: price, low: price, close: price, volume: qty, synthetic: false });
       stateRows.push({ skin_slug: slug, last_price: price, day_ts: dayTs, day_open: price, day_high: price, day_low: price, updated_at: ts });
     }
+  };
+
+  const parsedItems: { price: number; qty: number | null; parsed: ParsedSkin }[] = [];
+
+  for (const it of raw) {
+    if (it.price == null) continue;
+    const parsed = parseMarketHashName(it.marketHashName);
+    if (!parsed) continue; // skins d'arme uniquement
+
+    const slug = slugify(it.marketHashName);
+    if (seen.has(slug)) continue; // dédoublonnage (le flux Skinport peut répéter un slug)
+    seen.add(slug);
+    items++;
+    const qty = it.quantity ?? null; // liquidité = nb d'annonces en vente, stockée comme "volume"
+    parsedItems.push({ price: it.price, qty, parsed });
+    emit(slug, "skinport", it.price, qty);
   }
+
+  // Indices propriétaires (pseudo-symboles, source "index").
+  for (const idx of computeIndexLevels(parsedItems)) emit(idx.id, "index", idx.level, null);
 
   await chunkUpsert(db, "candles", candleRows, "skin_slug,source,timeframe,ts");
   await chunkUpsert(db, "price_state", stateRows, "skin_slug");

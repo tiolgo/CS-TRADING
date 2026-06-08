@@ -1,8 +1,9 @@
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
+import IndexCard from "@/components/IndexCard";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
-import { getTop, getMovers } from "@/lib/home";
+import { getTop, getMovers, getIndices } from "@/lib/home";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -20,11 +21,12 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 }
 
 export default async function Home() {
-  const [traded, expensive, gainers, losers, tier, user] = await Promise.all([
+  const [traded, expensive, gainers, losers, indices, tier, user] = await Promise.all([
     getTop("liquidity", 5),
     getTop("price_desc", 5),
     getMovers("up", 5),
     getMovers("down", 5),
+    getIndices(),
     getCurrentTier(),
     getCurrentUser(),
   ]);
@@ -47,7 +49,23 @@ export default async function Home() {
           </h1>
         </section>
 
-        {/* 2 — TOP HAUSSES DU JOUR */}
+        {/* 2 — INDICES DU MARCHÉ */}
+        {indices.length > 0 && (
+          <section className="pb-20">
+            <SectionHead
+              kicker="Vue d'ensemble"
+              title={<>Indices du <span className="text-gradient">marché</span></>}
+              sub="Niveau moyen par segment et variation du jour."
+            />
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {indices.map((idx) => (
+                <IndexCard key={idx.id} item={idx} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 3 — TOP HAUSSES DU JOUR */}
         {gainers.length > 0 && (
           <section className="pb-20">
             <SectionHead
