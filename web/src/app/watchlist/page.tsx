@@ -1,10 +1,9 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
-import SkinCard from "@/components/SkinCard";
+import WatchlistTable from "@/components/WatchlistTable";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { getRepository } from "@/lib/store/repository";
-import type { CatalogSkin } from "@/lib/types";
+import { getWatchItems } from "@/lib/watchlist";
 
 export const dynamic = "force-dynamic";
 
@@ -54,26 +53,11 @@ export default async function WatchlistPage() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
   const slugs = (data ?? []).map((r) => r.skin_slug as string);
-
-  const repo = getRepository();
-  const resolved = await Promise.all(slugs.map((s) => repo.getCatalogSkin(s)));
-  const skins = resolved.filter((s): s is CatalogSkin => !!s);
+  const items = await getWatchItems(slugs);
 
   return (
     <Shell>
-      {skins.length === 0 ? (
-        <p className="rounded-2xl glass p-8 text-center text-muted">
-          Ta watchlist est vide. Ajoute des skins depuis leur page avec ☆ Suivre.
-        </p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {skins.map((s) => (
-            <li key={s.slug}>
-              <SkinCard skin={s} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <WatchlistTable initial={items} />
     </Shell>
   );
 }

@@ -1,0 +1,135 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Sparkline from "./Sparkline";
+import type { WatchItem } from "@/lib/watchlist";
+
+type SortKey = "name" | "price" | "change24h" | "change7d";
+
+function fmtPrice(n: number | null): string {
+  if (n == null) return "—";
+  const opts: Intl.NumberFormatOptions =
+    n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `${new Intl.NumberFormat("fr-FR", opts).format(n)} $`;
+}
+
+function Chg({ v }: { v: number | null }) {
+  if (v == null) return <span className="text-muted">—</span>;
+  const up = v >= 0;
+  return (
+    <span className={up ? "text-emerald-400" : "text-red-400"}>
+      {up ? "+" : ""}
+      {v.toFixed(1)}%
+    </span>
+  );
+}
+
+export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
+  const [items, setItems] = useState(initial);
+  const [sortKey, setSortKey] = useState<SortKey>("change24h");
+  const [asc, setAsc] = useState(false);
+
+  function sortBy(k: SortKey) {
+    if (k === sortKey) setAsc((a) => !a);
+    else {
+      setSortKey(k);
+      setAsc(k === "name");
+    }
+  }
+
+  const sorted = [...items].sort((a, b) => {
+    let d: number;
+    if (sortKey === "name") d = a.name.localeCompare(b.name);
+    else d = (a[sortKey] ?? -Infinity) - (b[sortKey] ?? -Infinity);
+    return asc ? d : -d;
+  });
+
+  async function remove(slug: string) {
+    setItems((prev) => prev.filter((i) => i.slug !== slug));
+    await fetch("/api/watchlist", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+    });
+  }
+
+  const Th = ({ k, label, right }: { k: SortKey; label: string; right?: boolean }) => (
+    <th className={`px-4 py-3 font-medium ${right ? "text-right" : "text-left"}`}>
+      <button onClick={() => sortBy(k)} className="inline-flex items-center gap-1 hover:text-white">
+        {label}
+        {sortKey === k && <span className="text-accent">{asc ? "▲" : "▼"}</span>}
+      </button>
+    </th>
+  );
+
+  if (items.length === 0) {
+    return (
+      <p className="rounded-2xl glass p-8 text-center text-muted">
+        Ta watchlist est vide. Ajoute des skins depuis leur page avec ☆ Suivre.
+      </p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-2xl glass">
+      <table className="w-full text-sm">
+        <thead className="text-xs uppercase tracking-wide text-muted">
+          <tr className="border-b border-line">
+            <Th k="name" label="Skin" />
+            <Th k="price" label="Prix" right />
+            <Th k="change24h" label="24 h" right />
+            <Th k="change7d" label="7 j" right />
+            <th className="px-4 py-3 text-right font-medium">Tendance</th>
+            <th className="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((it) => (
+            <tr key={it.slug} className="border-b border-line/50 last:border-0">
+              <td className="px-4 py-3">
+                <Link
+                  href={`/skin/${it.slug}`}
+                  className="flex items-center gap-2 hover:text-white"
+                  style={it.rarityColor ? { borderLeft: `3px solid ${it.rarityColor}`, paddingLeft: 8 } : undefined}
+                >
+                  <span className="flex h-8 w-11 shrink-0 items-center justify-center rounded bg-black/40">
+                    {it.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={it.imageUrl} alt="" className="max-h-8 max-w-11 object-contain" loading="lazy" />
+                    ) : null}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{it.name}</span>
+                    <span className="block text-xs text-muted">{it.exterior}</span>
+                  </span>
+                </Link>
+              </td>
+              <td className="px-4 py-3 text-right font-semibold text-yellow-300">{fmtPrice(it.price)}</td>
+              <td className="px-4 py-3 text-right">
+                <Chg v={it.change24h} />
+              </td>
+              <td className="px-4 py-3 text-right">
+                <Chg v={it.change7d} />
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex justify-end">
+                  <Sparkline points={it.series} id={it.slug} />
+                </div>
+              </td>
+              <td className="px-4 py-3 text-right">
+                <button
+                  onClick={() => remove(it.slug)}
+                  className="text-muted transition-colors hover:text-red-400"
+                  aria-label="Retirer"
+                >
+                  ✕
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
