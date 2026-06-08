@@ -64,6 +64,9 @@ export default function SiteHeader() {
           {authEnabled &&
             (email ? (
               <>
+                <Link href="/portfolio" className="hidden transition-colors hover:text-white md:inline">
+                  Portfolio
+                </Link>
                 <Link href="/watchlist" className="hidden transition-colors hover:text-white md:inline">
                   Watchlist
                 </Link>
