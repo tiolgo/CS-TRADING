@@ -56,7 +56,7 @@ function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-purple" : "bg-white/15"}`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${on ? "translate-x-[18px]" : "translate-x-0.5"}`}
+        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${on ? "translate-x-4" : "translate-x-0"}`}
       />
     </button>
   );
@@ -89,6 +89,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const [live, setLive] = useState(false);
   const [indicOpen, setIndicOpen] = useState(false);
+  const [baseH, setBaseH] = useState(600);
 
   // Réglages indicateurs
   const [smaOn, setSmaOn] = useState(true);
@@ -322,6 +323,14 @@ export default function PriceChart({ slug }: { slug: string }) {
     };
   }, [slug, source, tf]);
 
+  // Hauteur du chart = ~72% de la fenêtre (façon TradingView), recalculée au resize.
+  useEffect(() => {
+    const update = () => setBaseH(Math.max(440, Math.round(window.innerHeight * 0.72)));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
   // Fermeture du menu indicateurs au clic extérieur.
   useEffect(() => {
     if (!indicOpen) return;
@@ -335,7 +344,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   const last = candles[candles.length - 1];
   const firstReal = candles.find((c) => !c.synthetic);
   const hasSynthetic = candles.some((c) => c.synthetic);
-  const height = 480 + (rsiOn ? 150 : 0) + (stochOn ? 150 : 0);
+  const height = baseH + (rsiOn ? 160 : 0) + (stochOn ? 160 : 0);
 
   const seg = (active: boolean) =>
     `rounded-md px-2.5 py-1 text-sm font-medium transition-colors ${
