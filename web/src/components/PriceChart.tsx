@@ -36,7 +36,7 @@ function mergeCandle(prev: Candle[], c: Candle): Candle[] {
   return prev;
 }
 
-const TIMEFRAMES: Timeframe[] = ["5m", "1h", "1d"];
+const TIMEFRAMES: Timeframe[] = ["1h", "1d"];
 const SOURCES: { id: SourceId; label: string }[] = [
   { id: "steam", label: "Steam" },
   { id: "skinport", label: "Skinport" },
