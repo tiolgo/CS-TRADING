@@ -45,6 +45,23 @@ const REFRESH_MS = 60_000;
 
 type LinePoint = { time: UTCTimestamp; value: number };
 
+/** Petit interrupteur (toggle) façon TradingView. */
+function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-purple" : "bg-white/15"}`}
+    >
+      <span
+        className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${on ? "translate-x-[18px]" : "translate-x-0.5"}`}
+      />
+    </button>
+  );
+}
+
 export default function PriceChart({ slug }: { slug: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -62,6 +79,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   }>({});
   const createdRef = useRef<ISeriesApi<"Line">[]>([]);
   const lastFitKey = useRef<string>("");
+  const indicRef = useRef<HTMLDivElement>(null);
 
   const [source, setSource] = useState<SourceId>("skinport");
   const [tf, setTf] = useState<Timeframe>("1d");
@@ -70,6 +88,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const [live, setLive] = useState(false);
+  const [indicOpen, setIndicOpen] = useState(false);
 
   // Réglages indicateurs
   const [smaOn, setSmaOn] = useState(true);
@@ -303,36 +322,133 @@ export default function PriceChart({ slug }: { slug: string }) {
     };
   }, [slug, source, tf]);
 
+  // Fermeture du menu indicateurs au clic extérieur.
+  useEffect(() => {
+    if (!indicOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (indicRef.current && !indicRef.current.contains(e.target as Node)) setIndicOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [indicOpen]);
+
   const last = candles[candles.length - 1];
   const firstReal = candles.find((c) => !c.synthetic);
   const hasSynthetic = candles.some((c) => c.synthetic);
   const height = 480 + (rsiOn ? 150 : 0) + (stochOn ? 150 : 0);
 
-  const btn = (active: boolean) =>
-    `px-3 py-1 rounded text-sm font-medium transition-colors ${
-      active ? "bg-white text-ink" : "bg-white/5 text-muted hover:bg-white/10"
+  const seg = (active: boolean) =>
+    `rounded-md px-2.5 py-1 text-sm font-medium transition-colors ${
+      active ? "bg-white text-ink" : "text-muted hover:text-white"
     }`;
-  const numCls = "w-14 rounded border border-line bg-surface-2 px-2 py-1 text-white";
-  const chk = "accent-[#b6a2ff]";
+  const numCls =
+    "w-16 rounded border border-line bg-surface-2 px-2 py-1 text-xs text-white focus:border-purple/50 focus:outline-none";
+  const activeCount = [smaOn, bbOn, rsiOn, stochOn].filter(Boolean).length;
+
+  const rowCls = "rounded-lg px-2.5 py-2 transition-colors hover:bg-white/5";
+  const paramCls = "mt-2 flex items-center gap-2 pl-[18px] text-xs text-muted";
+  const dot = (color: string) => (
+    <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+  );
 
   return (
     <div className="w-full">
-      {/* Source / timeframe / dernier prix */}
-      <div className="mb-3 flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-1">
+      {/* Barre de contrôles */}
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
           {SOURCES.map((s) => (
-            <button key={s.id} className={btn(source === s.id)} onClick={() => setSource(s.id)}>
+            <button key={s.id} className={seg(source === s.id)} onClick={() => setSource(s.id)}>
               {s.label}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
           {TIMEFRAMES.map((t) => (
-            <button key={t} className={btn(tf === t)} onClick={() => setTf(t)}>
+            <button key={t} className={seg(tf === t)} onClick={() => setTf(t)}>
               {t}
             </button>
           ))}
         </div>
+
+        {/* Menu indicateurs (façon TradingView) */}
+        <div className="relative" ref={indicRef}>
+          <button
+            onClick={() => setIndicOpen((o) => !o)}
+            className="flex items-center gap-2 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/10"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4 text-muted" fill="none" stroke="currentColor">
+              <path d="M4 18c3 0 3-10 6-10s3 6 6 6 3-4 4-4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Indicateurs
+            {activeCount > 0 && (
+              <span className="rounded-full bg-purple px-1.5 text-xs font-semibold text-white">{activeCount}</span>
+            )}
+            <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 text-muted transition-transform ${indicOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor">
+              <path d="m6 9 6 6 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+
+          {indicOpen && (
+            <div className="absolute left-0 z-30 mt-2 w-72 rounded-xl glass p-1.5 shadow-2xl">
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#b6a2ff")} Moyenne mobile (SMA)</span>
+                  <Switch on={smaOn} onChange={setSmaOn} />
+                </div>
+                {smaOn && (
+                  <div className={paramCls}>
+                    Période
+                    <input type="number" min={2} max={200} value={smaP} onChange={(e) => setSmaP(Math.max(2, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#4b96f0")} Bollinger Bands</span>
+                  <Switch on={bbOn} onChange={setBbOn} />
+                </div>
+                {bbOn && (
+                  <div className={paramCls}>
+                    Période
+                    <input type="number" min={2} max={200} value={bbP} onChange={(e) => setBbP(Math.max(2, +e.target.value || 2))} className={numCls} />
+                    × écart
+                    <input type="number" min={1} max={4} step={0.5} value={bbK} onChange={(e) => setBbK(Math.max(0.5, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#e5e7eb")} RSI</span>
+                  <Switch on={rsiOn} onChange={setRsiOn} />
+                </div>
+                {rsiOn && (
+                  <div className={paramCls}>
+                    Période
+                    <input type="number" min={2} max={100} value={rsiP} onChange={(e) => setRsiP(Math.max(2, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#26a69a")} Stochastique</span>
+                  <Switch on={stochOn} onChange={setStochOn} />
+                </div>
+                {stochOn && (
+                  <div className={paramCls}>
+                    %K
+                    <input type="number" min={2} max={100} value={stochK} onChange={(e) => setStochK(Math.max(2, +e.target.value || 2))} className={numCls} />
+                    %D
+                    <input type="number" min={1} max={50} value={stochD} onChange={(e) => setStochD(Math.max(1, +e.target.value || 1))} className={numCls} />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
         {last && (
           <span className="ml-auto text-sm text-muted">
             Dernier :{" "}
@@ -341,34 +457,6 @@ export default function PriceChart({ slug }: { slug: string }) {
             </span>
           </span>
         )}
-      </div>
-
-      {/* Indicateurs */}
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl glass px-3 py-2 text-sm text-zinc-300">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className={chk} checked={smaOn} onChange={(e) => setSmaOn(e.target.checked)} />
-          <span className="text-accent">SMA</span>
-          <input type="number" min={2} max={200} value={smaP} onChange={(e) => setSmaP(Math.max(2, +e.target.value || 2))} className={numCls} />
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className={chk} checked={bbOn} onChange={(e) => setBbOn(e.target.checked)} />
-          <span className="text-blue-400">Bollinger</span>
-          <input type="number" min={2} max={200} value={bbP} onChange={(e) => setBbP(Math.max(2, +e.target.value || 2))} className={numCls} />
-          <span className="text-zinc-500">×</span>
-          <input type="number" min={1} max={4} step={0.5} value={bbK} onChange={(e) => setBbK(Math.max(0.5, +e.target.value || 2))} className={numCls} />
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className={chk} checked={rsiOn} onChange={(e) => setRsiOn(e.target.checked)} />
-          <span>RSI</span>
-          <input type="number" min={2} max={100} value={rsiP} onChange={(e) => setRsiP(Math.max(2, +e.target.value || 2))} className={numCls} />
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className={chk} checked={stochOn} onChange={(e) => setStochOn(e.target.checked)} />
-          <span>Stoch</span>
-          <input type="number" min={2} max={100} value={stochK} onChange={(e) => setStochK(Math.max(2, +e.target.value || 2))} className={numCls} />
-          <span className="text-zinc-500">%D</span>
-          <input type="number" min={1} max={50} value={stochD} onChange={(e) => setStochD(Math.max(1, +e.target.value || 1))} className={numCls} />
-        </label>
       </div>
 
       <div ref={containerRef} style={{ height }} className="w-full rounded-lg" />
