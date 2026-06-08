@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import PricingPlans from "@/components/PricingPlans";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Tarifs",
+  description:
+    "Graphiques gratuits sur inscription. Indicateurs avancés, alertes et données premium pour les traders de skins CS2.",
+  alternates: { canonical: `${SITE_URL}/pricing` },
+};
 
 export default async function PricingPage({
   searchParams,

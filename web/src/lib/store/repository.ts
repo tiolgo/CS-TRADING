@@ -44,6 +44,8 @@ export interface Repository {
   saveCatalog(skins: CatalogSkin[]): Promise<void>;
   listCatalog(query: CatalogQuery): Promise<CatalogResult>;
   getCatalogSkin(slug: string): Promise<CatalogSkin | undefined>;
+  /** Tous les slugs du catalogue (léger) — pour le sitemap SEO. */
+  listAllSlugs(): Promise<{ slug: string; updatedAt: number }[]>;
   // --- persistance ---
   flush(): Promise<void>;
 }
@@ -202,6 +204,11 @@ export class LocalJsonRepository implements Repository {
   async getCatalogSkin(slug: string): Promise<CatalogSkin | undefined> {
     const all = await readJsonCached<CatalogSkin[]>(this.catalogFile, []);
     return all.find((s) => s.slug === slug);
+  }
+
+  async listAllSlugs(): Promise<{ slug: string; updatedAt: number }[]> {
+    const all = await readJsonCached<CatalogSkin[]>(this.catalogFile, []);
+    return all.map((s) => ({ slug: s.slug, updatedAt: s.updatedAt ?? Date.now() }));
   }
 
   async flush(): Promise<void> {

@@ -1,15 +1,53 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import PriceChart from "@/components/PriceChart";
 import WatchButton from "@/components/WatchButton";
 import AlertPanel from "@/components/AlertPanel";
-import { resolveSkin } from "@/lib/resolve";
+import { resolveSkin, type ResolvedSkin } from "@/lib/resolve";
 import { getCurrentUser } from "@/lib/auth";
 import { getCurrentTier } from "@/lib/tier";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { SITE_URL, SITE_NAME } from "@/lib/seo";
 
 const CATEGORY_LABEL = { normal: null, stattrak: "StatTrak™", souvenir: "Souvenir" } as const;
+
+function displayName(skin: ResolvedSkin): string {
+  return `${skin.isSpecial ? "★ " : ""}${skin.weapon} | ${skin.name} (${skin.exterior})`;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const skin = await resolveSkin(slug);
+  if (!skin) return { title: "Skin introuvable" };
+
+  const name = displayName(skin);
+  const priceStr = skin.price != null ? `${skin.price.toFixed(2)} $` : null;
+  const title = `${name} — prix & graphique`;
+  const description = `Cours, historique et indicateurs techniques pour ${name}${
+    priceStr ? `. Prix actuel : ${priceStr}` : ""
+  }. Suivez le marché de ce skin CS2 sur ${SITE_NAME}.`;
+  const url = `${SITE_URL}/skin/${slug}`;
+  const images = skin.imageUrl ? [{ url: skin.imageUrl }] : undefined;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, images },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: skin.imageUrl ? [skin.imageUrl] : undefined,
+    },
+  };
+}
 
 export default async function SkinPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -20,8 +58,31 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
   const gated = isSupabaseConfigured() && !user;
   const catLabel = skin.category ? CATEGORY_LABEL[skin.category] : null;
 
+  const name = displayName(skin);
+  const url = `${SITE_URL}/skin/${skin.slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    image: skin.imageUrl ?? undefined,
+    category: skin.collection ?? "Skin Counter-Strike 2",
+    url,
+    ...(skin.price != null
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: skin.price,
+            priceCurrency: "USD",
+            availability: "https://schema.org/InStock",
+            url,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="min-h-screen text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
       <main className="mx-auto max-w-[1760px] px-4 pb-20 pt-24 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">

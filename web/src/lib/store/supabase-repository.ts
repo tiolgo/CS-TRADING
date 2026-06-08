@@ -205,6 +205,22 @@ export class SupabaseRepository implements Repository {
     return data ? toCatalog(data) : undefined;
   }
 
+  async listAllSlugs(): Promise<{ slug: string; updatedAt: number }[]> {
+    const out: { slug: string; updatedAt: number }[] = [];
+    for (let from = 0; ; from += CHUNK) {
+      const { data, error } = await this.db
+        .from("skins_catalog")
+        .select("slug,updated_at")
+        .range(from, from + CHUNK - 1);
+      if (error) throw new Error(`listAllSlugs: ${error.message}`);
+      for (const r of data ?? []) {
+        out.push({ slug: r.slug, updatedAt: r.updated_at ? Date.parse(r.updated_at) : Date.now() });
+      }
+      if (!data || data.length < CHUNK) break;
+    }
+    return out;
+  }
+
   async flush(): Promise<void> {
     // Écritures immédiates : rien à vider.
   }

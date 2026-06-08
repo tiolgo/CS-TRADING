@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getRepository } from "./store/repository";
 import { getSkinBySlug } from "./skins";
 import type { SkinCategory } from "./types";
@@ -25,7 +26,7 @@ export interface ResolvedSkin {
  * Résout un slug : d'abord le catalogue (Phase 2), sinon repli sur les skins suivis
  * (utile avant le 1er `npm run catalog`). Renvoie null si introuvable.
  */
-export async function resolveSkin(slug: string): Promise<ResolvedSkin | null> {
+async function _resolveSkin(slug: string): Promise<ResolvedSkin | null> {
   const repo = getRepository();
   const cat = await repo.getCatalogSkin(slug);
   if (cat) {
@@ -61,3 +62,9 @@ export async function resolveSkin(slug: string): Promise<ResolvedSkin | null> {
 
   return null;
 }
+
+/**
+ * Résout un slug, mémoïsé par requête (React cache) : `generateMetadata` et la page
+ * partagent ainsi un seul accès DB.
+ */
+export const resolveSkin = cache(_resolveSkin);

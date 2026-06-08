@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SkinCard from "@/components/SkinCard";
 import { getRepository, type CatalogQuery } from "@/lib/store/repository";
 import { EXTERIORS, type SkinCategory } from "@/lib/types";
+import { SITE_URL } from "@/lib/seo";
 
 const PAGE_SIZE = 48;
 
@@ -40,6 +42,27 @@ function qstring(
 const selectCls =
   "rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white focus:border-purple/50 focus:outline-none";
 const labelCls = "text-xs font-medium uppercase tracking-wide text-muted";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SP>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const q = str(sp, "q");
+  const weapon = str(sp, "weapon");
+  const collection = str(sp, "collection");
+  const title = q
+    ? `Recherche : ${q}`
+    : weapon
+      ? `Skins ${weapon} — prix CS2`
+      : collection
+        ? `Collection ${collection} — prix CS2`
+        : "Marchés — tous les skins CS2";
+  const description =
+    "Parcourez tous les skins Counter-Strike 2 : prix en direct, liquidité, rareté, collection. Filtres avancés et graphiques.";
+  return { title, description, alternates: { canonical: `${SITE_URL}/markets` } };
+}
 
 export default async function MarketsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
