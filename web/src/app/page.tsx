@@ -40,7 +40,7 @@ export default async function Home() {
       <SiteHeader />
       <HomeAutoRefresh />
 
-      <main className="mx-auto max-w-5xl px-4 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* 1 — HERO */}
         <section className="relative flex min-h-[82vh] flex-col items-center justify-center px-4 pt-20 text-center">
           <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">

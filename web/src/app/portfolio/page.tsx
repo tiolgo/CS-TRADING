@@ -17,7 +17,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 pb-20 pt-28 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
         <h1 className="mb-1 font-display text-3xl font-bold tracking-tight">Mon portfolio</h1>
         <p className="mb-6 text-sm text-muted">Suis la valeur et la plus-value de tes skins.</p>
         {children}

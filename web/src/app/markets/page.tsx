@@ -101,7 +101,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6">
         <div className="mb-6">
           <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Marchés</h1>
           <p className="mt-1 text-sm text-muted">

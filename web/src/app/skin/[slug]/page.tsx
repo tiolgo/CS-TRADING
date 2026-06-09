@@ -86,7 +86,7 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
     <div className="min-h-screen text-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
-      <main className="mx-auto max-w-[1760px] px-4 pb-20 pt-24 sm:px-6">
+      <main className="mx-auto max-w-[1600px] px-4 pb-24 pt-24 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             {skin.imageUrl && (

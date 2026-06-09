@@ -28,7 +28,7 @@ export default async function MethodologiePage() {
   return (
     <div className="min-h-screen text-white">
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-28 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 pb-24 pt-24 sm:px-6">
         <h1 className="mb-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           Méthodologie &amp; données
         </h1>
