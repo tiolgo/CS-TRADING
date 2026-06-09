@@ -57,10 +57,10 @@ function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-purple" : "bg-white/15"}`}
+      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-white" : "bg-white/15"}`}
     >
       <span
-        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${on ? "translate-x-4" : "translate-x-0"}`}
+        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full transition-transform ${on ? "translate-x-4 bg-ink" : "translate-x-0 bg-white"}`}
       />
     </button>
   );
@@ -460,7 +460,7 @@ export default function PriceChart({ slug }: { slug: string }) {
             <Icon name="activity" className="h-4 w-4 text-muted" />
             Indicateurs
             {activeCount > 0 && (
-              <span className="rounded-full bg-purple px-1.5 text-xs font-semibold text-white">{activeCount}</span>
+              <span className="rounded-full bg-white px-1.5 text-xs font-semibold text-ink">{activeCount}</span>
             )}
             <Icon name="chevron-down" className={`h-3.5 w-3.5 text-muted transition-transform ${indicOpen ? "rotate-180" : ""}`} />
           </button>

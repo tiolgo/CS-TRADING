@@ -1,4 +1,3 @@
-import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
 import IndexCard from "@/components/IndexCard";
@@ -41,10 +40,21 @@ export default async function Home() {
       <HomeAutoRefresh />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 1 — HERO */}
-        <section className="relative flex min-h-[82vh] flex-col items-center justify-center px-4 pt-20 text-center">
-          <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
-            <div className="hero-glow h-[36rem] w-[36rem] rounded-full bg-purple/25 blur-[140px]" />
+        {/* 1 — HERO : titre seul sur fond vidéo Karambit (seule couleur du site) */}
+        <section className="relative flex min-h-[90vh] flex-col items-center justify-center px-4 text-center">
+          <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2 overflow-hidden">
+            <video
+              className="h-full w-full object-contain opacity-95"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster="/hero/karambit-poster.jpg"
+            >
+              <source src="/hero/karambit.webm" type="video/webm" />
+              <source src="/hero/karambit.mp4" type="video/mp4" />
+            </video>
+            <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-transparent to-ink" />
           </div>
           <h1
             className="hero-title reveal text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
@@ -54,27 +64,6 @@ export default async function Home() {
             <br />
             <span className="hero-accent whitespace-nowrap">Counter-Strike 2</span>
           </h1>
-          <p
-            className="reveal mt-6 max-w-xl text-balance text-base text-muted sm:text-lg"
-            style={{ animationDelay: "0.15s" }}
-          >
-            Graphiques en direct, indices de marché, alertes et suivi de portefeuille. Toute la donnée
-            du marché CS2, au même endroit.
-          </p>
-          <div className="reveal mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "0.25s" }}>
-            <Link
-              href="/markets"
-              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
-            >
-              Explorer les marchés
-            </Link>
-            <Link
-              href="#tarifs"
-              className="rounded-full border border-line bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-purple/50"
-            >
-              Voir les tarifs
-            </Link>
-          </div>
         </section>
 
         {/* 2 — INDICES DU MARCHÉ */}

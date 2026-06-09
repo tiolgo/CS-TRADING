@@ -7,13 +7,14 @@
   --color-surface-2: #18181e;
   --color-line: rgba(255, 255, 255, 0.1);
   --color-muted: #9a9aa6;
-  --color-purple: #a855f7;
-  --color-purple-soft: #c4b5fd;
-  --color-purple-deep: #7c3aed;
+  /* Accent monochrome : le "violet" est repris en blanc/gris (couleur = uniquement le Karambit du hero) */
+  --color-purple: #f2f2f5;
+  --color-purple-soft: #ffffff;
+  --color-purple-deep: #d4d4d8;
 
-  /* Variations marché (vert/rouge de marque, pas les defauts Tailwind) */
-  --color-up: #16c784;
-  --color-down: #ea3943;
+  /* Variations marché (vert/rouge discrets, legerement desatures) */
+  --color-up: #4bb38a;
+  --color-down: #d3636b;
 
   --font-sans: var(--font-inter);
   --font-display: "Clash Display", var(--font-inter), sans-serif;
@@ -43,9 +44,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(55% 45% at 50% -8%, rgba(168, 85, 247, 0.16), transparent 70%),
-    radial-gradient(45% 45% at 92% 6%, rgba(124, 58, 237, 0.09), transparent 70%);
+  background: radial-gradient(60% 40% at 50% -10%, rgba(255, 255, 255, 0.06), transparent 70%);
 }
 
 .font-display {
@@ -86,23 +85,19 @@ body::before {
   color: var(--color-purple-soft);
 }
 .text-gradient {
-  background: linear-gradient(110deg, #ffffff 20%, var(--color-purple-soft));
+  background: linear-gradient(110deg, #ffffff 30%, #9a9aa6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Titre hero : dégradé animé + halo lumineux */
+/* Titre hero : blanc glowy (la couleur vient du Karambit) */
 .hero-accent {
-  background: linear-gradient(100deg, #c4b5fd, #a855f7, #f5d0fe, #a855f7);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sheen 7s linear infinite;
+  color: #ffffff;
+  text-shadow: 0 0 44px rgba(255, 255, 255, 0.4);
 }
 .hero-title {
-  text-shadow: 0 0 50px rgba(168, 85, 247, 0.35);
+  text-shadow: 0 0 60px rgba(255, 255, 255, 0.18);
 }
 .hero-glow {
   animation: glowPulse 7s ease-in-out infinite;
@@ -155,13 +150,13 @@ body::before {
 
 .glow-purple {
   box-shadow:
-    0 0 0 1px rgba(168, 85, 247, 0.3),
-    0 18px 70px -16px rgba(168, 85, 247, 0.6);
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 18px 70px -22px rgba(255, 255, 255, 0.22);
 }
 
 ::selection {
-  background: rgba(168, 85, 247, 0.45);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  color: #060608;
 }
 
 /* ---- Formulaires & focus cohérents ---- */
@@ -182,7 +177,7 @@ select:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible,
 [role="switch"]:focus-visible {
-  outline: 2px solid rgba(168, 85, 247, 0.7);
+  outline: 2px solid rgba(255, 255, 255, 0.6);
   outline-offset: 2px;
 }
 /* Transition douce par défaut sur les éléments interactifs */

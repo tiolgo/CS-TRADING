@@ -113,7 +113,7 @@ export default function PricingPlans({
               className={`relative rounded-2xl p-7 ${p.highlight ? "glass glow-purple" : "glass"}`}
             >
               {p.highlight && (
-                <div className="absolute -top-3 left-7 rounded-full bg-purple px-3 py-0.5 text-xs font-semibold text-white">
+                <div className="absolute -top-3 left-7 rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-ink">
                   Populaire
                 </div>
               )}
