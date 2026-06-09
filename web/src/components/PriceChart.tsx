@@ -465,7 +465,7 @@ export default function PriceChart({ slug }: { slug: string }) {
           </button>
 
           {indicOpen && (
-            <div className="absolute left-0 z-30 mt-2 w-72 rounded-xl border border-line bg-[#0c0c11] p-1.5 shadow-2xl">
+            <div className="popover absolute left-0 z-30 mt-2 w-72 rounded-xl p-1.5">
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-sm font-medium">{dot("#b6a2ff")} Moyenne mobile (SMA)</span>

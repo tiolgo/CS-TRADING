@@ -216,7 +216,7 @@ export default function PortfolioManager() {
               />
             )}
             {!picked && hits.length > 0 && (
-              <div className="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-line bg-[#0c0c11] py-1 shadow-2xl">
+              <div className="popover absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl py-1">
                 {hits.map((h) => (
                   <button
                     key={h.slug}
