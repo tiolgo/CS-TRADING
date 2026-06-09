@@ -3,7 +3,9 @@ import SkinRow from "@/components/SkinRow";
 import IndexCard from "@/components/IndexCard";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
+import SiteFooter from "@/components/SiteFooter";
 import { getTop, getMovers, getIndices } from "@/lib/home";
+import { getDataStats } from "@/lib/data-stats";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -21,12 +23,13 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 }
 
 export default async function Home() {
-  const [traded, expensive, gainers, losers, indices, tier, user] = await Promise.all([
+  const [traded, expensive, gainers, losers, indices, dataStats, tier, user] = await Promise.all([
     getTop("liquidity", 5),
     getTop("price_desc", 5),
     getMovers("up", 5),
     getMovers("down", 5),
     getIndices(),
+    getDataStats(),
     getCurrentTier(),
     getCurrentUser(),
   ]);
@@ -144,10 +147,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line px-6 py-10 text-center text-xs text-muted">
-        <span className="font-display font-semibold text-zinc-300">cschart.com</span>. Plateforme
-        d&apos;analyse, non affiliée à Valve ou Steam. Les prix sont des données de marché tierces.
-      </footer>
+      <SiteFooter stats={dataStats} />
     </div>
   );
 }

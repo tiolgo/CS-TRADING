@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/`, changeFrequency: "hourly", priority: 1 },
     { url: `${SITE_URL}/markets`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${SITE_URL}/pricing`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/methodologie`, changeFrequency: "monthly", priority: 0.4 },
   ];
 
   let skins: { slug: string; updatedAt: number }[] = [];
