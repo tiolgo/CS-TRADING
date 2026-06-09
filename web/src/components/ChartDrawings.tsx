@@ -64,28 +64,6 @@ export default function ChartDrawings({
     };
   }, [chartRef, containerRef, ready]);
 
-  // Suit le curseur (aperçu de la tendance en cours).
-  useEffect(() => {
-    const chart = chartRef.current;
-    if (!ready || !chart) return;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handler = (param: any) => {
-      const s = seriesRef.current;
-      if (!s || !param.point || param.time == null) {
-        setCursor(null);
-        return;
-      }
-      const price = s.coordinateToPrice(param.point.y);
-      if (price == null) {
-        setCursor(null);
-        return;
-      }
-      setCursor({ time: param.time as number, price });
-    };
-    chart.subscribeCrosshairMove(handler);
-    return () => chart.unsubscribeCrosshairMove(handler);
-  }, [chartRef, seriesRef, ready]);
-
   // Suppr/Backspace efface la sélection.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -132,6 +110,20 @@ export default function ChartDrawings({
     [tool, pending, chartRef, seriesRef, containerRef, setTool],
   );
 
+  // Suit le curseur depuis le calque (le chart ne reçoit plus la souris en mode dessin).
+  function onMove(e: React.MouseEvent) {
+    if (!drawing) return;
+    const el = containerRef.current;
+    const s = seriesRef.current;
+    const chart = chartRef.current;
+    if (!el || !s || !chart) return;
+    const rect = el.getBoundingClientRect();
+    const price = s.coordinateToPrice(e.clientY - rect.top);
+    const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+    if (price == null || time == null) return;
+    setCursor({ time: time as number, price });
+  }
+
   function selectLine(e: React.MouseEvent, id: string) {
     if (drawing) return;
     e.stopPropagation();
@@ -143,6 +135,7 @@ export default function ChartDrawings({
       className="absolute inset-0 z-20 h-full w-full"
       style={{ pointerEvents: "none", cursor: drawing ? "crosshair" : "default" }}
       onClick={onClick}
+      onMouseMove={onMove}
     >
       {/* Surface de capture des clics quand un outil est actif. */}
       {drawing && <rect x={0} y={0} width="100%" height="100%" fill="transparent" style={{ pointerEvents: "all" }} />}
