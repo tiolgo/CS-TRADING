@@ -1,4 +1,5 @@
 import { buyLinks } from "@/lib/affiliate";
+import { Icon } from "./Icon";
 
 /** Boutons d'achat (affiliation) vers les marketplaces pour un skin. */
 export default function BuyLinks({ mhn }: { mhn: string }) {
@@ -11,9 +12,10 @@ export default function BuyLinks({ mhn }: { mhn: string }) {
           href={l.url}
           target="_blank"
           rel="noopener nofollow sponsored"
-          className="rounded-full border border-line bg-white/5 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:border-purple/50 hover:bg-white/10"
+          className="flex items-center gap-1.5 rounded-full border border-line bg-white/5 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:border-purple/50 hover:bg-white/10"
         >
-          {l.label} ↗
+          {l.label}
+          <Icon name="external" className="h-3.5 w-3.5 text-muted" />
         </a>
       ))}
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Icon } from "./Icon";
 
 interface Position {
   id: number;
@@ -205,7 +206,9 @@ export default function PortfolioManager() {
             {picked ? (
               <div className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm">
                 <span className="flex-1 truncate">{picked.name} <span className="text-muted">({picked.exterior})</span></span>
-                <button onClick={() => setPicked(null)} className="text-muted hover:text-white">✕</button>
+                <button onClick={() => setPicked(null)} className="text-muted hover:text-white" aria-label="Retirer">
+                  <Icon name="x" className="h-4 w-4" />
+                </button>
               </div>
             ) : (
               <input
@@ -337,7 +340,7 @@ export default function PortfolioManager() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button onClick={() => remove(p.id)} className="text-muted transition-colors hover:text-down" aria-label="Supprimer">
-                      ✕
+                      <Icon name="x" className="h-4 w-4" />
                     </button>
                   </td>
                 </tr>

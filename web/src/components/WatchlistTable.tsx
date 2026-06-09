@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Sparkline from "./Sparkline";
+import { Icon } from "./Icon";
 import type { WatchItem } from "@/lib/watchlist";
 
 type SortKey = "name" | "price" | "change24h" | "change7d";
@@ -58,7 +59,9 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
     <th className={`px-4 py-3 font-medium ${right ? "text-right" : "text-left"}`}>
       <button onClick={() => sortBy(k)} className="inline-flex items-center gap-1 hover:text-white">
         {label}
-        {sortKey === k && <span className="text-accent">{asc ? "▲" : "▼"}</span>}
+        {sortKey === k && (
+          <Icon name={asc ? "caret-up" : "caret-down"} className="h-3 w-3 text-accent" />
+        )}
       </button>
     </th>
   );
@@ -123,7 +126,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
                   className="text-muted transition-colors hover:text-down"
                   aria-label="Retirer"
                 >
-                  ✕
+                  <Icon name="x" className="h-4 w-4" />
                 </button>
               </td>
             </tr>

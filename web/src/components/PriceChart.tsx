@@ -17,6 +17,7 @@ import { sma, rsi, bollinger, stochastic } from "@/lib/indicators";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ChartDrawings, { type Tool } from "./ChartDrawings";
+import { Icon } from "./Icon";
 import type { Candle, SourceId, Timeframe } from "@/lib/types";
 
 /** Fusionne une bougie reçue en temps réel dans la série (remplace / ajoute). */
@@ -452,16 +453,12 @@ export default function PriceChart({ slug }: { slug: string }) {
             onClick={() => setIndicOpen((o) => !o)}
             className="flex items-center gap-2 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/10"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4 text-muted" fill="none" stroke="currentColor">
-              <path d="M4 18c3 0 3-10 6-10s3 6 6 6 3-4 4-4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Icon name="activity" className="h-4 w-4 text-muted" />
             Indicateurs
             {activeCount > 0 && (
               <span className="rounded-full bg-purple px-1.5 text-xs font-semibold text-white">{activeCount}</span>
             )}
-            <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 text-muted transition-transform ${indicOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor">
-              <path d="m6 9 6 6 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Icon name="chevron-down" className={`h-3.5 w-3.5 text-muted transition-transform ${indicOpen ? "rotate-180" : ""}`} />
           </button>
 
           {indicOpen && (
@@ -529,25 +526,26 @@ export default function PriceChart({ slug }: { slug: string }) {
         <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
           <button
             onClick={() => setTool((t) => (t === "hline" ? "none" : "hline"))}
-            className={seg(tool === "hline")}
+            className={`${seg(tool === "hline")} flex items-center gap-1.5`}
             title="Ligne horizontale (clic sur le graphique)"
           >
-            ⎯ Ligne
+            <Icon name="minus" className="h-3.5 w-3.5" /> Ligne
           </button>
           <button
             onClick={() => setTool((t) => (t === "trend" ? "none" : "trend"))}
-            className={seg(tool === "trend")}
+            className={`${seg(tool === "trend")} flex items-center gap-1.5`}
             title="Ligne de tendance (clic point A puis point B)"
           >
-            ╱ Tendance
+            <Icon name="trend" className="h-3.5 w-3.5" /> Tendance
           </button>
         </div>
         <button
           onClick={toggleFullscreen}
-          className="rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-muted transition-colors hover:text-white"
+          className="flex items-center gap-1.5 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-muted transition-colors hover:text-white"
           title="Plein écran"
         >
-          {fullscreen ? "Quitter ⤢" : "Plein écran ⛶"}
+          <Icon name={fullscreen ? "minimize" : "maximize"} className="h-4 w-4" />
+          {fullscreen ? "Quitter" : "Plein écran"}
         </button>
 
         {last && (
