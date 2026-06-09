@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import SearchBox from "@/components/SearchBox";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 /**
- * Header global : logo à gauche, recherche centrée (la "ligne rouge"), nav à droite.
- * Transparent par-dessus le hero, gagne un fond verre au scroll.
+ * Header global : logo à gauche, recherche centrée, nav à droite avec page active
+ * et menu compte (avatar). Transparent par-dessus le hero, fond verre au scroll.
  */
 export default function SiteHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const [email, setEmail] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const authEnabled = isSupabaseConfigured();
 
   useEffect(() => {
@@ -35,11 +38,30 @@ export default function SiteHeader() {
     return () => sub.subscription.unsubscribe();
   }, [authEnabled]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [menuOpen]);
+
   async function logout() {
+    setMenuOpen(false);
     await createSupabaseBrowser().auth.signOut();
     setEmail(null);
     router.refresh();
   }
+
+  const navCls = (href: string) => {
+    const active = pathname === href || pathname.startsWith(`${href}/`);
+    return `hidden rounded-lg px-3 py-1.5 text-sm transition-colors sm:inline ${
+      active ? "text-white" : "text-muted hover:text-white"
+    }`;
+  };
+  const menuItem =
+    "block px-3 py-2.5 text-sm text-muted transition-colors hover:bg-white/5 hover:text-white";
 
   return (
     <header
@@ -54,33 +76,52 @@ export default function SiteHeader() {
 
         <SearchBox />
 
-        <nav className="flex shrink-0 items-center gap-4 text-sm text-muted">
-          <Link href="/markets" className="hidden transition-colors hover:text-white sm:inline">
+        <nav className="flex shrink-0 items-center gap-1">
+          <Link href="/markets" className={navCls("/markets")}>
             Marchés
           </Link>
-          <Link href="/pricing" className="hidden transition-colors hover:text-white sm:inline">
+          <Link href="/pricing" className={navCls("/pricing")}>
             Tarifs
           </Link>
+
           {authEnabled &&
             (email ? (
-              <>
-                <Link href="/portfolio" className="hidden transition-colors hover:text-white md:inline">
-                  Portfolio
-                </Link>
-                <Link href="/watchlist" className="hidden transition-colors hover:text-white md:inline">
-                  Watchlist
-                </Link>
-                <Link href="/alerts" className="hidden transition-colors hover:text-white md:inline">
-                  Alertes
-                </Link>
-                <button onClick={logout} className="transition-colors hover:text-white">
-                  Déconnexion
+              <div ref={menuRef} className="relative ml-1">
+                <button
+                  onClick={() => setMenuOpen((o) => !o)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-purple/20 text-sm font-semibold text-purple-soft ring-1 ring-line transition-colors hover:bg-purple/30"
+                  aria-label="Menu du compte"
+                >
+                  {email[0]?.toUpperCase() ?? "U"}
                 </button>
-              </>
+                {menuOpen && (
+                  <div className="popover absolute right-0 mt-2 w-52 overflow-hidden rounded-xl">
+                    <div className="truncate border-b border-line px-3 py-2.5 text-xs text-muted">{email}</div>
+                    <Link href="/portfolio" onClick={() => setMenuOpen(false)} className={menuItem}>
+                      Portfolio
+                    </Link>
+                    <Link href="/watchlist" onClick={() => setMenuOpen(false)} className={menuItem}>
+                      Watchlist
+                    </Link>
+                    <Link href="/alerts" onClick={() => setMenuOpen(false)} className={menuItem}>
+                      Alertes
+                    </Link>
+                    <Link href="/markets" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
+                      Marchés
+                    </Link>
+                    <Link href="/pricing" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
+                      Tarifs
+                    </Link>
+                    <button onClick={logout} className={`${menuItem} w-full border-t border-line text-left`}>
+                      Déconnexion
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link
                 href="/login"
-                className="rounded-full bg-white px-4 py-1.5 font-semibold text-ink transition-colors hover:bg-white/90"
+                className="ml-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
               >
                 Connexion
               </Link>
