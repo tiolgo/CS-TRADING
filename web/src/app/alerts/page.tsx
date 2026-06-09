@@ -2,6 +2,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import AlertsManager from "@/components/AlertsManager";
 import NotifySettings from "@/components/NotifySettings";
+import PageHeader from "@/components/PageHeader";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -12,7 +13,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen text-white">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 pb-24 pt-24 sm:px-6">
-        <h1 className="mb-6 font-display text-3xl font-bold tracking-tight">Mes alertes</h1>
+        <PageHeader kicker="Compte" title="Mes alertes" sub="Sois prévenu dès qu'un skin atteint ton seuil." />
         {children}
       </main>
     </div>

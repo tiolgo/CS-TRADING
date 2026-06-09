@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SkinCard from "@/components/SkinCard";
+import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/EmptyState";
 import { getRepository, type CatalogQuery } from "@/lib/store/repository";
 import { EXTERIORS, type SkinCategory } from "@/lib/types";
 import { SITE_URL } from "@/lib/seo";
@@ -102,12 +104,10 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
     <div className="min-h-screen text-white">
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6">
-        <div className="mb-6">
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Marchés</h1>
-          <p className="mt-1 text-sm text-muted">
-            {total.toLocaleString("fr-FR")} skin{total > 1 ? "s" : ""} · page {page}/{pages}
-          </p>
-        </div>
+        <PageHeader
+          title="Marchés"
+          sub={`${total.toLocaleString("fr-FR")} skin${total > 1 ? "s" : ""} · page ${page}/${pages}`}
+        />
 
         {/* Filtres */}
         <form action="/markets" className="mb-7 flex flex-wrap items-end gap-3 rounded-2xl glass p-4">
@@ -186,9 +186,10 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
         </form>
 
         {items.length === 0 ? (
-          <p className="rounded-2xl glass p-8 text-center text-muted">
-            Aucun résultat pour ces filtres.
-          </p>
+          <EmptyState
+            title="Aucun résultat"
+            sub="Aucun skin ne correspond à ces filtres. Essaie d'élargir ta recherche."
+          />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((s) => (

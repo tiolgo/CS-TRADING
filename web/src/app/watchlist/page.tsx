@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import WatchlistTable from "@/components/WatchlistTable";
+import PageHeader from "@/components/PageHeader";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getWatchItems } from "@/lib/watchlist";
@@ -12,7 +13,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen text-white">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
-        <h1 className="mb-6 font-display text-3xl font-bold tracking-tight">Ma watchlist</h1>
+        <PageHeader kicker="Suivi" title="Ma watchlist" sub="Tes skins suivis, avec prix et variations." />
         {children}
       </main>
     </div>
