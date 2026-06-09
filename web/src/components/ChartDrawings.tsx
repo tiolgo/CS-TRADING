@@ -110,20 +110,23 @@ export default function ChartDrawings({
       if (!el || !s || !chart) return;
       const rect = el.getBoundingClientRect();
       const price = s.coordinateToPrice(e.clientY - rect.top);
-      const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
-      if (price == null || time == null) return;
-      const pt = { time: time as number, price };
+      if (price == null) return;
 
       if (tool === "hline") {
-        setDrawings((d) => [...d, { id: crypto.randomUUID(), type: "h", a: pt }]);
+        setDrawings((d) => [...d, { id: crypto.randomUUID(), type: "h", a: { time: 0, price } }]);
         setTool("none");
-      } else if (tool === "trend") {
-        if (!pending) setPending(pt);
-        else {
-          setDrawings((d) => [...d, { id: crypto.randomUUID(), type: "trend", a: pending, b: pt }]);
-          setPending(null);
-          setTool("none");
-        }
+        return;
+      }
+
+      // Tendance : il faut aussi une position horizontale (temps).
+      const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+      if (time == null) return;
+      const pt = { time: time as number, price };
+      if (!pending) setPending(pt);
+      else {
+        setDrawings((d) => [...d, { id: crypto.randomUUID(), type: "trend", a: pending, b: pt }]);
+        setPending(null);
+        setTool("none");
       }
     },
     [tool, pending, chartRef, seriesRef, containerRef, setTool],
@@ -137,10 +140,12 @@ export default function ChartDrawings({
 
   return (
     <svg
-      className="absolute inset-0 h-full w-full"
-      style={{ pointerEvents: drawing ? "auto" : "none", cursor: drawing ? "crosshair" : "default" }}
+      className="absolute inset-0 z-20 h-full w-full"
+      style={{ pointerEvents: "none", cursor: drawing ? "crosshair" : "default" }}
       onClick={onClick}
     >
+      {/* Surface de capture des clics quand un outil est actif. */}
+      {drawing && <rect x={0} y={0} width="100%" height="100%" fill="transparent" style={{ pointerEvents: "all" }} />}
       {drawings.map((d) => {
         const sel = selected === d.id;
         const stroke = sel ? "#a855f7" : "#e5e7eb";

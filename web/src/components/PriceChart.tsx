@@ -7,6 +7,7 @@ import {
   LineSeries,
   HistogramSeries,
   ColorType,
+  CrosshairMode,
   LineStyle,
   type IChartApi,
   type ISeriesApi,
@@ -132,6 +133,7 @@ export default function PriceChart({ slug }: { slug: string }) {
       },
       rightPriceScale: { borderColor: "rgba(255,255,255,0.08)" },
       timeScale: { borderColor: "rgba(255,255,255,0.08)", timeVisible: true, secondsVisible: false },
+      crosshair: { mode: CrosshairMode.Normal },
     });
     candleRef.current = chart.addSeries(CandlestickSeries, {
       upColor: "#26a69a",
