@@ -36,19 +36,14 @@ export async function generateMetadata({
     priceStr ? `. Prix actuel : ${priceStr}` : ""
   }. Suivez le marché de ce skin CS2 sur ${SITE_NAME}.`;
   const url = `${SITE_URL}/skin/${slug}`;
-  const images = skin.imageUrl ? [{ url: skin.imageUrl }] : undefined;
 
+  // L'image OG est générée par opengraph-image.tsx (carte prix + skin).
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, images },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: skin.imageUrl ? [skin.imageUrl] : undefined,
-    },
+    openGraph: { title, description, url, type: "website", siteName: SITE_NAME },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
