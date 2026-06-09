@@ -12,7 +12,7 @@ export default function IndexCard({ item }: { item: IndexItem }) {
           <span className="whitespace-nowrap font-display text-lg font-bold text-white">
             {item.level.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $
           </span>
-          <span className={up ? "text-xs font-medium text-emerald-400" : "text-xs font-medium text-red-400"}>
+          <span className={up ? "text-xs font-medium text-up" : "text-xs font-medium text-down"}>
             {up ? "+" : ""}
             {item.change.toFixed(2)}%
           </span>

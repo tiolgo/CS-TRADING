@@ -62,7 +62,7 @@ export default function SkinRow({ item, rank }: { item: TopItem; rank: number })
         <div className="whitespace-nowrap font-display text-xl font-bold text-white">
           {formatPrice(skin.price)}
         </div>
-        <div className={up ? "text-xs font-medium text-emerald-400" : "text-xs font-medium text-red-400"}>
+        <div className={up ? "text-xs font-medium text-up" : "text-xs font-medium text-down"}>
           {up ? "+" : ""}
           {change.toFixed(1)}%
         </div>

@@ -41,7 +41,7 @@ function Pnl({ abs, pct }: { abs: number | null; pct: number | null }) {
   if (abs == null) return <span className="text-muted">—</span>;
   const up = abs >= 0;
   return (
-    <span className={up ? "text-emerald-400" : "text-red-400"}>
+    <span className={up ? "text-up" : "text-down"}>
       {up ? "+" : ""}
       {fmt(abs)}
       {pct != null && <span className="ml-1 text-xs">({up ? "+" : ""}{pct.toFixed(1)}%)</span>}
@@ -255,7 +255,7 @@ export default function PortfolioManager() {
             {busy ? "…" : "Ajouter"}
           </button>
         </div>
-        {err && <p className="mt-2 text-sm text-red-400">{err}</p>}
+        {err && <p className="mt-2 text-sm text-down">{err}</p>}
       </div>
 
       {/* Import Steam */}
@@ -336,7 +336,7 @@ export default function PortfolioManager() {
                     <Pnl abs={p.pnl} pct={p.pnlPct} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => remove(p.id)} className="text-muted transition-colors hover:text-red-400" aria-label="Supprimer">
+                    <button onClick={() => remove(p.id)} className="text-muted transition-colors hover:text-down" aria-label="Supprimer">
                       ✕
                     </button>
                   </td>

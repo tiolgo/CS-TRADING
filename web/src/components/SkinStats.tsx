@@ -9,7 +9,7 @@ function Change({ v }: { v: number | null }) {
   if (v == null) return <span className="text-muted">—</span>;
   const up = v >= 0;
   return (
-    <span className={up ? "text-emerald-400" : "text-red-400"}>
+    <span className={up ? "text-up" : "text-down"}>
       {up ? "▲" : "▼"} {Math.abs(v).toFixed(2)} %
     </span>
   );

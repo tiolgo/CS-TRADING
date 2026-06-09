@@ -11,6 +11,10 @@
   --color-purple-soft: #c4b5fd;
   --color-purple-deep: #7c3aed;
 
+  /* Variations marché (vert/rouge de marque, pas les defauts Tailwind) */
+  --color-up: #16c784;
+  --color-down: #ea3943;
+
   --font-sans: var(--font-inter);
   --font-display: "Clash Display", var(--font-inter), sans-serif;
   --font-mono: var(--font-geist-mono);

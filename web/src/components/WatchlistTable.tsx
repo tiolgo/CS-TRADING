@@ -18,7 +18,7 @@ function Chg({ v }: { v: number | null }) {
   if (v == null) return <span className="text-muted">—</span>;
   const up = v >= 0;
   return (
-    <span className={up ? "text-emerald-400" : "text-red-400"}>
+    <span className={up ? "text-up" : "text-down"}>
       {up ? "+" : ""}
       {v.toFixed(1)}%
     </span>
@@ -120,7 +120,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
               <td className="px-4 py-3 text-right">
                 <button
                   onClick={() => remove(it.slug)}
-                  className="text-muted transition-colors hover:text-red-400"
+                  className="text-muted transition-colors hover:text-down"
                   aria-label="Retirer"
                 >
                   ✕
