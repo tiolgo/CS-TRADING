@@ -46,10 +46,6 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
             <div className="hero-glow h-[36rem] w-[36rem] rounded-full bg-purple/25 blur-[140px]" />
           </div>
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-4 py-1.5 text-xs font-medium text-muted backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-purple" />
-            Le terminal de trading des skins CS2
-          </span>
           <h1 className="hero-title text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]">
             Le charting des skins
             <br />
