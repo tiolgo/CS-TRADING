@@ -1,6 +1,7 @@
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
 import IndexCard from "@/components/IndexCard";
+import HeroCanvas from "@/components/HeroCanvas";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
 import SiteFooter from "@/components/SiteFooter";
@@ -43,18 +44,8 @@ export default async function Home() {
         {/* 1 — HERO : titre seul sur fond vidéo Karambit (seule couleur du site) */}
         <section className="relative flex min-h-[90vh] flex-col items-center justify-center px-4 text-center">
           <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2 overflow-hidden">
-            <video
-              className="h-full w-full object-contain opacity-95"
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster="/hero/karambit-poster.jpg"
-            >
-              <source src="/hero/karambit.webm" type="video/webm" />
-              <source src="/hero/karambit.mp4" type="video/mp4" />
-            </video>
-            <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-transparent to-ink" />
+            <HeroCanvas />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
           </div>
           <h1
             className="hero-title reveal text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"

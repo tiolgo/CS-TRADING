@@ -19,3 +19,6 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Modeles 3D sources (lourds, hors repo)
+3d-models-main/
