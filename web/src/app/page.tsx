@@ -46,16 +46,22 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center">
             <div className="hero-glow h-[36rem] w-[36rem] rounded-full bg-purple/25 blur-[140px]" />
           </div>
-          <h1 className="hero-title text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]">
+          <h1
+            className="hero-title reveal text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
+            style={{ animationDelay: "0.05s" }}
+          >
             Le charting des skins
             <br />
             <span className="hero-accent whitespace-nowrap">Counter-Strike 2</span>
           </h1>
-          <p className="mt-6 max-w-xl text-balance text-base text-muted sm:text-lg">
+          <p
+            className="reveal mt-6 max-w-xl text-balance text-base text-muted sm:text-lg"
+            style={{ animationDelay: "0.15s" }}
+          >
             Graphiques en direct, indices de marché, alertes et suivi de portefeuille. Toute la donnée
             du marché CS2, au même endroit.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="reveal mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "0.25s" }}>
             <Link
               href="/markets"
               className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
