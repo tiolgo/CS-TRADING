@@ -1,18 +1,9 @@
+import Change from "./Change";
 import type { SkinStats } from "@/lib/stats";
 
 function fmtPrice(v: number | null, currency: string): string {
   if (v == null) return "—";
   return `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
-}
-
-function Change({ v }: { v: number | null }) {
-  if (v == null) return <span className="text-muted">—</span>;
-  const up = v >= 0;
-  return (
-    <span className={up ? "text-up" : "text-down"}>
-      {up ? "▲" : "▼"} {Math.abs(v).toFixed(2)} %
-    </span>
-  );
 }
 
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
@@ -40,13 +31,13 @@ export default function SkinStats({
         <span className="text-accent">{fmtPrice(stats.price, currency)}</span>
       </Cell>
       <Cell label="24 h">
-        <Change v={stats.change24h} />
+        <Change value={stats.change24h} />
       </Cell>
       <Cell label="7 j">
-        <Change v={stats.change7d} />
+        <Change value={stats.change7d} />
       </Cell>
       <Cell label="30 j">
-        <Change v={stats.change30d} />
+        <Change value={stats.change30d} />
       </Cell>
       <Cell label="Plus haut">{fmtPrice(stats.high, currency)}</Cell>
       <Cell label="Plus bas">{fmtPrice(stats.low, currency)}</Cell>

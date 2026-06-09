@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Sparkline from "./Sparkline";
+import Change from "./Change";
 import type { TopItem } from "@/lib/home";
 
 const CAT_LABEL = { normal: null, stattrak: "StatTrak™", souvenir: "Souvenir" } as const;
@@ -15,7 +16,6 @@ function formatPrice(n: number | null): string {
 export default function SkinRow({ item, rank }: { item: TopItem; rank: number }) {
   const { skin, series, change } = item;
   const catLabel = skin.category ? CAT_LABEL[skin.category] : null;
-  const up = change >= 0;
   const rc = skin.rarityColor;
 
   return (
@@ -62,9 +62,8 @@ export default function SkinRow({ item, rank }: { item: TopItem; rank: number })
         <div className="whitespace-nowrap font-display text-xl font-bold text-white">
           {formatPrice(skin.price)}
         </div>
-        <div className={up ? "text-xs font-medium text-up" : "text-xs font-medium text-down"}>
-          {up ? "+" : ""}
-          {change.toFixed(1)}%
+        <div className="mt-1 flex justify-end">
+          <Change value={change} />
         </div>
       </div>
     </Link>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Sparkline from "./Sparkline";
 import { Icon } from "./Icon";
+import Change from "./Change";
 import type { WatchItem } from "@/lib/watchlist";
 
 type SortKey = "name" | "price" | "change24h" | "change7d";
@@ -13,17 +14,6 @@ function fmtPrice(n: number | null): string {
   const opts: Intl.NumberFormatOptions =
     n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
   return `${new Intl.NumberFormat("fr-FR", opts).format(n)} $`;
-}
-
-function Chg({ v }: { v: number | null }) {
-  if (v == null) return <span className="text-muted">—</span>;
-  const up = v >= 0;
-  return (
-    <span className={up ? "text-up" : "text-down"}>
-      {up ? "+" : ""}
-      {v.toFixed(1)}%
-    </span>
-  );
 }
 
 export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
@@ -110,10 +100,10 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
               </td>
               <td className="px-4 py-3 text-right font-semibold text-white">{fmtPrice(it.price)}</td>
               <td className="px-4 py-3 text-right">
-                <Chg v={it.change24h} />
+                <Change value={it.change24h} />
               </td>
               <td className="px-4 py-3 text-right">
-                <Chg v={it.change7d} />
+                <Change value={it.change7d} />
               </td>
               <td className="px-4 py-3">
                 <div className="flex justify-end">

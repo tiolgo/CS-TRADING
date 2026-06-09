@@ -1,4 +1,4 @@
-/** Mini-courbe de prix en SVG (violet vif + glow), sans axes. Composant pur. */
+/** Mini-courbe de prix en SVG (lissée, couleur up/down de marque, remplissage dégradé). */
 export default function Sparkline({
   points,
   width = 168,
@@ -19,36 +19,30 @@ export default function Sparkline({
   const x = (i: number) => (i / (points.length - 1)) * (width - pad * 2) + pad;
   const y = (v: number) => height - pad - ((v - min) / span) * (height - pad * 2);
 
-  const line = points.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const P = points.map((v, i) => ({ x: x(i), y: y(v) }));
+  // Lissage : quadratiques passant par les milieux de segments.
+  let line = `M${P[0].x.toFixed(1)},${P[0].y.toFixed(1)}`;
+  for (let i = 1; i < P.length; i++) {
+    const mx = ((P[i - 1].x + P[i].x) / 2).toFixed(1);
+    const my = ((P[i - 1].y + P[i].y) / 2).toFixed(1);
+    line += ` Q${P[i - 1].x.toFixed(1)},${P[i - 1].y.toFixed(1)} ${mx},${my}`;
+  }
+  line += ` L${P[P.length - 1].x.toFixed(1)},${P[P.length - 1].y.toFixed(1)}`;
   const area = `${line} L${x(points.length - 1).toFixed(1)},${height} L${x(0).toFixed(1)},${height} Z`;
+
   const up = points[points.length - 1] >= points[0];
-  const stroke = up ? "#c4b5fd" : "#a855f7";
+  const stroke = up ? "#16c784" : "#ea3943";
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible">
       <defs>
         <linearGradient id={`fill-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={stroke} stopOpacity="0.35" />
+          <stop offset="0%" stopColor={stroke} stopOpacity="0.28" />
           <stop offset="100%" stopColor={stroke} stopOpacity="0" />
         </linearGradient>
-        <filter id={`glow-${id}`} x="-20%" y="-30%" width="140%" height="160%">
-          <feGaussianBlur stdDeviation="2.5" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
       </defs>
       <path d={area} fill={`url(#fill-${id})`} />
-      <path
-        d={line}
-        fill="none"
-        stroke={stroke}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        filter={`url(#glow-${id})`}
-      />
+      <path d={line} fill="none" stroke={stroke} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
