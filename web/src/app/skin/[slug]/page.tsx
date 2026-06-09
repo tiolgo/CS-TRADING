@@ -6,6 +6,7 @@ import PriceChart from "@/components/PriceChart";
 import WatchButton from "@/components/WatchButton";
 import AlertPanel from "@/components/AlertPanel";
 import SkinStats from "@/components/SkinStats";
+import BuyLinks from "@/components/BuyLinks";
 import { resolveSkin, type ResolvedSkin } from "@/lib/resolve";
 import { getSkinStats } from "@/lib/stats";
 import { getCurrentUser } from "@/lib/auth";
@@ -122,6 +123,8 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
         </div>
 
         <SkinStats stats={stats} quantity={skin.quantity} />
+
+        <BuyLinks mhn={skin.marketHashName} />
 
         {gated ? (
           <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl glass p-14 text-center">
