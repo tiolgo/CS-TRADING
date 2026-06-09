@@ -561,6 +561,11 @@ export default function PriceChart({ slug }: { slug: string }) {
       </div>
 
       <div className="relative w-full">
+        {candles.length === 0 && !error && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-purple" />
+          </div>
+        )}
         {legend && (
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex gap-3 rounded-lg bg-ink/70 px-3 py-1.5 text-xs backdrop-blur">
             <span><span className="text-muted">O</span> {legend.o.toFixed(2)}</span>

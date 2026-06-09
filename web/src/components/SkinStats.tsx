@@ -17,7 +17,7 @@ function Change({ v }: { v: number | null }) {
 
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5 px-4 py-2.5 first:pl-0">
+    <div className="flex shrink-0 flex-col gap-0.5 whitespace-nowrap px-4 py-2.5 first:pl-0">
       <span className="text-[11px] font-medium uppercase tracking-wide text-muted">{label}</span>
       <span className="font-display text-sm font-semibold">{children}</span>
     </div>
@@ -35,7 +35,7 @@ export default function SkinStats({
   currency?: string;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center divide-x divide-line rounded-2xl glass px-4 py-1">
+    <div className="mb-5 flex items-center divide-x divide-line overflow-x-auto rounded-2xl glass px-4 py-1">
       <Cell label="Prix">
         <span className="text-accent">{fmtPrice(stats.price, currency)}</span>
       </Cell>
