@@ -16,9 +16,9 @@ export const dynamic = "force-dynamic";
 function SectionHead({ kicker, title, sub }: { kicker: string; title: React.ReactNode; sub?: string }) {
   return (
     <div className="mb-7">
-      <span className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{kicker}</span>
-      <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      {sub && <p className="mt-2 text-sm text-muted">{sub}</p>}
+      <span className="t-kicker">{kicker}</span>
+      <h2 className="t-h2 mt-3 text-balance text-3xl sm:text-4xl">{title}</h2>
+      {sub && <p className="mt-2.5 max-w-2xl text-sm text-muted">{sub}</p>}
     </div>
   );
 }
