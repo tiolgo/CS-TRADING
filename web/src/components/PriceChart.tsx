@@ -134,14 +134,18 @@ export default function PriceChart({ slug }: { slug: string }) {
       },
       rightPriceScale: { borderColor: "rgba(255,255,255,0.08)" },
       timeScale: { borderColor: "rgba(255,255,255,0.08)", timeVisible: true, secondsVisible: false },
-      crosshair: { mode: CrosshairMode.Normal },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+        vertLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#7c3aed" },
+        horzLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#7c3aed" },
+      },
     });
     candleRef.current = chart.addSeries(CandlestickSeries, {
-      upColor: "#26a69a",
-      downColor: "#ef5350",
+      upColor: "#16c784",
+      downColor: "#ea3943",
       borderVisible: false,
-      wickUpColor: "#26a69a",
-      wickDownColor: "#ef5350",
+      wickUpColor: "#16c784",
+      wickDownColor: "#ea3943",
     });
 
     // Histogramme de liquidité (annonces en vente) au bas du pane des prix.
@@ -251,20 +255,20 @@ export default function PriceChart({ slug }: { slug: string }) {
       const r = track(
         chart.addSeries(LineSeries, { color: "#d1d4dc", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
       );
-      r.createPriceLine({ price: 70, color: "#ef5350", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "70" });
-      r.createPriceLine({ price: 30, color: "#26a69a", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "30" });
+      r.createPriceLine({ price: 70, color: "#ea3943", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "70" });
+      r.createPriceLine({ price: 30, color: "#16c784", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "30" });
       indRef.current.rsi = r;
       pane++;
     }
     if (stochOn) {
       const k = track(
-        chart.addSeries(LineSeries, { color: "#26a69a", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
+        chart.addSeries(LineSeries, { color: "#16c784", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
       );
       const d = track(
-        chart.addSeries(LineSeries, { color: "#ef5350", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane),
+        chart.addSeries(LineSeries, { color: "#ea3943", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane),
       );
-      k.createPriceLine({ price: 80, color: "#ef5350", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "80" });
-      k.createPriceLine({ price: 20, color: "#26a69a", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "20" });
+      k.createPriceLine({ price: 80, color: "#ea3943", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "80" });
+      k.createPriceLine({ price: 20, color: "#16c784", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "20" });
       indRef.current.stochK = k;
       indRef.current.stochD = d;
       pane++;
@@ -293,7 +297,7 @@ export default function PriceChart({ slug }: { slug: string }) {
           .map((c) => ({
             time: c.ts as UTCTimestamp,
             value: c.volume as number,
-            color: c.close >= c.open ? "rgba(38,166,154,0.4)" : "rgba(239,83,80,0.4)",
+            color: c.close >= c.open ? "rgba(22,199,132,0.38)" : "rgba(234,57,67,0.38)",
           })),
       );
     }
@@ -506,7 +510,7 @@ export default function PriceChart({ slug }: { slug: string }) {
 
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#26a69a")} Stochastique</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#16c784")} Stochastique</span>
                   <Switch on={stochOn} onChange={setStochOn} />
                 </div>
                 {stochOn && (
