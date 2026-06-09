@@ -43,12 +43,12 @@ export default async function Home() {
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* 1 — HERO : titre seul sur fond vidéo Karambit (seule couleur du site) */}
         <section className="relative flex min-h-[90vh] flex-col items-center justify-center px-4 text-center">
-          <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-full w-screen -translate-x-1/2 overflow-hidden">
+          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 overflow-hidden">
             <HeroCanvas />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
           </div>
           <h1
-            className="hero-title reveal text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
+            className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
             style={{ animationDelay: "0.05s" }}
           >
             Le charting des skins
