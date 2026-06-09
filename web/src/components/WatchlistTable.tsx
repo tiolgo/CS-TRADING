@@ -105,7 +105,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
                   </span>
                 </Link>
               </td>
-              <td className="px-4 py-3 text-right font-semibold text-yellow-300">{fmtPrice(it.price)}</td>
+              <td className="px-4 py-3 text-right font-semibold text-white">{fmtPrice(it.price)}</td>
               <td className="px-4 py-3 text-right">
                 <Chg v={it.change24h} />
               </td>

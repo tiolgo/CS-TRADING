@@ -10,12 +10,12 @@ import {
   LineStyle,
   type IChartApi,
   type ISeriesApi,
-  type IPriceLine,
   type UTCTimestamp,
 } from "lightweight-charts";
 import { sma, rsi, bollinger, stochastic } from "@/lib/indicators";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import ChartDrawings, { type Tool } from "./ChartDrawings";
 import type { Candle, SourceId, Timeframe } from "@/lib/types";
 
 /** Fusionne une bougie reçue en temps réel dans la série (remplace / ajoute). */
@@ -69,8 +69,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   const chartRef = useRef<IChartApi | null>(null);
   const candleRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volRef = useRef<ISeriesApi<"Histogram"> | null>(null);
-  const toolRef = useRef<"none" | "hline">("none");
-  const priceLinesRef = useRef<IPriceLine[]>([]);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   // Séries d'indicateurs recréées à chaque changement de structure.
   const indRef = useRef<{
@@ -97,8 +96,9 @@ export default function PriceChart({ slug }: { slug: string }) {
   const [baseH, setBaseH] = useState(600);
   const [winH, setWinH] = useState(900);
   const [fullscreen, setFullscreen] = useState(false);
-  const [tool, setTool] = useState<"none" | "hline">("none");
+  const [tool, setTool] = useState<Tool>("none");
   const [legend, setLegend] = useState<{ o: number; h: number; l: number; c: number } | null>(null);
+  const [chartReady, setChartReady] = useState(false);
 
   // Réglages indicateurs
   const [smaOn, setSmaOn] = useState(true);
@@ -162,23 +162,8 @@ export default function PriceChart({ slug }: { slug: string }) {
       setLegend(d ? { o: d.open, h: d.high, l: d.low, c: d.close } : null);
     });
 
-    // Outil "ligne horizontale" : clic = ajoute une ligne de prix.
-    chart.subscribeClick((param) => {
-      if (toolRef.current !== "hline" || !param.point || !candleRef.current) return;
-      const price = candleRef.current.coordinateToPrice(param.point.y);
-      if (price == null) return;
-      const pl = candleRef.current.createPriceLine({
-        price,
-        color: "#e5e7eb",
-        lineWidth: 1,
-        lineStyle: LineStyle.Solid,
-        axisLabelVisible: true,
-        title: "",
-      });
-      priceLinesRef.current.push(pl);
-    });
-
     chartRef.current = chart;
+    setChartReady(true);
     return () => {
       chart.remove();
       chartRef.current = null;
@@ -186,6 +171,7 @@ export default function PriceChart({ slug }: { slug: string }) {
       volRef.current = null;
       indRef.current = {};
       createdRef.current = [];
+      setChartReady(false);
     };
   }, []);
 
@@ -394,19 +380,15 @@ export default function PriceChart({ slug }: { slug: string }) {
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  // Plein écran natif (remplit vraiment l'écran, sans dépendre du contexte CSS parent).
   useEffect(() => {
-    toolRef.current = tool;
-  }, [tool]);
-
-  // Échap quitte le plein écran.
-  useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFullscreen(false);
+    const onFs = () => {
+      setFullscreen(!!document.fullscreenElement);
+      setWinH(window.innerHeight);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreen]);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
 
   // Fermeture du menu indicateurs au clic extérieur.
   useEffect(() => {
@@ -421,13 +403,12 @@ export default function PriceChart({ slug }: { slug: string }) {
   const last = candles[candles.length - 1];
   const firstReal = candles.find((c) => !c.synthetic);
   const hasSynthetic = candles.some((c) => c.synthetic);
-  const chartH = fullscreen ? Math.max(420, winH - 170) : baseH;
+  const chartH = fullscreen ? Math.max(420, winH - 120) : baseH;
   const height = chartH + (rsiOn ? 160 : 0) + (stochOn ? 160 : 0);
 
-  function clearLines() {
-    const cs = candleRef.current;
-    if (cs) for (const pl of priceLinesRef.current) cs.removePriceLine(pl);
-    priceLinesRef.current = [];
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else wrapRef.current?.requestFullscreen?.();
   }
 
   const seg = (active: boolean) =>
@@ -445,7 +426,7 @@ export default function PriceChart({ slug }: { slug: string }) {
   );
 
   return (
-    <div className={fullscreen ? "fixed inset-0 z-[60] flex flex-col overflow-auto bg-ink p-4" : "w-full"}>
+    <div ref={wrapRef} className={`w-full ${fullscreen ? "overflow-auto bg-ink p-4" : ""}`}>
       {/* Barre de contrôles */}
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
@@ -547,20 +528,20 @@ export default function PriceChart({ slug }: { slug: string }) {
           <button
             onClick={() => setTool((t) => (t === "hline" ? "none" : "hline"))}
             className={seg(tool === "hline")}
-            title="Tracer une ligne horizontale (clic sur le graphique)"
+            title="Ligne horizontale (clic sur le graphique)"
           >
             ⎯ Ligne
           </button>
           <button
-            onClick={clearLines}
-            className="rounded-md px-2.5 py-1 text-sm text-muted transition-colors hover:text-white"
-            title="Effacer les tracés"
+            onClick={() => setTool((t) => (t === "trend" ? "none" : "trend"))}
+            className={seg(tool === "trend")}
+            title="Ligne de tendance (clic point A puis point B)"
           >
-            Effacer
+            ╱ Tendance
           </button>
         </div>
         <button
-          onClick={() => setFullscreen((f) => !f)}
+          onClick={toggleFullscreen}
           className="rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-muted transition-colors hover:text-white"
           title="Plein écran"
         >
@@ -586,10 +567,14 @@ export default function PriceChart({ slug }: { slug: string }) {
             <span><span className="text-muted">C</span> {legend.c.toFixed(2)}</span>
           </div>
         )}
-        <div
-          ref={containerRef}
-          style={{ height }}
-          className={`w-full rounded-lg ${tool === "hline" ? "cursor-crosshair" : ""}`}
+        <div ref={containerRef} style={{ height }} className="w-full rounded-lg" />
+        <ChartDrawings
+          chartRef={chartRef}
+          seriesRef={candleRef}
+          containerRef={containerRef}
+          tool={tool}
+          setTool={setTool}
+          ready={chartReady}
         />
       </div>
 
