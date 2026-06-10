@@ -67,7 +67,7 @@ export default function KarambitHero() {
       gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
     >
       <Suspense fallback={null}>
-        <Stage intensity={0.5} environment="city" adjustCamera={0.7} shadows={false}>
+        <Stage intensity={0.5} environment="city" adjustCamera={mobile ? 0.55 : 0.7} shadows={false}>
           <Model />
         </Stage>
       </Suspense>
