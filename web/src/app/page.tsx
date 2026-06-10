@@ -1,11 +1,16 @@
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
-import SkinRow from "@/components/SkinRow";
 import IndexCard from "@/components/IndexCard";
 import HeroCanvas from "@/components/HeroCanvas";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
 import SiteFooter from "@/components/SiteFooter";
+import PulseBar from "@/components/PulseBar";
+import MoverCard from "@/components/MoverCard";
+import MyOverviewCards from "@/components/MyOverview";
 import { getTop, getMovers, getIndices } from "@/lib/home";
+import { getPulse } from "@/lib/pulse";
+import { getMyOverview } from "@/lib/overview";
 import { getDataStats } from "@/lib/data-stats";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
@@ -13,35 +18,34 @@ import { isStripeConfigured } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
-function SectionHead({ kicker, title, sub }: { kicker: string; title: React.ReactNode; sub?: string }) {
-  return (
-    <div className="mb-7">
-      <span className="t-kicker">{kicker}</span>
-      <h2 className="t-h2 mt-3 text-balance text-3xl sm:text-4xl">{title}</h2>
-      {sub && <p className="mt-2.5 max-w-2xl text-sm text-muted">{sub}</p>}
-    </div>
-  );
-}
-
 export default async function Home() {
-  const [traded, expensive, gainers, losers, indices, dataStats, tier, user] = await Promise.all([
+  const user = await getCurrentUser();
+  const [traded, expensive, gainers, losers, indices, dataStats, pulse, tier, overview] = await Promise.all([
     getTop("liquidity", 5),
     getTop("price_desc", 5),
     getMovers("up", 5),
     getMovers("down", 5),
     getIndices(),
     getDataStats(),
+    getPulse(),
     getCurrentTier(),
-    getCurrentUser(),
+    user ? getMyOverview() : Promise.resolve(null),
   ]);
+
+  // Plus gros mouvement absolu du jour (hausse ou baisse).
+  const topMover =
+    [gainers[0], losers[0]]
+      .filter((t) => t != null)
+      .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0] ?? null;
+  const updatedAt = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className="min-h-screen text-white">
       <SiteHeader />
       <HomeAutoRefresh />
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 1 — HERO : titre seul sur fond vidéo Karambit (seule couleur du site) */}
+      {/* HERO — visiteurs uniquement : les connectés vont droit au dashboard */}
+      {!user && (
         <section className="relative flex min-h-[90vh] flex-col items-center justify-center px-4 text-center">
           <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[6%] overflow-hidden">
             <HeroCanvas />
@@ -56,100 +60,66 @@ export default async function Home() {
             <span className="hero-accent whitespace-nowrap">Counter-Strike 2</span>
           </h1>
         </section>
+      )}
 
-        {/* 2 — MARKET INDICES */}
+      <main className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 ${user ? "pt-24" : "pt-12"}`}>
+        {/* En-tête du dashboard */}
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span className="t-kicker">{user ? "Dashboard" : "Live market"}</span>
+            <h2 className="t-h2 mt-1 text-2xl sm:text-3xl">Market overview</h2>
+          </div>
+          <span className="pb-1.5 text-xs text-muted">Updated {updatedAt}</span>
+        </div>
+
+        {/* 1 — Le pouls du marché (gut-check 5 secondes) */}
+        <PulseBar pulse={pulse} topMover={topMover} />
+
+        {/* 2 — Ton aperçu (portfolio, watchlist, alertes) */}
+        {user && overview && <MyOverviewCards data={overview} />}
+
+        {/* 3 — Les mouvements du jour */}
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          <MoverCard title="Top gainers" items={gainers} empty="Waiting for today's market moves…" />
+          <MoverCard title="Top losers" items={losers} empty="Waiting for today's market moves…" />
+        </div>
+
+        {/* 4 — Liquidité & haut de gamme */}
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          <MoverCard title="Most traded" items={traded} />
+          <MoverCard title="Most expensive" items={expensive} />
+        </div>
+
+        {/* 5 — Indices */}
         {indices.length > 0 && (
-          <section className="pb-20">
-            <SectionHead
-              kicker="Overview"
-              title={<>Market <span className="text-gradient">indices</span></>}
-              sub="Average level per segment and today's change."
-            />
+          <div className="mt-6">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <h2 className="t-h3 text-base">Market indices</h2>
+              <Link href="/methodology" className="text-xs text-muted transition-colors hover:text-white">
+                Methodology
+              </Link>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {indices.map((idx) => (
                 <IndexCard key={idx.id} item={idx} />
               ))}
             </div>
-          </section>
+          </div>
         )}
 
-        {/* 3 — TOP GAINERS */}
-        {gainers.length > 0 && (
-          <section className="pb-20">
-            <SectionHead
-              kicker="Today"
-              title={<>Top <span className="text-gradient">gainers</span></>}
-              sub="Biggest gains since today's open."
-            />
-            <ul className="space-y-3">
-              {gainers.map((t, i) => (
-                <li key={t.skin.slug}>
-                  <SkinRow item={t} rank={i + 1} />
-                </li>
-              ))}
-            </ul>
+        {/* 6 — Tarifs : visiteurs uniquement (un dashboard n'est pas une page de vente) */}
+        {!user && (
+          <section id="pricing" className="py-24">
+            <div className="mb-7">
+              <span className="t-kicker">Plans</span>
+              <h2 className="t-h2 mt-3 text-balance text-3xl sm:text-4xl">Simple pricing</h2>
+              <p className="mt-2.5 max-w-2xl text-sm text-muted">
+                Charts are free once you sign up. Advanced features are paid.
+              </p>
+            </div>
+            <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
           </section>
         )}
-
-        {/* 2b — TOP LOSERS */}
-        {losers.length > 0 && (
-          <section className="pb-20">
-            <SectionHead
-              kicker="Today"
-              title={<>Top <span className="text-gradient">losers</span></>}
-              sub="Biggest drops since today's open."
-            />
-            <ul className="space-y-3">
-              {losers.map((t, i) => (
-                <li key={t.skin.slug}>
-                  <SkinRow item={t} rank={i + 1} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* 3 — MOST TRADED */}
-        <section className="pb-20">
-          <SectionHead
-            kicker="Top liquidity"
-            title={<>Most <span className="text-gradient">traded</span></>}
-            sub="The skins with the most listings for sale."
-          />
-          <ul className="space-y-3">
-            {traded.map((t, i) => (
-              <li key={t.skin.slug}>
-                <SkinRow item={t} rank={i + 1} />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 3 — MOST EXPENSIVE */}
-        <section className="pb-20">
-          <SectionHead
-            kicker="High end"
-            title={<>Most <span className="text-gradient">expensive</span></>}
-            sub="The priciest skins on the market right now."
-          />
-          <ul className="space-y-3">
-            {expensive.map((t, i) => (
-              <li key={t.skin.slug}>
-                <SkinRow item={t} rank={i + 1} />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 4 — PRICING */}
-        <section id="pricing" className="py-24">
-          <SectionHead
-            kicker="Plans"
-            title="Simple pricing"
-            sub="Charts are free once you sign up. Advanced features are paid."
-          />
-          <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
-        </section>
       </main>
 
       <SiteFooter stats={dataStats} />
