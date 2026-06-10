@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import SearchBox from "@/components/SearchBox";
+import { Icon } from "@/components/Icon";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -18,6 +19,7 @@ export default function SiteHeader() {
   const [email, setEmail] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mSearch, setMSearch] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const authEnabled = isSupabaseConfigured();
 
@@ -69,12 +71,22 @@ export default function SiteHeader() {
         scrolled ? "border-b border-line bg-ink/70 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center" aria-label="cschart.com">
           <Image src="/logo.png" alt="cschart.com" width={92} height={31} priority className="h-7 w-auto" />
         </Link>
 
-        <SearchBox />
+        <div className="mx-auto hidden w-full max-w-md sm:block">
+          <SearchBox />
+        </div>
+        <div className="flex-1 sm:hidden" />
+        <button
+          onClick={() => setMSearch(true)}
+          aria-label="Rechercher"
+          className="rounded-lg p-2 text-muted transition-colors hover:text-white sm:hidden"
+        >
+          <Icon name="search" className="h-5 w-5" />
+        </button>
 
         <nav className="flex shrink-0 items-center gap-1">
           <Link href="/markets" className={navCls("/markets")}>
@@ -128,6 +140,19 @@ export default function SiteHeader() {
             ))}
         </nav>
       </div>
+
+      {mSearch && (
+        <div className="border-b border-line bg-ink/95 px-4 py-2.5 backdrop-blur-xl sm:hidden">
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <SearchBox />
+            </div>
+            <button onClick={() => setMSearch(false)} className="shrink-0 text-sm text-muted">
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
