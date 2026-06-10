@@ -297,7 +297,58 @@ export default function PortfolioManager() {
           Aucune position. Ajoute tes skins ci-dessus pour suivre ta plus-value.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl glass">
+        <>
+          {/* Mobile : cartes empilées */}
+          <ul className="space-y-3 sm:hidden">
+            {positions.map((p) => (
+              <li
+                key={p.id}
+                className="rounded-2xl glass p-3"
+                style={p.rarityColor ? { borderLeft: `3px solid ${p.rarityColor}` } : undefined}
+              >
+                <div className="flex items-center gap-3">
+                  <Link href={`/skin/${p.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded bg-black/40">
+                      {p.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.imageUrl} alt="" className="max-h-10 max-w-14 object-contain" loading="lazy" />
+                      ) : null}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{p.name}</span>
+                      <span className="block text-xs text-muted">
+                        {p.exterior} · {p.quantity}×
+                      </span>
+                    </span>
+                  </Link>
+                  <button
+                    onClick={() => remove(p.id)}
+                    className="shrink-0 p-1 text-muted hover:text-down"
+                    aria-label="Supprimer"
+                  >
+                    <Icon name="x" className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wide text-muted">Prix</div>
+                    {fmt(p.price)}
+                  </div>
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wide text-muted">Valeur</div>
+                    <span className="font-semibold text-accent">{fmt(p.value)}</span>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[11px] uppercase tracking-wide text-muted">P&amp;L</div>
+                    <Pnl abs={p.pnl} pct={p.pnlPct} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop : tableau */}
+          <div className="hidden overflow-x-auto rounded-2xl glass sm:block">
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wide text-muted">
               <tr className="border-b border-line">
@@ -347,7 +398,8 @@ export default function PortfolioManager() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

@@ -65,7 +65,49 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl glass">
+    <>
+      {/* Mobile : cartes empilées */}
+      <ul className="space-y-3 sm:hidden">
+        {sorted.map((it) => (
+          <li
+            key={it.slug}
+            className="rounded-2xl glass p-3"
+            style={it.rarityColor ? { borderLeft: `3px solid ${it.rarityColor}` } : undefined}
+          >
+            <div className="flex items-center gap-3">
+              <Link href={`/skin/${it.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded bg-black/40">
+                  {it.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={it.imageUrl} alt="" className="max-h-10 max-w-14 object-contain" loading="lazy" />
+                  ) : null}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{it.name}</span>
+                  <span className="block text-xs text-muted">{it.exterior}</span>
+                </span>
+              </Link>
+              <button
+                onClick={() => remove(it.slug)}
+                className="shrink-0 p-1 text-muted hover:text-down"
+                aria-label="Retirer"
+              >
+                <Icon name="x" className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="font-display font-semibold text-white">{fmtPrice(it.price)}</span>
+                <Change value={it.change24h} />
+              </div>
+              <Sparkline points={it.series} id={`${it.slug}-m`} width={110} height={36} />
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Desktop : tableau */}
+      <div className="hidden overflow-x-auto rounded-2xl glass sm:block">
       <table className="w-full text-sm">
         <thead className="text-xs uppercase tracking-wide text-muted">
           <tr className="border-b border-line">
@@ -123,6 +165,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
