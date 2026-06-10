@@ -123,7 +123,12 @@ export default function PriceChart({ slug }: { slug: string }) {
     const chart = createChart(el, {
       autoSize: true,
       layout: {
-        background: { type: ColorType.Solid, color: "rgba(0,0,0,0)" },
+        // Dégradé vertical : transparent en haut (prix) → légèrement plus clair en bas (oscillateurs).
+        background: {
+          type: ColorType.VerticalGradient,
+          topColor: "rgba(255,255,255,0)",
+          bottomColor: "rgba(255,255,255,0.06)",
+        },
         textColor: "#9a9aa6",
         fontFamily: "var(--font-inter), sans-serif",
         panes: { separatorColor: "rgba(255,255,255,0.28)", separatorHoverColor: "rgba(255,255,255,0.45)" },
