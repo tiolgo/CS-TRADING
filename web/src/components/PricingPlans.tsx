@@ -115,14 +115,16 @@ export default function PricingPlans({
           className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-25"
           style={{ background: `radial-gradient(60% 100% at 50% 0%, ${p.accent}, transparent 70%)` }}
         />
-        {p.highlight && (
-          <div className="absolute -top-3 left-7 rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-ink">
-            Popular
-          </div>
-        )}
-        <h3 className="font-display text-lg font-bold" style={{ color: p.accent }}>
-          {p.name}
-        </h3>
+        <div className="flex items-center gap-2.5">
+          <h3 className="font-display text-lg font-bold" style={{ color: p.accent }}>
+            {p.name}
+          </h3>
+          {p.highlight && (
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+              Popular
+            </span>
+          )}
+        </div>
         <div className="mt-3 flex items-baseline gap-1">
           <span className="font-display text-4xl font-bold">{p.price}</span>
           <span className="text-sm text-muted">{p.tagline}</span>
