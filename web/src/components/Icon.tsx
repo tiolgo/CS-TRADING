@@ -12,7 +12,12 @@ export type IconName =
   | "activity"
   | "caret-up"
   | "caret-down"
-  | "plus";
+  | "plus"
+  | "home"
+  | "grid"
+  | "star"
+  | "wallet"
+  | "bell";
 
 const PATHS: Record<IconName, JSX.Element> = {
   search: (
@@ -51,6 +56,33 @@ const PATHS: Record<IconName, JSX.Element> = {
   "caret-up": <path d="m6 14 6-6 6 6" />,
   "caret-down": <path d="m6 10 6 6 6-6" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  home: (
+    <>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+    </>
+  ),
+  grid: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  star: <path d="M12 3.5l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.77l-5.2 2.75.99-5.8L3.58 9.62l5.82-.85z" />,
+  wallet: (
+    <>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9" />
+      <path d="M10.5 20a1.7 1.7 0 0 0 3 0" />
+    </>
+  ),
 };
 
 /** Icône trait cohérente (style lucide). */

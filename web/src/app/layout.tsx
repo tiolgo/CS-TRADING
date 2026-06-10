@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import BottomTabBar from "@/components/BottomTabBar";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -62,6 +63,7 @@ export default function RootLayout({
         />
         <SmoothScroll />
         {children}
+        <BottomTabBar />
       </body>
     </html>
   );

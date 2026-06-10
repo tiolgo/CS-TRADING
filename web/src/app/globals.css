@@ -29,6 +29,13 @@ html {
   background-color: var(--color-ink);
 }
 
+/* Mobile : réserve la place de la barre d'onglets fixe en bas. */
+@media (max-width: 639px) {
+  body {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
 body {
   color: #f4f4f6;
   font-family: var(--font-sans), system-ui, sans-serif;
