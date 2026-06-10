@@ -1,7 +1,7 @@
 import SiteHeader from "@/components/SiteHeader";
 import SkinRow from "@/components/SkinRow";
 import IndexCard from "@/components/IndexCard";
-import HeroCanvas from "@/components/HeroCanvas";
+import ScrubHero from "@/components/ScrubHero";
 import PricingPlans from "@/components/PricingPlans";
 import HomeAutoRefresh from "@/components/HomeAutoRefresh";
 import SiteFooter from "@/components/SiteFooter";
@@ -43,8 +43,8 @@ export default async function Home() {
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* 1 — HERO : titre seul sur fond vidéo Karambit (seule couleur du site) */}
         <section className="relative flex min-h-[90vh] flex-col items-center justify-center px-4 text-center">
-          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[6%] overflow-hidden">
-            <HeroCanvas />
+          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 overflow-hidden">
+            <ScrubHero />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
           </div>
           <h1
