@@ -4,6 +4,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SkinCard from "@/components/SkinCard";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
+import FilterSheet from "@/components/FilterSheet";
 import { getRepository, type CatalogQuery } from "@/lib/store/repository";
 import { EXTERIORS, type SkinCategory } from "@/lib/types";
 import { SITE_URL } from "@/lib/seo";
@@ -99,6 +100,16 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasFilters =
     current.q || current.weapon || current.exterior || current.category || current.rarity || current.collection;
+  const activeFilters = [
+    current.q,
+    current.weapon,
+    current.exterior,
+    current.category,
+    current.rarity,
+    current.collection,
+    current.min,
+    current.max,
+  ].filter(Boolean).length;
 
   return (
     <div className="min-h-screen text-white">
@@ -109,8 +120,9 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
           sub={`${total.toLocaleString("fr-FR")} skin${total > 1 ? "s" : ""} · page ${page}/${pages}`}
         />
 
-        {/* Filtres */}
-        <form action="/markets" className="mb-7 flex flex-wrap items-end gap-3 rounded-2xl glass p-4">
+        {/* Filtres (en ligne sur desktop, en bottom sheet sur mobile) */}
+        <FilterSheet activeCount={activeFilters}>
+        <form action="/markets" className="mb-7 flex flex-wrap items-end gap-3 rounded-2xl glass p-4 sm:mb-7">
           <div className="flex flex-col gap-1.5">
             <label className={labelCls}>Recherche</label>
             <input name="q" defaultValue={current.q} placeholder="Nom du skin…" className={`${selectCls} w-48`} />
@@ -184,6 +196,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
             </Link>
           )}
         </form>
+        </FilterSheet>
 
         {items.length === 0 ? (
           <EmptyState
