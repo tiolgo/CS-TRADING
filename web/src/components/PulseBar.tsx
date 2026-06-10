@@ -9,8 +9,8 @@ const compact = (n: number) => Intl.NumberFormat("en-US", { notation: "compact" 
 
 function Card({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl glass p-4">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-muted">{label}</div>
+    <div className="min-w-0 overflow-hidden rounded-2xl glass p-4">
+      <div className="truncate text-[11px] font-medium uppercase tracking-wide text-muted">{label}</div>
       {children}
     </div>
   );
@@ -25,8 +25,8 @@ export default function PulseBar({ pulse, topMover }: { pulse: Pulse; topMover: 
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {composite ? (
-        <Link href={`/index/${composite.id}`} className="rounded-2xl glass lift p-4">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-muted">CS2 Composite</div>
+        <Link href={`/index/${composite.id}`} className="min-w-0 overflow-hidden rounded-2xl glass lift p-4">
+          <div className="truncate text-[11px] font-medium uppercase tracking-wide text-muted">CS2 Composite</div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <FlashValue value={composite.level} className="t-num font-display text-2xl font-bold">
               ${composite.level.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -34,7 +34,7 @@ export default function PulseBar({ pulse, topMover }: { pulse: Pulse; topMover: 
             <Change value={composite.change} />
           </div>
           {composite.series.length >= 2 && (
-            <div className="mt-2">
+            <div className="mt-2 hidden sm:block">
               <Sparkline points={composite.series} id="pulse-composite" width={150} height={30} />
             </div>
           )}
@@ -73,8 +73,8 @@ export default function PulseBar({ pulse, topMover }: { pulse: Pulse; topMover: 
       </Card>
 
       {topMover ? (
-        <Link href={`/skin/${topMover.skin.slug}`} className="rounded-2xl glass lift p-4">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Top mover today</div>
+        <Link href={`/skin/${topMover.skin.slug}`} className="min-w-0 overflow-hidden rounded-2xl glass lift p-4">
+          <div className="truncate text-[11px] font-medium uppercase tracking-wide text-muted">Top mover today</div>
           <div className="mt-1.5 truncate text-sm font-semibold">
             {topMover.skin.isSpecial ? "★ " : ""}
             {topMover.skin.weapon} | {topMover.skin.name}

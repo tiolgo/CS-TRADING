@@ -24,7 +24,7 @@ export default function MoverCard({
   href?: string;
 }) {
   return (
-    <div className="rounded-2xl glass p-4">
+    <div className="min-w-0 overflow-hidden rounded-2xl glass p-4">
       <div className="mb-2 flex items-center justify-between px-1">
         <h2 className="t-h3 text-base">{title}</h2>
         <Link href={href} className="text-xs text-muted transition-colors hover:text-white">
@@ -40,7 +40,7 @@ export default function MoverCard({
             <li key={t.skin.slug}>
               <Link
                 href={`/skin/${t.skin.slug}`}
-                className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-white/5"
+                className="flex min-w-0 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-white/5"
                 style={t.skin.rarityColor ? { borderLeft: `3px solid ${t.skin.rarityColor}` } : undefined}
               >
                 <span className="w-4 shrink-0 text-center font-display text-xs font-bold text-muted">{i + 1}</span>

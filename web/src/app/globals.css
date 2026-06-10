@@ -42,6 +42,7 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip; /* garde-fou : jamais de scroll horizontal accidentel */
 }
 
 /* Tactile : pas de flash bleu, feedback au tap (le :hover n'existe pas) */

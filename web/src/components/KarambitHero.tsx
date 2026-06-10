@@ -67,7 +67,7 @@ export default function KarambitHero() {
       <ambientLight intensity={0.25} />
       <directionalLight position={[5, 8, 6]} intensity={1.6} />
       <Suspense fallback={null}>
-        <Stage environment={null} intensity={0.1} adjustCamera={mobile ? 0.55 : 0.7} shadows={false}>
+        <Stage environment={null} intensity={0.1} adjustCamera={mobile ? 1.15 : 0.7} shadows={false}>
           <Model />
         </Stage>
         {/* Reflets procéduraux (pas de HDRI distant => fiable sur mobile) */}
