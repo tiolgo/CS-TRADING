@@ -44,6 +44,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Tactile : pas de flash bleu, feedback au tap (le :hover n'existe pas) */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  a:active,
+  button:active,
+  [role="button"]:active {
+    opacity: 0.6;
+  }
+}
+
 /* Halo ambiant violet (sobre, premium) */
 body::before {
   content: "";
