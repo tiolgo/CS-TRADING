@@ -139,6 +139,9 @@ export default function PriceChart({ slug }: { slug: string }) {
         vertLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#7c3aed" },
         horzLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#7c3aed" },
       },
+      // Tactile : 1 doigt = scroll de la page (drag tactile off), pinch = zoom. Souris inchangée.
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: false, vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
     });
     candleRef.current = chart.addSeries(CandlestickSeries, {
       upColor: "#16c784",

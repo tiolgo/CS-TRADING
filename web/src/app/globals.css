@@ -166,6 +166,14 @@ textarea {
   font: inherit;
   color-scheme: dark;
 }
+/* Mobile : 16px minimum pour éviter le zoom auto d'iOS au focus. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--color-purple);
