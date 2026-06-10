@@ -61,9 +61,9 @@ export default async function Home() {
             className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
             style={{ animationDelay: "0.05s" }}
           >
-            Charting the skins of
+            The best charting tool
             <br />
-            <span className="hero-accent whitespace-nowrap">Counter-Strike 2</span>
+            for <span className="hero-accent whitespace-nowrap">CS2 skins</span>
           </h1>
         </section>
       )}

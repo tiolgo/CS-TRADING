@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "./Icon";
 import type { Tier } from "@/lib/tier";
 
 type Plan = {
@@ -12,6 +13,7 @@ type Plan = {
   features: string[];
   paid: boolean;
   highlight?: boolean;
+  accent: string; // couleur d'accent du plan
 };
 
 const PLANS: Plan[] = [
@@ -21,12 +23,8 @@ const PLANS: Plan[] = [
     price: "$0",
     tagline: "",
     paid: false,
-    features: [
-      "Full catalog + search",
-      "Indices & market dashboard",
-      "Charts + SMA indicator",
-      "1 watchlist",
-    ],
+    accent: "#9a9aa6",
+    features: ["Full catalog + search", "Indices & market dashboard", "Charts + SMA indicator", "1 watchlist"],
   },
   {
     id: "tier1",
@@ -35,6 +33,7 @@ const PLANS: Plan[] = [
     tagline: "/ mo",
     paid: true,
     highlight: true,
+    accent: "#a855f7",
     features: [
       "All technical indicators",
       "Fullscreen terminal + drawing tools",
@@ -49,6 +48,7 @@ const PLANS: Plan[] = [
     price: "$29",
     tagline: "/ mo",
     paid: true,
+    accent: "#f5b945",
     features: [
       "Everything in Pro, plus:",
       "Price & % alerts (Discord/Telegram)",
@@ -71,6 +71,8 @@ export default function PricingPlans({
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // Carrousel mobile : démarre sur le plan mis en avant.
+  const [idx, setIdx] = useState(() => Math.max(0, PLANS.findIndex((p) => p.highlight)));
 
   async function choose(tier: "tier1" | "tier2") {
     setErr(null);
@@ -101,58 +103,109 @@ export default function PricingPlans({
     }
   }
 
+  function PlanCard({ p }: { p: Plan }) {
+    const isCurrent = currentTier === p.id;
+    return (
+      <div
+        className={`relative flex h-full flex-col overflow-hidden rounded-2xl p-7 ${p.highlight ? "glass glow-purple" : "glass"}`}
+        style={{ borderTop: `2px solid ${p.accent}` }}
+      >
+        {/* halo coloré discret en haut */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-25"
+          style={{ background: `radial-gradient(60% 100% at 50% 0%, ${p.accent}, transparent 70%)` }}
+        />
+        {p.highlight && (
+          <div className="absolute -top-3 left-7 rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-ink">
+            Popular
+          </div>
+        )}
+        <h3 className="font-display text-lg font-bold" style={{ color: p.accent }}>
+          {p.name}
+        </h3>
+        <div className="mt-3 flex items-baseline gap-1">
+          <span className="font-display text-4xl font-bold">{p.price}</span>
+          <span className="text-sm text-muted">{p.tagline}</span>
+        </div>
+        <ul className="mt-6 space-y-2.5 text-sm text-zinc-300">
+          {p.features.map((f) => (
+            <li key={f} className="flex items-start gap-2.5">
+              <span style={{ color: p.accent }}>✓</span>
+              {f}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto pt-7">
+          {isCurrent ? (
+            <div className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-sm font-semibold text-emerald-300">
+              Current plan
+            </div>
+          ) : p.paid ? (
+            <>
+              <button
+                onClick={() => choose(p.id as "tier1" | "tier2")}
+                disabled={busy != null}
+                className={`block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-all disabled:opacity-50 ${
+                  p.highlight ? "bg-white text-ink hover:bg-white/90" : "border border-line text-white hover:border-white/40"
+                }`}
+              >
+                {busy === p.id ? "…" : "Choose"}
+              </button>
+              <p className="mt-2 text-center text-xs text-muted">Cancel anytime</p>
+            </>
+          ) : (
+            <div className="px-4 py-2.5 text-center text-sm text-muted">Base plan</div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
-      {err && <p className="mb-4 text-center text-sm text-red-400">{err}</p>}
-      <div className="grid items-start gap-5 sm:grid-cols-3">
-        {PLANS.map((p) => {
-          const isCurrent = currentTier === p.id;
-          return (
-            <div
-              key={p.id}
-              className={`relative rounded-2xl p-7 ${p.highlight ? "glass glow-purple" : "glass"}`}
-            >
-              {p.highlight && (
-                <div className="absolute -top-3 left-7 rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-ink">
-                  Popular
-                </div>
-              )}
-              <h3 className="font-display text-lg font-bold">{p.name}</h3>
-              <div className="mt-3 flex items-baseline gap-1">
-                <span className="font-display text-4xl font-bold">{p.price}</span>
-                <span className="text-sm text-muted">{p.tagline}</span>
-              </div>
-              <ul className="mt-6 space-y-2.5 text-sm text-zinc-300">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5">
-                    <span className={p.highlight ? "text-purple-soft" : "text-accent"}>✓</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
+      {err && <p className="mb-4 text-center text-sm text-down">{err}</p>}
 
-              {isCurrent ? (
-                <div className="mt-7 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-sm font-semibold text-emerald-300">
-                  Current plan
-                </div>
-              ) : p.paid ? (
-                <button
-                  onClick={() => choose(p.id as "tier1" | "tier2")}
-                  disabled={busy != null}
-                  className={`mt-7 block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold transition-all disabled:opacity-50 ${
-                    p.highlight
-                      ? "bg-white text-ink hover:bg-white/90"
-                      : "border border-line text-white hover:border-purple/50"
-                  }`}
-                >
-                  {busy === p.id ? "…" : "Choose"}
-                </button>
-              ) : (
-                <div className="mt-7 px-4 py-2.5 text-center text-sm text-muted">Base plan</div>
-              )}
-            </div>
-          );
-        })}
+      {/* Desktop : grille 3 colonnes */}
+      <div className="hidden items-stretch gap-5 sm:grid sm:grid-cols-3">
+        {PLANS.map((p) => (
+          <PlanCard key={p.id} p={p} />
+        ))}
+      </div>
+
+      {/* Mobile : carrousel un plan à la fois */}
+      <div className="sm:hidden">
+        <PlanCard p={PLANS[idx]} />
+        <div className="mt-5 flex items-center justify-center gap-5">
+          <button
+            onClick={() => setIdx((i) => (i - 1 + PLANS.length) % PLANS.length)}
+            aria-label="Previous plan"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-white active:scale-95"
+          >
+            <Icon name="chevron-left" className="h-5 w-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            {PLANS.map((p, i) => (
+              <button
+                key={p.id}
+                onClick={() => setIdx(i)}
+                aria-label={`Go to ${p.name}`}
+                className="h-2 rounded-full transition-all"
+                style={{
+                  width: i === idx ? 22 : 8,
+                  background: i === idx ? p.accent : "rgba(255,255,255,0.25)",
+                }}
+              />
+            ))}
+          </div>
+          <button
+            onClick={() => setIdx((i) => (i + 1) % PLANS.length)}
+            aria-label="Next plan"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-white active:scale-95"
+          >
+            <Icon name="chevron-right" className="h-5 w-5" />
+          </button>
+        </div>
       </div>
     </>
   );
