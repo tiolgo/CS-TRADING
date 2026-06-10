@@ -146,17 +146,20 @@ export default function ChartDrawings({
           const y = yOf(d.a.price);
           if (y == null) return null;
           return (
-            <line
-              key={d.id}
-              x1={0}
-              y1={y}
-              x2={w}
-              y2={y}
-              stroke={stroke}
-              strokeWidth={sel ? 2 : 1}
-              style={{ pointerEvents: "stroke", cursor: "pointer" }}
-              onClick={(e) => selectLine(e, d.id)}
-            />
+            <g key={d.id}>
+              {/* zone de clic large (invisible) */}
+              <line
+                x1={0}
+                y1={y}
+                x2={w}
+                y2={y}
+                stroke="transparent"
+                strokeWidth={18}
+                style={{ pointerEvents: "stroke", cursor: "pointer" }}
+                onClick={(e) => selectLine(e, d.id)}
+              />
+              <line x1={0} y1={y} x2={w} y2={y} stroke={stroke} strokeWidth={sel ? 2 : 1} style={{ pointerEvents: "none" }} />
+            </g>
           );
         }
         const x1 = xOf(d.a.time);
@@ -166,6 +169,17 @@ export default function ChartDrawings({
         if (x1 == null || y1 == null || x2 == null || y2 == null) return null;
         return (
           <g key={d.id}>
+            {/* zone de clic large (invisible) */}
+            <line
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke="transparent"
+              strokeWidth={18}
+              style={{ pointerEvents: "stroke", cursor: "pointer" }}
+              onClick={(e) => selectLine(e, d.id)}
+            />
             <line
               x1={x1}
               y1={y1}
@@ -173,8 +187,7 @@ export default function ChartDrawings({
               y2={y2}
               stroke={stroke}
               strokeWidth={sel ? 2 : 1.5}
-              style={{ pointerEvents: "stroke", cursor: "pointer" }}
-              onClick={(e) => selectLine(e, d.id)}
+              style={{ pointerEvents: "none" }}
             />
             {sel && (
               <>

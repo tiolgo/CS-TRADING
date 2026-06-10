@@ -126,7 +126,7 @@ export default function PriceChart({ slug }: { slug: string }) {
         background: { type: ColorType.Solid, color: "rgba(0,0,0,0)" },
         textColor: "#9a9aa6",
         fontFamily: "var(--font-inter), sans-serif",
-        panes: { separatorColor: "rgba(255,255,255,0.08)", separatorHoverColor: "rgba(255,255,255,0.16)" },
+        panes: { separatorColor: "rgba(255,255,255,0.28)", separatorHoverColor: "rgba(255,255,255,0.45)" },
       },
       grid: {
         vertLines: { color: "rgba(255,255,255,0.04)" },
