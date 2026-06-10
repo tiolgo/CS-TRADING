@@ -8,9 +8,13 @@ import SiteFooter from "@/components/SiteFooter";
 import PulseBar from "@/components/PulseBar";
 import MoverCard from "@/components/MoverCard";
 import MyOverviewCards from "@/components/MyOverview";
+import TickerTape from "@/components/TickerTape";
+import SinceVisitBanner from "@/components/SinceVisit";
+import EventsStrip, { pickEvents } from "@/components/EventsStrip";
 import { getTop, getMovers, getIndices } from "@/lib/home";
 import { getPulse } from "@/lib/pulse";
 import { getMyOverview } from "@/lib/overview";
+import { getSinceLastVisit } from "@/lib/visit";
 import { getDataStats } from "@/lib/data-stats";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
@@ -20,17 +24,19 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const user = await getCurrentUser();
-  const [traded, expensive, gainers, losers, indices, dataStats, pulse, tier, overview] = await Promise.all([
-    getTop("liquidity", 5),
-    getTop("price_desc", 5),
-    getMovers("up", 5),
-    getMovers("down", 5),
-    getIndices(),
-    getDataStats(),
-    getPulse(),
-    getCurrentTier(),
-    user ? getMyOverview() : Promise.resolve(null),
-  ]);
+  const [traded, expensive, gainers, losers, indices, dataStats, pulse, tier, overview, since] =
+    await Promise.all([
+      getTop("liquidity", 5),
+      getTop("price_desc", 5),
+      getMovers("up", 5),
+      getMovers("down", 5),
+      getIndices(),
+      getDataStats(),
+      getPulse(),
+      getCurrentTier(),
+      user ? getMyOverview() : Promise.resolve(null),
+      user ? getSinceLastVisit() : Promise.resolve(null),
+    ]);
 
   // Plus gros mouvement absolu du jour (hausse ou baisse).
   const topMover =
@@ -62,7 +68,10 @@ export default async function Home() {
         </section>
       )}
 
-      <main className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 ${user ? "pt-24" : "pt-12"}`}>
+      <main className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 ${user ? "pt-20" : "pt-12"}`}>
+        {/* Bandeau boursier défilant */}
+        <TickerTape indices={indices} movers={[...gainers, ...losers]} />
+
         {/* En-tête du dashboard */}
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -72,8 +81,14 @@ export default async function Home() {
           <span className="pb-1.5 text-xs text-muted">Updated {updatedAt}</span>
         </div>
 
+        {/* 0 — Pendant ton absence */}
+        {since && <SinceVisitBanner data={since} />}
+
         {/* 1 — Le pouls du marché (gut-check 5 secondes) */}
         <PulseBar pulse={pulse} topMover={topMover} />
+
+        {/* 1b — Mouvements inhabituels du jour */}
+        <EventsStrip events={pickEvents(gainers, losers)} />
 
         {/* 2 — Ton aperçu (portfolio, watchlist, alertes) */}
         {user && overview && <MyOverviewCards data={overview} />}

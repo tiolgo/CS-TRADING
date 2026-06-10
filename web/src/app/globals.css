@@ -220,6 +220,55 @@ button {
     border-color 0.15s ease;
 }
 
+/* ---- Flash des chiffres au refresh (terminal feel) ---- */
+@keyframes flashUp {
+  0% {
+    color: var(--color-up);
+  }
+  100% {
+    color: inherit;
+  }
+}
+@keyframes flashDown {
+  0% {
+    color: var(--color-down);
+  }
+  100% {
+    color: inherit;
+  }
+}
+.flash-up {
+  animation: flashUp 1.2s ease;
+}
+.flash-down {
+  animation: flashDown 1.2s ease;
+}
+
+/* ---- Ticker défilant (bandeau boursier) ---- */
+@keyframes tickerScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 45s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .flash-up,
+  .flash-down {
+    animation: none;
+  }
+}
+
 /* ---- Entrée en fondu (micro-interaction) ---- */
 @keyframes fadeUp {
   from {

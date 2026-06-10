@@ -17,19 +17,24 @@ export async function GET() {
   const supabase = await createSupabaseServer();
   const { data } = await supabase
     .from("notification_settings")
-    .select("discord_webhook,telegram_chat_id")
+    .select("*")
     .eq("user_id", user.id)
     .maybeSingle();
   return Response.json({
     discordWebhook: data?.discord_webhook ?? "",
     telegramChatId: data?.telegram_chat_id ?? "",
+    dailyBrief: data?.daily_brief ?? false,
   });
 }
 
 export async function POST(req: NextRequest) {
   const user = await getUser();
   if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
-  const body = (await req.json()) as { discordWebhook?: string; telegramChatId?: string };
+  const body = (await req.json()) as {
+    discordWebhook?: string;
+    telegramChatId?: string;
+    dailyBrief?: boolean;
+  };
 
   const webhook = (body.discordWebhook ?? "").trim();
   if (webhook && !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(webhook)) {
@@ -41,6 +46,7 @@ export async function POST(req: NextRequest) {
     user_id: user.id,
     discord_webhook: webhook || null,
     telegram_chat_id: (body.telegramChatId ?? "").trim() || null,
+    daily_brief: !!body.dailyBrief,
     updated_at: new Date().toISOString(),
   });
   if (error) return Response.json({ error: error.message }, { status: 500 });

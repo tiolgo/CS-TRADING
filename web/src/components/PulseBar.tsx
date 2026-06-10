@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Change from "./Change";
+import FlashValue from "./FlashValue";
+import Sparkline from "./Sparkline";
 import type { Pulse } from "@/lib/pulse";
 import type { TopItem } from "@/lib/home";
 
@@ -22,18 +24,26 @@ export default function PulseBar({ pulse, topMover }: { pulse: Pulse; topMover: 
 
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Card label="CS2 Composite">
-        {composite ? (
+      {composite ? (
+        <Link href={`/index/${composite.id}`} className="rounded-2xl glass lift p-4">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-muted">CS2 Composite</div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span className="t-num font-display text-2xl font-bold">
+            <FlashValue value={composite.level} className="t-num font-display text-2xl font-bold">
               ${composite.level.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
+            </FlashValue>
             <Change value={composite.change} />
           </div>
-        ) : (
+          {composite.series.length >= 2 && (
+            <div className="mt-2">
+              <Sparkline points={composite.series} id="pulse-composite" width={150} height={30} />
+            </div>
+          )}
+        </Link>
+      ) : (
+        <Card label="CS2 Composite">
           <div className="mt-1.5 text-2xl font-bold text-muted">—</div>
-        )}
-      </Card>
+        </Card>
+      )}
 
       <Card label="Market breadth">
         {upPct != null ? (

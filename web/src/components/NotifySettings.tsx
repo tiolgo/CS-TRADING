@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 export default function NotifySettings() {
   const [discord, setDiscord] = useState("");
   const [telegram, setTelegram] = useState("");
+  const [dailyBrief, setDailyBrief] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -16,6 +17,7 @@ export default function NotifySettings() {
         const d = await r.json();
         setDiscord(d.discordWebhook ?? "");
         setTelegram(d.telegramChatId ?? "");
+        setDailyBrief(!!d.dailyBrief);
       }
     })();
   }, []);
@@ -26,7 +28,7 @@ export default function NotifySettings() {
     const r = await fetch("/api/notify-settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ discordWebhook: discord, telegramChatId: telegram }),
+      body: JSON.stringify({ discordWebhook: discord, telegramChatId: telegram, dailyBrief }),
     });
     const d = await r.json().catch(() => ({}));
     setMsg(r.ok ? "Saved ✓" : (d.error ?? "Error"));
@@ -63,6 +65,15 @@ export default function NotifySettings() {
           />
         </div>
       </div>
+      <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-zinc-300">
+        <input
+          type="checkbox"
+          checked={dailyBrief}
+          onChange={(e) => setDailyBrief(e.target.checked)}
+          className="h-4 w-4"
+        />
+        Send me a daily morning brief on Discord (market pulse + your portfolio)
+      </label>
       <div className="mt-3 flex items-center gap-3">
         <button
           onClick={save}

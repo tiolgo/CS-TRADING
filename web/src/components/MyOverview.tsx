@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Change from "./Change";
+import FlashValue from "./FlashValue";
+import Sparkline from "./Sparkline";
 import { Icon } from "./Icon";
 import type { MyOverview } from "@/lib/overview";
 
@@ -25,16 +27,34 @@ export default function MyOverviewCards({ data }: { data: MyOverview }) {
         </div>
         {data.positions > 0 ? (
           <>
-            <div className="t-num mt-2 font-display text-3xl font-bold">{fmt(data.portfolioValue)}</div>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-              {data.portfolioPnlPct != null && <Change value={data.portfolioPnlPct} />}
+            <div className="mt-2 flex items-end justify-between gap-3">
+              <FlashValue value={data.portfolioValue} className="t-num font-display text-3xl font-bold">
+                {fmt(data.portfolioValue)}
+              </FlashValue>
+              {data.portfolioSeries.length >= 2 && (
+                <Sparkline points={data.portfolioSeries} id="pf-series" width={110} height={32} />
+              )}
+            </div>
+            {/* Le chiffre qui fait revenir : la variation du jour */}
+            {data.portfolioDayPnl != null && (
+              <div className="mt-2 flex items-center gap-2 text-sm">
+                {data.portfolioDayPnlPct != null && <Change value={data.portfolioDayPnlPct} />}
+                <span className={data.portfolioDayPnl >= 0 ? "font-semibold text-up" : "font-semibold text-down"}>
+                  {data.portfolioDayPnl >= 0 ? "+" : "−"}
+                  {fmt(Math.abs(data.portfolioDayPnl))} today
+                </span>
+              </div>
+            )}
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
               {data.portfolioPnl != null && (
                 <span>
                   {data.portfolioPnl >= 0 ? "+" : "−"}
-                  {fmt(Math.abs(data.portfolioPnl))} all-time
+                  {fmt(Math.abs(data.portfolioPnl))} all-time ·
                 </span>
               )}
-              <span>· {data.positions} position{data.positions > 1 ? "s" : ""}</span>
+              <span>
+                {data.positions} position{data.positions > 1 ? "s" : ""}
+              </span>
             </div>
           </>
         ) : (

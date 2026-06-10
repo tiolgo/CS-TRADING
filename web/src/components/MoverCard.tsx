@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Sparkline from "./Sparkline";
 import Change from "./Change";
+import FlashValue from "./FlashValue";
 import type { TopItem } from "@/lib/home";
 
 function fmtPrice(n: number | null): string {
@@ -60,9 +61,12 @@ export default function MoverCard({
                   <Sparkline points={t.series} id={`mc-${title}-${t.skin.slug}`} width={84} height={28} />
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block whitespace-nowrap font-display text-sm font-semibold text-white">
+                  <FlashValue
+                    value={t.skin.price ?? 0}
+                    className="block whitespace-nowrap font-display text-sm font-semibold text-white"
+                  >
                     {fmtPrice(t.skin.price)}
-                  </span>
+                  </FlashValue>
                   <Change value={t.change} />
                 </span>
               </Link>
