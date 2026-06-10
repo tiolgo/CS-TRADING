@@ -437,8 +437,8 @@ export default function PriceChart({ slug }: { slug: string }) {
 
   return (
     <div ref={wrapRef} className={`w-full ${fullscreen ? "overflow-auto bg-ink p-4" : ""}`}>
-      {/* Barre de contrôles */}
-      <div className="mb-3 flex flex-wrap items-center gap-3">
+      {/* Barre de contrôles (wrap compact ; labels en icône seule sur mobile) */}
+      <div className="mb-3 flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
           {SOURCES.map((s) => (
             <button key={s.id} className={seg(source === s.id)} onClick={() => setSource(s.id)}>
@@ -461,7 +461,7 @@ export default function PriceChart({ slug }: { slug: string }) {
             className="flex items-center gap-2 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/10"
           >
             <Icon name="activity" className="h-4 w-4 text-muted" />
-            Indicateurs
+            <span className="hidden sm:inline">Indicateurs</span>
             {activeCount > 0 && (
               <span className="rounded-full bg-white px-1.5 text-xs font-semibold text-ink">{activeCount}</span>
             )}
@@ -529,8 +529,8 @@ export default function PriceChart({ slug }: { slug: string }) {
           )}
         </div>
 
-        {/* Outils de dessin */}
-        <div className="flex items-center gap-1 rounded-lg border border-line bg-white/5 p-1">
+        {/* Outils de dessin (masqués sur mobile : tracé tactile peu pratique) */}
+        <div className="hidden items-center gap-1 rounded-lg border border-line bg-white/5 p-1 sm:flex">
           <button
             onClick={() => setTool((t) => (t === "hline" ? "none" : "hline"))}
             className={`${seg(tool === "hline")} flex items-center gap-1.5`}
@@ -552,11 +552,11 @@ export default function PriceChart({ slug }: { slug: string }) {
           title="Plein écran"
         >
           <Icon name={fullscreen ? "minimize" : "maximize"} className="h-4 w-4" />
-          {fullscreen ? "Quitter" : "Plein écran"}
+          <span className="hidden sm:inline">{fullscreen ? "Quitter" : "Plein écran"}</span>
         </button>
 
         {last && (
-          <span className="ml-auto text-sm text-muted">
+          <span className="ml-auto hidden whitespace-nowrap text-sm text-muted sm:inline">
             Dernier :{" "}
             <span className="font-display font-semibold text-accent">
               {last.close.toFixed(2)} {currency}
