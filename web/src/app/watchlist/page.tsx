@@ -13,7 +13,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen text-white">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
-        <PageHeader kicker="Suivi" title="Ma watchlist" sub="Tes skins suivis, avec prix et variations." />
+        <PageHeader kicker="Watchlist" title="My watchlist" sub="Your followed skins, with prices and changes." />
         {children}
       </main>
     </div>
@@ -24,7 +24,7 @@ export default async function WatchlistPage() {
   if (!isSupabaseConfigured()) {
     return (
       <Shell>
-        <p className="text-muted">Auth non configurée (voir context.md §8).</p>
+        <p className="text-muted">Authentication is not configured yet.</p>
       </Shell>
     );
   }
@@ -37,12 +37,12 @@ export default async function WatchlistPage() {
   if (!user) {
     return (
       <Shell>
-        <p className="mb-4 text-muted">Connecte-toi pour gérer ta watchlist.</p>
+        <p className="mb-4 text-muted">Sign in to manage your watchlist.</p>
         <Link
           href="/login"
           className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
         >
-          Connexion
+          Sign in
         </Link>
       </Shell>
     );

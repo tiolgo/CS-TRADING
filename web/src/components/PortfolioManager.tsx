@@ -35,7 +35,7 @@ interface Hit {
 
 function fmt(v: number | null): string {
   if (v == null) return "—";
-  return `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+  return `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function Pnl({ abs, pct }: { abs: number | null; pct: number | null }) {
@@ -162,7 +162,7 @@ export default function PortfolioManager() {
         return;
       }
       setImportMsg(
-        `${d.imported} skin(s) importé(s)${d.alreadyOwned ? ` · ${d.alreadyOwned} déjà présent(s)` : ""}.`,
+        `${d.imported} skin(s) imported${d.alreadyOwned ? ` · ${d.alreadyOwned} already added` : ""}.`,
       );
       setSteamId("");
       await load();
@@ -179,15 +179,15 @@ export default function PortfolioManager() {
       {/* Résumé */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-2xl glass p-4">
-          <div className="text-xs uppercase tracking-wide text-muted">Valeur totale</div>
+          <div className="text-xs uppercase tracking-wide text-muted">Total value</div>
           <div className="mt-1 font-display text-xl font-bold text-accent">{fmt(summary?.totalValue ?? 0)}</div>
         </div>
         <div className="rounded-2xl glass p-4">
-          <div className="text-xs uppercase tracking-wide text-muted">Coût total</div>
+          <div className="text-xs uppercase tracking-wide text-muted">Total cost</div>
           <div className="mt-1 font-display text-xl font-bold">{fmt(summary?.totalCost ?? 0)}</div>
         </div>
         <div className="rounded-2xl glass p-4">
-          <div className="text-xs uppercase tracking-wide text-muted">Plus/moins-value</div>
+          <div className="text-xs uppercase tracking-wide text-muted">P&amp;L</div>
           <div className="mt-1 font-display text-xl font-bold">
             <Pnl abs={summary?.totalPnl ?? null} pct={summary?.totalPnlPct ?? null} />
           </div>
@@ -206,7 +206,7 @@ export default function PortfolioManager() {
             {picked ? (
               <div className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm">
                 <span className="flex-1 truncate">{picked.name} <span className="text-muted">({picked.exterior})</span></span>
-                <button onClick={() => setPicked(null)} className="text-muted hover:text-white" aria-label="Retirer">
+                <button onClick={() => setPicked(null)} className="text-muted hover:text-white" aria-label="Remove">
                   <Icon name="x" className="h-4 w-4" />
                 </button>
               </div>
@@ -214,7 +214,7 @@ export default function PortfolioManager() {
               <input
                 value={pickQ}
                 onChange={(e) => setPickQ(e.target.value)}
-                placeholder="Rechercher un skin…"
+                placeholder="Search a skin…"
                 className={`mt-1 w-full ${inputCls}`}
               />
             )}
@@ -243,19 +243,19 @@ export default function PortfolioManager() {
             )}
           </div>
           <div>
-            <label className="text-xs font-medium uppercase tracking-wide text-muted">Quantité</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-muted">Quantity</label>
             <input value={qty} onChange={(e) => setQty(e.target.value)} type="number" min={1} className={`mt-1 w-24 ${inputCls}`} />
           </div>
           <div>
-            <label className="text-xs font-medium uppercase tracking-wide text-muted">Prix d&apos;achat (unité)</label>
-            <input value={buyPrice} onChange={(e) => setBuyPrice(e.target.value)} type="number" min={0} step="0.01" placeholder="optionnel" className={`mt-1 w-32 ${inputCls}`} />
+            <label className="text-xs font-medium uppercase tracking-wide text-muted">Buy price (unit)</label>
+            <input value={buyPrice} onChange={(e) => setBuyPrice(e.target.value)} type="number" min={0} step="0.01" placeholder="optional" className={`mt-1 w-32 ${inputCls}`} />
           </div>
           <button
             onClick={add}
             disabled={!picked || busy}
             className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-white/90 disabled:opacity-40"
           >
-            {busy ? "…" : "Ajouter"}
+            {busy ? "…" : "Add"}
           </button>
         </div>
         {err && <p className="mt-2 text-sm text-down">{err}</p>}
@@ -266,12 +266,12 @@ export default function PortfolioManager() {
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px] flex-1">
             <label className="text-xs font-medium uppercase tracking-wide text-muted">
-              Importer depuis Steam
+              Import from Steam
             </label>
             <input
               value={steamId}
               onChange={(e) => setSteamId(e.target.value)}
-              placeholder="SteamID64 ou URL du profil…"
+              placeholder="SteamID64 or profile URL…"
               className={`mt-1 w-full ${inputCls}`}
             />
           </div>
@@ -280,21 +280,21 @@ export default function PortfolioManager() {
             disabled={!steamId.trim() || importing}
             className="rounded-full border border-line px-5 py-2 text-sm font-semibold text-white transition-colors hover:border-purple/50 disabled:opacity-40"
           >
-            {importing ? "Import…" : "Importer l'inventaire"}
+            {importing ? "Importing…" : "Import inventory"}
           </button>
         </div>
         <p className="mt-2 text-xs text-muted">
-          Ton inventaire CS2 doit être public. Le prix d&apos;achat n&apos;est pas importé (Steam ne le fournit pas).
+          Your CS2 inventory must be public. Buy price isn&apos;t imported (Steam doesn&apos;t provide it).
         </p>
         {importMsg && <p className="mt-1 text-sm text-accent">{importMsg}</p>}
       </div>
 
       {/* Positions */}
       {loading ? (
-        <p className="rounded-2xl glass p-8 text-center text-muted">Chargement…</p>
+        <p className="rounded-2xl glass p-8 text-center text-muted">Loading…</p>
       ) : positions.length === 0 ? (
         <p className="rounded-2xl glass p-8 text-center text-muted">
-          Aucune position. Ajoute tes skins ci-dessus pour suivre ta plus-value.
+          No positions. Add your skins above to track your P&amp;L.
         </p>
       ) : (
         <>
@@ -324,18 +324,18 @@ export default function PortfolioManager() {
                   <button
                     onClick={() => remove(p.id)}
                     className="shrink-0 p-1 text-muted hover:text-down"
-                    aria-label="Supprimer"
+                    aria-label="Delete"
                   >
                     <Icon name="x" className="h-5 w-5" />
                   </button>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <div className="text-[11px] uppercase tracking-wide text-muted">Prix</div>
+                    <div className="text-[11px] uppercase tracking-wide text-muted">Price</div>
                     {fmt(p.price)}
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wide text-muted">Valeur</div>
+                    <div className="text-[11px] uppercase tracking-wide text-muted">Value</div>
                     <span className="font-semibold text-accent">{fmt(p.value)}</span>
                   </div>
                   <div className="text-right">
@@ -353,10 +353,10 @@ export default function PortfolioManager() {
             <thead className="text-xs uppercase tracking-wide text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 text-left font-medium">Skin</th>
-                <th className="px-4 py-3 text-right font-medium">Qté</th>
-                <th className="px-4 py-3 text-right font-medium">Achat</th>
-                <th className="px-4 py-3 text-right font-medium">Prix actuel</th>
-                <th className="px-4 py-3 text-right font-medium">Valeur</th>
+                <th className="px-4 py-3 text-right font-medium">Qty</th>
+                <th className="px-4 py-3 text-right font-medium">Buy</th>
+                <th className="px-4 py-3 text-right font-medium">Current</th>
+                <th className="px-4 py-3 text-right font-medium">Value</th>
                 <th className="px-4 py-3 text-right font-medium">P&amp;L</th>
                 <th className="px-4 py-3"></th>
               </tr>
@@ -390,7 +390,7 @@ export default function PortfolioManager() {
                     <Pnl abs={p.pnl} pct={p.pnlPct} />
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => remove(p.id)} className="text-muted transition-colors hover:text-down" aria-label="Supprimer">
+                    <button onClick={() => remove(p.id)} className="text-muted transition-colors hover:text-down" aria-label="Delete">
                       <Icon name="x" className="h-4 w-4" />
                     </button>
                   </td>

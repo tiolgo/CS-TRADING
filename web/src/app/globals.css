@@ -83,13 +83,15 @@ body::before {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.05;
+  line-height: 1.12;
+  padding-bottom: 0.04em;
 }
 .t-h2 {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.2;
+  padding-bottom: 0.04em;
 }
 .t-h3 {
   font-family: var(--font-display);

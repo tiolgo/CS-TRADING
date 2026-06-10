@@ -46,7 +46,7 @@ export default function WatchButton({ slug }: { slug: string }) {
           : "border-line text-zinc-300 hover:border-purple/50"
       }`}
     >
-      {watching ? "★ Suivi" : "☆ Suivre"}
+      {watching ? "★ Following" : "☆ Follow"}
     </button>
   );
 }

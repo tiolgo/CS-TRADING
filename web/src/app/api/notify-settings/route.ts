@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
   const webhook = (body.discordWebhook ?? "").trim();
   if (webhook && !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(webhook)) {
-    return Response.json({ error: "Webhook Discord invalide." }, { status: 400 });
+    return Response.json({ error: "Invalid Discord webhook." }, { status: 400 });
   }
 
   const supabase = await createSupabaseServer();

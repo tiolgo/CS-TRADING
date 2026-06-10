@@ -24,7 +24,7 @@ export default function FilterSheet({
         className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white/5 px-4 py-3 text-sm font-medium text-white sm:hidden"
       >
         <Icon name="grid" className="h-4 w-4 text-muted" />
-        Filtres
+        Filters
         {activeCount > 0 && (
           <span className="rounded-full bg-white px-1.5 text-xs font-semibold text-ink">{activeCount}</span>
         )}
@@ -39,8 +39,8 @@ export default function FilterSheet({
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-line bg-ink p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-lg font-semibold">Filtres</span>
-              <button onClick={() => setOpen(false)} aria-label="Fermer" className="text-muted hover:text-white">
+              <span className="font-display text-lg font-semibold">Filters</span>
+              <button onClick={() => setOpen(false)} aria-label="Close" className="text-muted hover:text-white">
                 <Icon name="x" className="h-5 w-5" />
               </button>
             </div>

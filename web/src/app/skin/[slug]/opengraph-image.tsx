@@ -3,13 +3,13 @@ import { resolveSkin } from "@/lib/resolve";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Prix et graphique du skin CS2 sur cschart";
+export const alt = "CS2 skin price and chart on cschart";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const skin = await resolveSkin(slug);
-  const name = skin ? `${skin.isSpecial ? "★ " : ""}${skin.weapon} | ${skin.name}` : "Skin CS2";
-  const price = skin?.price != null ? `${skin.price.toFixed(2)} $` : null;
+  const name = skin ? `${skin.isSpecial ? "★ " : ""}${skin.weapon} | ${skin.name}` : "CS2 skin";
+  const price = skin?.price != null ? `$${skin.price.toFixed(2)}` : null;
   const accent = skin?.rarityColor ?? "#a855f7";
 
   return new ImageResponse(
@@ -39,7 +39,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             {price && <span style={{ fontSize: 80, fontWeight: 800, marginTop: 22 }}>{price}</span>}
           </div>
 
-          <span style={{ fontSize: 26, color: "#9a9aa6" }}>Prix & graphique en direct · cschart.com</span>
+          <span style={{ fontSize: 26, color: "#9a9aa6" }}>Live price & chart · cschart.com</span>
         </div>
 
         {skin?.imageUrl && (

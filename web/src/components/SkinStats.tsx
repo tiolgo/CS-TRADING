@@ -3,7 +3,7 @@ import type { SkinStats } from "@/lib/stats";
 
 function fmtPrice(v: number | null, currency: string): string {
   if (v == null) return "—";
-  return `${v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+  return `${currency}${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
@@ -27,21 +27,21 @@ export default function SkinStats({
 }) {
   return (
     <div className="mb-5 flex items-center divide-x divide-line overflow-x-auto rounded-2xl glass px-4 py-1">
-      <Cell label="Prix">
+      <Cell label="Price">
         <span className="text-accent">{fmtPrice(stats.price, currency)}</span>
       </Cell>
-      <Cell label="24 h">
+      <Cell label="24h">
         <Change value={stats.change24h} />
       </Cell>
-      <Cell label="7 j">
+      <Cell label="7d">
         <Change value={stats.change7d} />
       </Cell>
-      <Cell label="30 j">
+      <Cell label="30d">
         <Change value={stats.change30d} />
       </Cell>
-      <Cell label="Plus haut">{fmtPrice(stats.high, currency)}</Cell>
-      <Cell label="Plus bas">{fmtPrice(stats.low, currency)}</Cell>
-      <Cell label="En vente">{quantity != null ? quantity.toLocaleString("fr-FR") : "—"}</Cell>
+      <Cell label="High">{fmtPrice(stats.high, currency)}</Cell>
+      <Cell label="Low">{fmtPrice(stats.low, currency)}</Cell>
+      <Cell label="Listed">{quantity != null ? quantity.toLocaleString("en-US") : "—"}</Cell>
     </div>
   );
 }

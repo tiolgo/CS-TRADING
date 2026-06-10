@@ -67,24 +67,24 @@ export async function checkAlerts(): Promise<AlertCheckResult> {
       .update({ active: false, last_triggered_at: new Date().toISOString() })
       .eq("id", a.id);
     if (upErr) {
-      console.error(`maj alerte ${a.id}:`, upErr.message);
+      console.error(`update alert ${a.id}:`, upErr.message);
     } else {
       triggered++;
       const skin = await resolveSkin(a.skin_slug);
       const name = skin ? `${skin.weapon} | ${skin.name}` : a.skin_slug;
       const desc =
         a.comparator === "above"
-          ? `≥ ${a.threshold} $`
+          ? `≥ $${a.threshold}`
           : a.comparator === "below"
-            ? `≤ ${a.threshold} $`
+            ? `≤ $${a.threshold}`
             : a.comparator === "pct_up"
               ? `+${a.threshold}%`
               : `−${a.threshold}%`;
-      console.log(`🔔 Alerte ${a.id} déclenchée : ${name} ${a.source} ${desc} (prix ${price})`);
+      console.log(`🔔 Alert ${a.id} triggered: ${name} ${a.source} ${desc} (price ${price})`);
       await notifyUser(
         db,
         a.user_id,
-        `🔔 ${name} (${a.source}) — seuil ${desc} atteint. Prix actuel : ${price.toFixed(2)} $\nhttps://cs-trading-new.vercel.app/skin/${a.skin_slug}`,
+        `🔔 ${name} (${a.source}) — ${desc} threshold reached. Current price: $${price.toFixed(2)}\nhttps://cs-trading-new.vercel.app/skin/${a.skin_slug}`,
       );
     }
   }

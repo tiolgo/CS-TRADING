@@ -11,8 +11,8 @@ export interface IndexDef {
 
 export const INDICES: IndexDef[] = [
   { id: "idx-cs2", name: "CS2 Composite" },
-  { id: "idx-knives", name: "Couteaux" },
-  { id: "idx-gloves", name: "Gants" },
+  { id: "idx-knives", name: "Knives" },
+  { id: "idx-gloves", name: "Gloves" },
   { id: "idx-ak47", name: "AK-47" },
   { id: "idx-awp", name: "AWP" },
 ];

@@ -461,7 +461,7 @@ export default function PriceChart({ slug }: { slug: string }) {
             className="flex items-center gap-2 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:bg-white/10"
           >
             <Icon name="activity" className="h-4 w-4 text-muted" />
-            <span className="hidden sm:inline">Indicateurs</span>
+            <span className="hidden sm:inline">Indicators</span>
             {activeCount > 0 && (
               <span className="rounded-full bg-white px-1.5 text-xs font-semibold text-ink">{activeCount}</span>
             )}
@@ -472,12 +472,12 @@ export default function PriceChart({ slug }: { slug: string }) {
             <div className="popover absolute left-0 z-30 mt-2 w-72 rounded-xl p-1.5">
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#b6a2ff")} Moyenne mobile (SMA)</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#b6a2ff")} Moving average (SMA)</span>
                   <Switch on={smaOn} onChange={setSmaOn} />
                 </div>
                 {smaOn && (
                   <div className={paramCls}>
-                    Période
+                    Period
                     <input type="number" min={2} max={200} value={smaP} onChange={(e) => setSmaP(Math.max(2, +e.target.value || 2))} className={numCls} />
                   </div>
                 )}
@@ -490,9 +490,9 @@ export default function PriceChart({ slug }: { slug: string }) {
                 </div>
                 {bbOn && (
                   <div className={paramCls}>
-                    Période
+                    Period
                     <input type="number" min={2} max={200} value={bbP} onChange={(e) => setBbP(Math.max(2, +e.target.value || 2))} className={numCls} />
-                    × écart
+                    × dev
                     <input type="number" min={1} max={4} step={0.5} value={bbK} onChange={(e) => setBbK(Math.max(0.5, +e.target.value || 2))} className={numCls} />
                   </div>
                 )}
@@ -505,7 +505,7 @@ export default function PriceChart({ slug }: { slug: string }) {
                 </div>
                 {rsiOn && (
                   <div className={paramCls}>
-                    Période
+                    Period
                     <input type="number" min={2} max={100} value={rsiP} onChange={(e) => setRsiP(Math.max(2, +e.target.value || 2))} className={numCls} />
                   </div>
                 )}
@@ -513,7 +513,7 @@ export default function PriceChart({ slug }: { slug: string }) {
 
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#16c784")} Stochastique</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#16c784")} Stochastic</span>
                   <Switch on={stochOn} onChange={setStochOn} />
                 </div>
                 {stochOn && (
@@ -534,30 +534,30 @@ export default function PriceChart({ slug }: { slug: string }) {
           <button
             onClick={() => setTool((t) => (t === "hline" ? "none" : "hline"))}
             className={`${seg(tool === "hline")} flex items-center gap-1.5`}
-            title="Ligne horizontale (clic sur le graphique)"
+            title="Horizontal line (click on the chart)"
           >
-            <Icon name="minus" className="h-3.5 w-3.5" /> Ligne
+            <Icon name="minus" className="h-3.5 w-3.5" /> Line
           </button>
           <button
             onClick={() => setTool((t) => (t === "trend" ? "none" : "trend"))}
             className={`${seg(tool === "trend")} flex items-center gap-1.5`}
-            title="Ligne de tendance (clic point A puis point B)"
+            title="Trend line (click point A then point B)"
           >
-            <Icon name="trend" className="h-3.5 w-3.5" /> Tendance
+            <Icon name="trend" className="h-3.5 w-3.5" /> Trend
           </button>
         </div>
         <button
           onClick={toggleFullscreen}
           className="flex items-center gap-1.5 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-muted transition-colors hover:text-white"
-          title="Plein écran"
+          title="Fullscreen"
         >
           <Icon name={fullscreen ? "minimize" : "maximize"} className="h-4 w-4" />
-          <span className="hidden sm:inline">{fullscreen ? "Quitter" : "Plein écran"}</span>
+          <span className="hidden sm:inline">{fullscreen ? "Exit" : "Fullscreen"}</span>
         </button>
 
         {last && (
           <span className="ml-auto hidden whitespace-nowrap text-sm text-muted sm:inline">
-            Dernier :{" "}
+            Last:{" "}
             <span className="font-display font-semibold text-accent">
               {last.close.toFixed(2)} {currency}
             </span>
@@ -575,7 +575,7 @@ export default function PriceChart({ slug }: { slug: string }) {
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex gap-3 rounded-lg bg-ink/70 px-3 py-1.5 text-xs backdrop-blur">
             <span><span className="text-muted">O</span> {legend.o.toFixed(2)}</span>
             <span><span className="text-muted">H</span> {legend.h.toFixed(2)}</span>
-            <span><span className="text-muted">B</span> {legend.l.toFixed(2)}</span>
+            <span><span className="text-muted">L</span> {legend.l.toFixed(2)}</span>
             <span><span className="text-muted">C</span> {legend.c.toFixed(2)}</span>
           </div>
         )}
@@ -592,31 +592,31 @@ export default function PriceChart({ slug }: { slug: string }) {
 
       {/* Notes & état */}
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-        {error && <span className="text-red-400">Erreur : {error}</span>}
+        {error && <span className="text-down">Error: {error}</span>}
         {candles.length === 0 && !error && (
           <span className="text-accent">
-            Pas encore d&apos;historique pour ce skin. Il se construit au fil des relevés.
+            No history yet for this skin. It builds up as data is recorded.
           </span>
         )}
         {hasSynthetic && firstReal && (
           <span>
-            Historique avant le {new Date(firstReal.ts * 1000).toLocaleDateString("fr-FR")} ={" "}
-            <span className="text-accent">amorçage synthétique</span> ; données réelles ensuite.
+            History before {new Date(firstReal.ts * 1000).toLocaleDateString("en-US")} ={" "}
+            <span className="text-accent">synthetic seed</span>; real data afterwards.
           </span>
         )}
         {hasSynthetic && !firstReal && (
           <span className="text-accent">
-            Historique = amorçage synthétique (les vraies données arrivent via l&apos;ingestion).
+            History = synthetic seed (real data comes via ingestion).
           </span>
         )}
         <span className="ml-auto flex items-center gap-3">
           {live && (
-            <span className="flex items-center gap-1 text-emerald-400">
-              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <span className="flex items-center gap-1 text-up">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-up" />
               live
             </span>
           )}
-          {lastUpdate && <span>MàJ {lastUpdate.toLocaleTimeString("fr-FR")}</span>}
+          {lastUpdate && <span>Updated {lastUpdate.toLocaleTimeString("en-US")}</span>}
         </span>
       </div>
     </div>

@@ -38,9 +38,9 @@ export default function SkinCard({ skin }: { skin: CatalogSkin }) {
 
       <div className="shrink-0 text-right">
         <div className="font-display text-sm font-semibold text-accent">
-          {skin.price != null ? `${skin.price.toFixed(2)} $` : "—"}
+          {skin.price != null ? `$${skin.price.toFixed(2)}` : "—"}
         </div>
-        {skin.quantity != null && <div className="text-xs text-muted">{skin.quantity} en vente</div>}
+        {skin.quantity != null && <div className="text-xs text-muted">{skin.quantity} listed</div>}
       </div>
     </Link>
   );

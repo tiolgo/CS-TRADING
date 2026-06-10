@@ -9,37 +9,37 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const DESCRIPTION =
-  "Graphiques, indicateurs techniques et alertes de prix pour les skins Counter-Strike 2. Le terminal de trading des skins CS2.";
+  "Charts, technical indicators and price alerts for Counter-Strike 2 skins. The CS2 skin trading terminal.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "cschart — Tradez les skins CS2 comme des actifs",
+    default: "cschart — Trade CS2 skins like assets",
     template: `%s · ${SITE_NAME}`,
   },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
     "CS2 skins",
-    "prix skins CS2",
-    "graphique skins",
+    "CS2 skin prices",
+    "skin charts",
     "Counter-Strike 2 market",
     "skin trading",
     "Skinport",
     "float",
-    "investissement skins",
+    "skin investing",
   ],
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     url: SITE_URL,
-    title: "cschart — Le terminal de trading des skins CS2",
+    title: "cschart — The CS2 skin trading terminal",
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "cschart — Le terminal de trading des skins CS2",
+    title: "cschart — The CS2 skin trading terminal",
     description: DESCRIPTION,
   },
 };
@@ -51,7 +51,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="fr"
+      lang="en"
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">

@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Accueil", icon: "home" },
-  { href: "/markets", label: "Marchés", icon: "grid" },
-  { href: "/watchlist", label: "Suivi", icon: "star" },
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/markets", label: "Markets", icon: "grid" },
+  { href: "/watchlist", label: "Watchlist", icon: "star" },
   { href: "/portfolio", label: "Portfolio", icon: "wallet" },
-  { href: "/alerts", label: "Alertes", icon: "bell" },
+  { href: "/alerts", label: "Alerts", icon: "bell" },
 ];
 
 /** Navigation principale au pouce, mobile uniquement. */

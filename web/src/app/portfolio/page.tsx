@@ -20,9 +20,9 @@ function Shell({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
         <PageHeader
-          kicker="Compte"
-          title="Mon portfolio"
-          sub="Suis la valeur et la plus-value de tes skins."
+          kicker="Account"
+          title="My portfolio"
+          sub="Track the value and P&L of your skins."
         />
         {children}
       </main>
@@ -34,7 +34,7 @@ export default async function PortfolioPage() {
   if (!isSupabaseConfigured()) {
     return (
       <Shell>
-        <p className="text-muted">Auth non configurée (voir context.md §8).</p>
+        <p className="text-muted">Authentication is not configured yet.</p>
       </Shell>
     );
   }
@@ -47,12 +47,12 @@ export default async function PortfolioPage() {
   if (!user) {
     return (
       <Shell>
-        <p className="mb-4 text-muted">Connecte-toi pour suivre ton portfolio.</p>
+        <p className="mb-4 text-muted">Sign in to track your portfolio.</p>
         <Link
           href="/login"
           className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
         >
-          Connexion
+          Sign in
         </Link>
       </Shell>
     );

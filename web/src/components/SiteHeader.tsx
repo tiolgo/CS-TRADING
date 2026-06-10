@@ -82,7 +82,7 @@ export default function SiteHeader() {
         <div className="flex-1 sm:hidden" />
         <button
           onClick={() => setMSearch(true)}
-          aria-label="Rechercher"
+          aria-label="Search"
           className="rounded-lg p-2 text-muted transition-colors hover:text-white sm:hidden"
         >
           <Icon name="search" className="h-5 w-5" />
@@ -90,10 +90,10 @@ export default function SiteHeader() {
 
         <nav className="flex shrink-0 items-center gap-1">
           <Link href="/markets" className={navCls("/markets")}>
-            Marchés
+            Markets
           </Link>
           <Link href="/pricing" className={navCls("/pricing")}>
-            Tarifs
+            Pricing
           </Link>
 
           {authEnabled &&
@@ -102,7 +102,7 @@ export default function SiteHeader() {
                 <button
                   onClick={() => setMenuOpen((o) => !o)}
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-purple/20 text-sm font-semibold text-purple-soft ring-1 ring-line transition-colors hover:bg-purple/30"
-                  aria-label="Menu du compte"
+                  aria-label="Account menu"
                 >
                   {email[0]?.toUpperCase() ?? "U"}
                 </button>
@@ -116,16 +116,16 @@ export default function SiteHeader() {
                       Watchlist
                     </Link>
                     <Link href="/alerts" onClick={() => setMenuOpen(false)} className={menuItem}>
-                      Alertes
+                      Alerts
                     </Link>
                     <Link href="/markets" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
-                      Marchés
+                      Markets
                     </Link>
                     <Link href="/pricing" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
-                      Tarifs
+                      Pricing
                     </Link>
                     <button onClick={logout} className={`${menuItem} w-full border-t border-line text-left`}>
-                      Déconnexion
+                      Sign out
                     </button>
                   </div>
                 )}
@@ -135,7 +135,7 @@ export default function SiteHeader() {
                 href="/login"
                 className="ml-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
               >
-                Connexion
+                Sign in
               </Link>
             ))}
         </nav>
@@ -148,7 +148,7 @@ export default function SiteHeader() {
               <SearchBox />
             </div>
             <button onClick={() => setMSearch(false)} className="shrink-0 text-sm text-muted">
-              Annuler
+              Cancel
             </button>
           </div>
         </div>

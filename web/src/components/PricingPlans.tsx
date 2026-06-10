@@ -17,44 +17,44 @@ type Plan = {
 const PLANS: Plan[] = [
   {
     id: "free",
-    name: "Gratuit",
-    price: "0 €",
+    name: "Free",
+    price: "$0",
     tagline: "",
     paid: false,
     features: [
-      "Catalogue complet + recherche",
-      "Indices & dashboard de marché",
-      "Charts + indicateur SMA",
+      "Full catalog + search",
+      "Indices & market dashboard",
+      "Charts + SMA indicator",
       "1 watchlist",
     ],
   },
   {
     id: "tier1",
     name: "Pro",
-    price: "12 €",
-    tagline: "/ mois",
+    price: "$12",
+    tagline: "/ mo",
     paid: true,
     highlight: true,
     features: [
-      "Tous les indicateurs techniques",
-      "Terminal plein écran + outils de dessin",
-      "Portfolio illimité + P&L",
-      "Watchlist enrichie",
-      "Historique étendu",
+      "All technical indicators",
+      "Fullscreen terminal + drawing tools",
+      "Unlimited portfolio + P&L",
+      "Enhanced watchlist",
+      "Extended history",
     ],
   },
   {
     id: "tier2",
     name: "Trader",
-    price: "29 €",
-    tagline: "/ mois",
+    price: "$29",
+    tagline: "/ mo",
     paid: true,
     features: [
-      "Tout le plan Pro, plus :",
-      "Alertes prix & % (Discord/Telegram)",
-      "Données float & pattern (à venir)",
-      "Arbitrage multi-marchés (à venir)",
-      "Accès anticipé aux nouveautés",
+      "Everything in Pro, plus:",
+      "Price & % alerts (Discord/Telegram)",
+      "Float & pattern data (coming soon)",
+      "Multi-market arbitrage (coming soon)",
+      "Early access to new features",
     ],
   },
 ];
@@ -79,7 +79,7 @@ export default function PricingPlans({
       return;
     }
     if (!stripeReady) {
-      setErr("Stripe n'est pas encore configuré (voir context.md §Stripe).");
+      setErr("Stripe is not configured yet.");
       return;
     }
     setBusy(tier);
@@ -92,7 +92,7 @@ export default function PricingPlans({
       const d = await res.json();
       if (d.url) window.location.href = d.url;
       else {
-        setErr(d.error ?? "Erreur");
+        setErr(d.error ?? "Error");
         setBusy(null);
       }
     } catch (e) {
@@ -114,7 +114,7 @@ export default function PricingPlans({
             >
               {p.highlight && (
                 <div className="absolute -top-3 left-7 rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-ink">
-                  Populaire
+                  Popular
                 </div>
               )}
               <h3 className="font-display text-lg font-bold">{p.name}</h3>
@@ -133,7 +133,7 @@ export default function PricingPlans({
 
               {isCurrent ? (
                 <div className="mt-7 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-sm font-semibold text-emerald-300">
-                  Plan actuel
+                  Current plan
                 </div>
               ) : p.paid ? (
                 <button
@@ -145,10 +145,10 @@ export default function PricingPlans({
                       : "border border-line text-white hover:border-purple/50"
                   }`}
                 >
-                  {busy === p.id ? "…" : "Choisir"}
+                  {busy === p.id ? "…" : "Choose"}
                 </button>
               ) : (
-                <div className="mt-7 px-4 py-2.5 text-center text-sm text-muted">Offre de base</div>
+                <div className="mt-7 px-4 py-2.5 text-center text-sm text-muted">Base plan</div>
               )}
             </div>
           );

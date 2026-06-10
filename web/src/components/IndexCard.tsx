@@ -10,7 +10,7 @@ export default function IndexCard({ item }: { item: IndexItem }) {
         <div className="truncate text-xs font-medium uppercase tracking-wide text-muted">{item.name}</div>
         <div className="mt-1 flex items-center gap-2">
           <span className="whitespace-nowrap font-display text-lg font-bold text-white">
-            {item.level.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $
+            ${item.level.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
           <Change value={item.change} />
         </div>

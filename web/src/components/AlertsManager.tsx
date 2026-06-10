@@ -25,11 +25,11 @@ export default function AlertsManager() {
     await load();
   }
 
-  if (alerts == null) return <p className="text-muted">Chargement…</p>;
+  if (alerts == null) return <p className="text-muted">Loading…</p>;
   if (alerts.length === 0)
     return (
       <p className="text-muted">
-        Aucune alerte. Crée-en depuis la page d&apos;un skin (section « Alertes de prix »).
+        No alerts yet. Create one from a skin&apos;s page (the “Price alerts” section).
       </p>
     );
 
@@ -47,20 +47,20 @@ export default function AlertsManager() {
             {a.source} {alertDesc(a)}
           </span>
           {a.active ? (
-            <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
+            <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">active</span>
           ) : (
             <span className="rounded bg-purple/15 px-2 py-0.5 text-xs text-accent">
-              déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
+              triggered{a.lastTriggeredAt ? ` on ${new Date(a.lastTriggeredAt).toLocaleString("en-US")}` : ""}
             </span>
           )}
           <div className="ml-auto flex gap-3 text-xs">
             {!a.active && (
               <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-accent hover:underline">
-                Réarmer
+                Re-arm
               </button>
             )}
-            <button onClick={() => act("DELETE", { id: a.id })} className="text-muted hover:text-red-400">
-              Supprimer
+            <button onClick={() => act("DELETE", { id: a.id })} className="text-muted hover:text-down">
+              Delete
             </button>
           </div>
         </li>

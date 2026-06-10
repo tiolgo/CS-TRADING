@@ -27,14 +27,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const skin = await resolveSkin(slug);
-  if (!skin) return { title: "Skin introuvable" };
+  if (!skin) return { title: "Skin not found" };
 
   const name = displayName(skin);
-  const priceStr = skin.price != null ? `${skin.price.toFixed(2)} $` : null;
-  const title = `${name} — prix & graphique`;
-  const description = `Cours, historique et indicateurs techniques pour ${name}${
-    priceStr ? `. Prix actuel : ${priceStr}` : ""
-  }. Suivez le marché de ce skin CS2 sur ${SITE_NAME}.`;
+  const priceStr = skin.price != null ? `$${skin.price.toFixed(2)}` : null;
+  const title = `${name} — price & chart`;
+  const description = `Price, history and technical indicators for ${name}${
+    priceStr ? `. Current price: ${priceStr}` : ""
+  }. Track this CS2 skin on ${SITE_NAME}.`;
   const url = `${SITE_URL}/skin/${slug}`;
 
   // L'image OG est générée par opengraph-image.tsx (carte prix + skin).
@@ -110,7 +110,7 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
                   </>
                 )}
                 {skin.collection ? ` · ${skin.collection}` : ""}
-                {!skin.tracked && " · historique en construction"}
+                {!skin.tracked && " · history being built"}
               </p>
             </div>
           </div>
@@ -124,15 +124,15 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
         {gated ? (
           <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl glass p-14 text-center">
             <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_120%_at_50%_0%,rgba(139,92,246,0.15),transparent)]" />
-            <p className="font-display text-xl font-bold">Inscris-toi pour voir les charts</p>
+            <p className="font-display text-xl font-bold">Sign up to view charts</p>
             <p className="max-w-md text-sm text-muted">
-              Les charts et indicateurs sont gratuits, sur simple inscription.
+              Charts and indicators are free, just sign up.
             </p>
             <Link
               href="/login"
               className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
             >
-              Créer un compte / se connecter
+              Create account / sign in
             </Link>
           </div>
         ) : (

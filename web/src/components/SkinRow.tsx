@@ -9,7 +9,7 @@ function formatPrice(n: number | null): string {
   if (n == null) return "—";
   const opts: Intl.NumberFormatOptions =
     n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-  return `${new Intl.NumberFormat("fr-FR", opts).format(n)} $`;
+  return `$${new Intl.NumberFormat("en-US", opts).format(n)}`;
 }
 
 /** Ligne d'un classement de skins : rang, image, infos, sparkline, prix + variation. */
@@ -50,7 +50,7 @@ export default function SkinRow({ item, rank }: { item: TopItem; rank: number })
           <span>{skin.exterior}</span>
           {catLabel && <span>· {catLabel}</span>}
           {skin.rarity && <span style={{ color: skin.rarityColor ?? undefined }}>· {skin.rarity}</span>}
-          {skin.quantity != null && <span>· {skin.quantity} en vente</span>}
+          {skin.quantity != null && <span>· {skin.quantity} listed</span>}
         </div>
       </div>
 

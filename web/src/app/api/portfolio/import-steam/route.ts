@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const id = m?.[1];
   if (!id) {
     return Response.json(
-      { error: "Donne ton SteamID64 (17 chiffres) ou l'URL steamcommunity.com/profiles/…" },
+      { error: "Enter your SteamID64 (17 digits) or your steamcommunity.com/profiles/… URL." },
       { status: 400 },
     );
   }
@@ -43,19 +43,19 @@ export async function POST(req: NextRequest) {
       { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(10000) },
     );
     if (res.status === 403) {
-      return Response.json({ error: "Inventaire privé ou profil introuvable. Mets ton inventaire en public." }, { status: 400 });
+      return Response.json({ error: "Inventory is private or profile not found. Set your inventory to public." }, { status: 400 });
     }
     if (res.status === 429) {
-      return Response.json({ error: "Steam a limité les requêtes. Réessaie dans quelques minutes." }, { status: 429 });
+      return Response.json({ error: "Steam rate-limited the request. Try again in a few minutes." }, { status: 429 });
     }
     if (!res.ok) return Response.json({ error: `Steam ${res.status}` }, { status: 502 });
     inv = await res.json();
   } catch {
-    return Response.json({ error: "Steam injoignable (blocage ou délai dépassé)." }, { status: 502 });
+    return Response.json({ error: "Steam unreachable (blocked or timed out)." }, { status: 502 });
   }
 
   if (!inv || !inv.assets || !inv.descriptions) {
-    return Response.json({ error: "Inventaire vide ou privé." }, { status: 400 });
+    return Response.json({ error: "Inventory empty or private." }, { status: 400 });
   }
 
   // market_hash_name par classid_instanceid.
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     qtyBySlug.set(slug, (qtyBySlug.get(slug) ?? 0) + (Number(a.amount) || 1));
   }
   if (qtyBySlug.size === 0) {
-    return Response.json({ error: "Aucun skin chartable trouvé dans l'inventaire." }, { status: 400 });
+    return Response.json({ error: "No chartable skin found in the inventory." }, { status: 400 });
   }
 
   const slugs = [...qtyBySlug.keys()];

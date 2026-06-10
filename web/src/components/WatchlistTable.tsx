@@ -13,7 +13,7 @@ function fmtPrice(n: number | null): string {
   if (n == null) return "—";
   const opts: Intl.NumberFormatOptions =
     n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-  return `${new Intl.NumberFormat("fr-FR", opts).format(n)} $`;
+  return `$${new Intl.NumberFormat("en-US", opts).format(n)}`;
 }
 
 export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
@@ -59,7 +59,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
   if (items.length === 0) {
     return (
       <p className="rounded-2xl glass p-8 text-center text-muted">
-        Ta watchlist est vide. Ajoute des skins depuis leur page avec ☆ Suivre.
+        Your watchlist is empty. Add skins from their page with ☆ Follow.
       </p>
     );
   }
@@ -90,7 +90,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
               <button
                 onClick={() => remove(it.slug)}
                 className="shrink-0 p-1 text-muted hover:text-down"
-                aria-label="Retirer"
+                aria-label="Remove"
               >
                 <Icon name="x" className="h-5 w-5" />
               </button>
@@ -112,10 +112,10 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
         <thead className="text-xs uppercase tracking-wide text-muted">
           <tr className="border-b border-line">
             <Th k="name" label="Skin" />
-            <Th k="price" label="Prix" right />
-            <Th k="change24h" label="24 h" right />
-            <Th k="change7d" label="7 j" right />
-            <th className="px-4 py-3 text-right font-medium">Tendance</th>
+            <Th k="price" label="Price" right />
+            <Th k="change24h" label="24h" right />
+            <Th k="change7d" label="7d" right />
+            <th className="px-4 py-3 text-right font-medium">Trend</th>
             <th className="px-4 py-3"></th>
           </tr>
         </thead>
@@ -156,7 +156,7 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
                 <button
                   onClick={() => remove(it.slug)}
                   className="text-muted transition-colors hover:text-down"
-                  aria-label="Retirer"
+                  aria-label="Remove"
                 >
                   <Icon name="x" className="h-4 w-4" />
                 </button>

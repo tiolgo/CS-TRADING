@@ -9,9 +9,9 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Tarifs",
+  title: "Pricing",
   description:
-    "Graphiques gratuits sur inscription. Indicateurs avancés, alertes et données premium pour les traders de skins CS2.",
+    "Free charts on sign-up. Advanced indicators, alerts and premium data for CS2 skin traders.",
   alternates: { canonical: `${SITE_URL}/pricing` },
 };
 
@@ -28,21 +28,21 @@ export default async function PricingPage({
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
         <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Abonnements</span>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl">Des offres simples</h1>
+          <span className="t-kicker">Plans</span>
+          <h1 className="t-h1 mt-4 text-4xl sm:text-5xl">Simple pricing</h1>
           <p className="mx-auto mt-3 max-w-md text-muted">
-            Charts gratuites sur inscription. Options avancées en payant.
+            Charts are free once you sign up. Advanced features are paid.
           </p>
         </div>
 
         {sp.success && (
           <p className="mx-auto mt-8 max-w-xl rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-center text-sm text-emerald-300">
-            Paiement confirmé 🎉 Ton abonnement est actif (quelques secondes peuvent être nécessaires).
+            Payment confirmed 🎉 Your subscription is active (it may take a few seconds).
           </p>
         )}
         {sp.canceled && (
           <p className="mx-auto mt-8 max-w-xl rounded-xl glass p-4 text-center text-sm text-muted">
-            Paiement annulé.
+            Payment canceled.
           </p>
         )}
 

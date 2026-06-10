@@ -91,15 +91,15 @@ export default function AlertPanel({
 
   return (
     <div className="mt-6 rounded-2xl glass p-5">
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Alertes de prix</h3>
+      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Price alerts</h3>
 
       {!canAlert && (
         <div className="mb-3 rounded-lg border border-purple/30 bg-purple/10 p-3 text-sm text-purple-soft">
-          Les alertes de prix sont réservées au{" "}
+          Price alerts are available on the{" "}
           <Link href="/pricing" className="font-semibold underline">
-            Tier 2
-          </Link>
-          .
+            Trader
+          </Link>{" "}
+          plan.
         </div>
       )}
 
@@ -113,17 +113,17 @@ export default function AlertPanel({
           <option value="csfloat">CSFloat</option>
         </select>
         <select value={comparator} onChange={(e) => setComparator(e.target.value as Comparator)} className={sel}>
-          <option value="above">passe au-dessus de ≥</option>
-          <option value="below">passe en dessous de ≤</option>
-          <option value="pct_up">monte de +%</option>
-          <option value="pct_down">baisse de −%</option>
+          <option value="above">goes above ≥</option>
+          <option value="below">goes below ≤</option>
+          <option value="pct_up">rises by +%</option>
+          <option value="pct_down">drops by −%</option>
         </select>
         <input
           type="number"
           step="0.01"
           min="0.01"
           required
-          placeholder={isPct ? "%" : "prix ($)"}
+          placeholder={isPct ? "%" : "price ($)"}
           value={threshold}
           onChange={(e) => setThreshold(e.target.value)}
           className={`${sel} w-28`}
@@ -133,13 +133,13 @@ export default function AlertPanel({
           disabled={busy}
           className="rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-ink hover:bg-white/90 disabled:opacity-50"
         >
-          Créer
+          Create
         </button>
-        {err && <span className="text-sm text-red-400">{err}</span>}
+        {err && <span className="text-sm text-down">{err}</span>}
       </form>
 
       <ul className="mt-4 space-y-2">
-        {alerts.length === 0 && <li className="text-sm text-muted">Aucune alerte sur ce skin.</li>}
+        {alerts.length === 0 && <li className="text-sm text-muted">No alerts on this skin.</li>}
         {alerts.map((a) => (
           <li
             key={a.id}
@@ -149,20 +149,20 @@ export default function AlertPanel({
               {a.source} {alertDesc(a)}
             </span>
             {a.active ? (
-              <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">actif</span>
+              <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">active</span>
             ) : (
               <span className="rounded bg-purple/15 px-2 py-0.5 text-xs text-accent">
-                déclenchée{a.lastTriggeredAt ? ` le ${new Date(a.lastTriggeredAt).toLocaleString("fr-FR")}` : ""}
+                triggered{a.lastTriggeredAt ? ` on ${new Date(a.lastTriggeredAt).toLocaleString("en-US")}` : ""}
               </span>
             )}
             <div className="ml-auto flex gap-3 text-xs">
               {!a.active && (
                 <button onClick={() => act("PATCH", { id: a.id, active: true })} className="text-accent hover:underline">
-                  Réarmer
+                  Re-arm
                 </button>
               )}
-              <button onClick={() => act("DELETE", { id: a.id })} className="text-muted hover:text-red-400">
-                Supprimer
+              <button onClick={() => act("DELETE", { id: a.id })} className="text-muted hover:text-down">
+                Delete
               </button>
             </div>
           </li>

@@ -122,7 +122,7 @@ export default function SearchBox() {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          placeholder="Rechercher un skin (ex. Redline)…"
+          placeholder="Search a skin (e.g. Redline)…"
           className="w-full rounded-full border border-line bg-white/5 py-2 pl-10 pr-12 text-sm text-white placeholder:text-muted backdrop-blur transition-colors focus:border-purple/50 focus:bg-white/[0.07] focus:outline-none"
         />
         <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center rounded border border-line bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-muted sm:flex">
@@ -133,9 +133,9 @@ export default function SearchBox() {
       {showDropdown && (
         <div className="popover absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl">
           {loading && hits.length === 0 ? (
-            <div className="px-4 py-3 text-sm text-muted">Recherche…</div>
+            <div className="px-4 py-3 text-sm text-muted">Searching…</div>
           ) : hits.length === 0 ? (
-            <div className="px-4 py-3 text-sm text-muted">Aucun skin trouvé.</div>
+            <div className="px-4 py-3 text-sm text-muted">No skin found.</div>
           ) : (
             <ul className="max-h-[60vh] overflow-y-auto py-1">
               {hits.map((h, i) => (
@@ -176,7 +176,7 @@ export default function SearchBox() {
                     active === hits.length ? "bg-white/10 text-white" : "text-muted hover:text-white"
                   }`}
                 >
-                  Voir tous les résultats pour « {q.trim()} »
+                  See all results for “{q.trim()}”
                 </button>
               </li>
             </ul>

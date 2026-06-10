@@ -8,24 +8,24 @@ export default function SiteFooter({ stats }: { stats?: DataStats }) {
     <footer className="border-t border-line px-6 py-10 text-center text-xs text-muted">
       {hasStats && (
         <p className="mb-3 text-zinc-400">
-          {stats!.skins.toLocaleString("fr-FR")} skins suivis ·{" "}
-          {stats!.pricePoints.toLocaleString("fr-FR")} points de prix enregistrés · données Skinport,
-          mises à jour en continu
+          {stats!.skins.toLocaleString("en-US")} skins tracked ·{" "}
+          {stats!.pricePoints.toLocaleString("en-US")} price points recorded · Skinport data, updated
+          continuously
         </p>
       )}
       <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <Link href="/markets" className="transition-colors hover:text-white">
-          Marchés
+          Markets
         </Link>
         <Link href="/pricing" className="transition-colors hover:text-white">
-          Tarifs
+          Pricing
         </Link>
-        <Link href="/methodologie" className="transition-colors hover:text-white">
-          Méthodologie &amp; données
+        <Link href="/methodology" className="transition-colors hover:text-white">
+          Methodology &amp; data
         </Link>
       </div>
-      <span className="font-display font-semibold text-zinc-300">cschart.com</span>. Plateforme
-      d&apos;analyse, non affiliée à Valve ou Steam. Les prix sont des données de marché tierces.
+      <span className="font-display font-semibold text-zinc-300">cschart.com</span>. Analytics
+      platform, not affiliated with Valve or Steam. Prices are third-party market data.
     </footer>
   );
 }

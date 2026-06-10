@@ -51,19 +51,19 @@ export default async function Home() {
             className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
             style={{ animationDelay: "0.05s" }}
           >
-            Le charting des skins
+            Charting the skins of
             <br />
             <span className="hero-accent whitespace-nowrap">Counter-Strike 2</span>
           </h1>
         </section>
 
-        {/* 2 — INDICES DU MARCHÉ */}
+        {/* 2 — MARKET INDICES */}
         {indices.length > 0 && (
           <section className="pb-20">
             <SectionHead
-              kicker="Vue d'ensemble"
-              title={<>Indices du <span className="text-gradient">marché</span></>}
-              sub="Niveau moyen par segment et variation du jour."
+              kicker="Overview"
+              title={<>Market <span className="text-gradient">indices</span></>}
+              sub="Average level per segment and today's change."
             />
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {indices.map((idx) => (
@@ -73,13 +73,13 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 3 — TOP HAUSSES DU JOUR */}
+        {/* 3 — TOP GAINERS */}
         {gainers.length > 0 && (
           <section className="pb-20">
             <SectionHead
-              kicker="Aujourd'hui"
-              title={<>Top <span className="text-gradient">hausses</span></>}
-              sub="Plus fortes hausses depuis l'ouverture du jour."
+              kicker="Today"
+              title={<>Top <span className="text-gradient">gainers</span></>}
+              sub="Biggest gains since today's open."
             />
             <ul className="space-y-3">
               {gainers.map((t, i) => (
@@ -91,13 +91,13 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 2b — TOP BAISSES DU JOUR */}
+        {/* 2b — TOP LOSERS */}
         {losers.length > 0 && (
           <section className="pb-20">
             <SectionHead
-              kicker="Aujourd'hui"
-              title={<>Top <span className="text-gradient">baisses</span></>}
-              sub="Plus fortes baisses depuis l'ouverture du jour."
+              kicker="Today"
+              title={<>Top <span className="text-gradient">losers</span></>}
+              sub="Biggest drops since today's open."
             />
             <ul className="space-y-3">
               {losers.map((t, i) => (
@@ -109,12 +109,12 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 3 — LES PLUS ÉCHANGÉS */}
+        {/* 3 — MOST TRADED */}
         <section className="pb-20">
           <SectionHead
-            kicker="Top liquidité"
-            title={<>Les plus <span className="text-gradient">échangés</span></>}
-            sub="Les skins avec le plus d'annonces en vente."
+            kicker="Top liquidity"
+            title={<>Most <span className="text-gradient">traded</span></>}
+            sub="The skins with the most listings for sale."
           />
           <ul className="space-y-3">
             {traded.map((t, i) => (
@@ -125,12 +125,12 @@ export default async function Home() {
           </ul>
         </section>
 
-        {/* 3 — LES PLUS CHERS */}
+        {/* 3 — MOST EXPENSIVE */}
         <section className="pb-20">
           <SectionHead
-            kicker="Haut de gamme"
-            title={<>Les plus <span className="text-gradient">chers</span></>}
-            sub="Les skins les plus chers du marché en ce moment."
+            kicker="High end"
+            title={<>Most <span className="text-gradient">expensive</span></>}
+            sub="The priciest skins on the market right now."
           />
           <ul className="space-y-3">
             {expensive.map((t, i) => (
@@ -141,12 +141,12 @@ export default async function Home() {
           </ul>
         </section>
 
-        {/* 4 — TARIFS */}
-        <section id="tarifs" className="py-24">
+        {/* 4 — PRICING */}
+        <section id="pricing" className="py-24">
           <SectionHead
-            kicker="Abonnements"
-            title="Des offres simples"
-            sub="Les charts sont gratuites sur inscription. Les options avancées en payant."
+            kicker="Plans"
+            title="Simple pricing"
+            sub="Charts are free once you sign up. Advanced features are paid."
           />
           <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
         </section>

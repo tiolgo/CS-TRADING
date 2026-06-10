@@ -12,10 +12,10 @@ import { SITE_URL } from "@/lib/seo";
 const PAGE_SIZE = 48;
 
 const SORTS: { value: NonNullable<CatalogQuery["sort"]>; label: string }[] = [
-  { value: "liquidity", label: "Liquidité" },
-  { value: "price_asc", label: "Prix ↑" },
-  { value: "price_desc", label: "Prix ↓" },
-  { value: "name", label: "Nom" },
+  { value: "liquidity", label: "Liquidity" },
+  { value: "price_asc", label: "Price ↑" },
+  { value: "price_desc", label: "Price ↓" },
+  { value: "name", label: "Name" },
 ];
 const CATEGORIES: { value: SkinCategory; label: string }[] = [
   { value: "normal", label: "Normal" },
@@ -56,14 +56,14 @@ export async function generateMetadata({
   const weapon = str(sp, "weapon");
   const collection = str(sp, "collection");
   const title = q
-    ? `Recherche : ${q}`
+    ? `Search: ${q}`
     : weapon
-      ? `Skins ${weapon} — prix CS2`
+      ? `${weapon} skins — CS2 prices`
       : collection
-        ? `Collection ${collection} — prix CS2`
-        : "Marchés — tous les skins CS2";
+        ? `${collection} collection — CS2 prices`
+        : "Markets — all CS2 skins";
   const description =
-    "Parcourez tous les skins Counter-Strike 2 : prix en direct, liquidité, rareté, collection. Filtres avancés et graphiques.";
+    "Browse every Counter-Strike 2 skin: live prices, liquidity, rarity, collection. Advanced filters and charts.";
   return { title, description, alternates: { canonical: `${SITE_URL}/markets` } };
 }
 
@@ -116,39 +116,39 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6">
         <PageHeader
-          title="Marchés"
-          sub={`${total.toLocaleString("fr-FR")} skin${total > 1 ? "s" : ""} · page ${page}/${pages}`}
+          title="Markets"
+          sub={`${total.toLocaleString("en-US")} skin${total > 1 ? "s" : ""} · page ${page}/${pages}`}
         />
 
         {/* Filtres (en ligne sur desktop, en bottom sheet sur mobile) */}
         <FilterSheet activeCount={activeFilters}>
         <form action="/markets" className="mb-7 flex flex-wrap items-end gap-3 rounded-2xl glass p-4 sm:mb-7">
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Recherche</label>
-            <input name="q" defaultValue={current.q} placeholder="Nom du skin…" className={`${selectCls} w-48`} />
+            <label className={labelCls}>Search</label>
+            <input name="q" defaultValue={current.q} placeholder="Skin name…" className={`${selectCls} w-48`} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Arme</label>
+            <label className={labelCls}>Weapon</label>
             <select name="weapon" defaultValue={current.weapon ?? ""} className={selectCls}>
-              <option value="">Toutes</option>
+              <option value="">All</option>
               {facets.weapons.map((w) => (
                 <option key={w} value={w}>{w}</option>
               ))}
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Usure</label>
+            <label className={labelCls}>Wear</label>
             <select name="exterior" defaultValue={current.exterior ?? ""} className={selectCls}>
-              <option value="">Toutes</option>
+              <option value="">All</option>
               {EXTERIORS.map((e) => (
                 <option key={e} value={e}>{e}</option>
               ))}
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Catégorie</label>
+            <label className={labelCls}>Category</label>
             <select name="category" defaultValue={current.category ?? ""} className={selectCls}>
-              <option value="">Toutes</option>
+              <option value="">All</option>
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
               ))}
@@ -156,9 +156,9 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
           </div>
           {facets.rarities.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <label className={labelCls}>Rareté</label>
+              <label className={labelCls}>Rarity</label>
               <select name="rarity" defaultValue={current.rarity ?? ""} className={selectCls}>
-                <option value="">Toutes</option>
+                <option value="">All</option>
                 {facets.rarities.map((r) => (
                   <option key={r} value={r}>{r}</option>
                 ))}
@@ -169,7 +169,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
             <div className="flex flex-col gap-1.5">
               <label className={labelCls}>Collection</label>
               <select name="collection" defaultValue={current.collection ?? ""} className={selectCls}>
-                <option value="">Toutes</option>
+                <option value="">All</option>
                 {facets.collections.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -177,7 +177,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
             </div>
           )}
           <div className="flex flex-col gap-1.5">
-            <label className={labelCls}>Tri</label>
+            <label className={labelCls}>Sort</label>
             <select name="sort" defaultValue={current.sort ?? "liquidity"} className={selectCls}>
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
@@ -188,11 +188,11 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
             type="submit"
             className="rounded-lg bg-white px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
           >
-            Filtrer
+            Filter
           </button>
           {hasFilters && (
             <Link href="/markets" className="px-2 py-2 text-sm text-muted transition-colors hover:text-white">
-              Réinitialiser
+              Reset
             </Link>
           )}
         </form>
@@ -200,8 +200,8 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
 
         {items.length === 0 ? (
           <EmptyState
-            title="Aucun résultat"
-            sub="Aucun skin ne correspond à ces filtres. Essaie d'élargir ta recherche."
+            title="No results"
+            sub="No skin matches these filters. Try widening your search."
           />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -221,10 +221,10 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
                 href={`/markets${qstring(current, { page: page - 1 })}`}
                 className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-purple/50"
               >
-                ← Précédent
+                ← Previous
               </Link>
             ) : (
-              <span className="rounded-lg border border-line/50 px-4 py-2 text-zinc-600">← Précédent</span>
+              <span className="rounded-lg border border-line/50 px-4 py-2 text-zinc-600">← Previous</span>
             )}
             <span className="text-muted">{page} / {pages}</span>
             {page < pages ? (
@@ -232,10 +232,10 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
                 href={`/markets${qstring(current, { page: page + 1 })}`}
                 className="rounded-lg border border-line px-4 py-2 transition-colors hover:border-purple/50"
               >
-                Suivant →
+                Next →
               </Link>
             ) : (
-              <span className="rounded-lg border border-line/50 px-4 py-2 text-zinc-600">Suivant →</span>
+              <span className="rounded-lg border border-line/50 px-4 py-2 text-zinc-600">Next →</span>
             )}
           </div>
         )}

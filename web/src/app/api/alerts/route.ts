@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
   if (prof?.tier !== "tier2") {
     return Response.json(
-      { error: "Les alertes sont réservées au Tier 2." },
+      { error: "Alerts are available on the Trader plan." },
       { status: 403 },
     );
   }
@@ -84,18 +84,18 @@ export async function POST(req: NextRequest) {
   const threshold = Number(body.threshold);
 
   const skin = body.skinSlug ? await resolveSkin(body.skinSlug) : null;
-  if (!skin) return Response.json({ error: "skin invalide" }, { status: 400 });
-  if (!SOURCES.includes(source)) return Response.json({ error: "source invalide" }, { status: 400 });
+  if (!skin) return Response.json({ error: "invalid skin" }, { status: 400 });
+  if (!SOURCES.includes(source)) return Response.json({ error: "invalid source" }, { status: 400 });
   if (!COMPARATORS.includes(comparator))
-    return Response.json({ error: "comparateur invalide" }, { status: 400 });
+    return Response.json({ error: "invalid comparator" }, { status: 400 });
   if (!Number.isFinite(threshold) || threshold <= 0)
-    return Response.json({ error: "seuil invalide" }, { status: 400 });
+    return Response.json({ error: "invalid threshold" }, { status: 400 });
 
-  // Alertes en % : prix de référence = prix actuel (catalogue Skinport).
+  // Percentage alerts: reference price = current price (Skinport catalog).
   const isPct = comparator === "pct_up" || comparator === "pct_down";
   const refPrice = isPct ? (skin.price ?? null) : null;
   if (isPct && refPrice == null)
-    return Response.json({ error: "Prix de référence indisponible pour ce skin." }, { status: 400 });
+    return Response.json({ error: "Reference price unavailable for this skin." }, { status: 400 });
 
   const { data, error } = await supabase
     .from("alerts")

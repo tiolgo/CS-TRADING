@@ -29,7 +29,7 @@ export default function NotifySettings() {
       body: JSON.stringify({ discordWebhook: discord, telegramChatId: telegram }),
     });
     const d = await r.json().catch(() => ({}));
-    setMsg(r.ok ? "Enregistré ✓" : (d.error ?? "Erreur"));
+    setMsg(r.ok ? "Saved ✓" : (d.error ?? "Error"));
     setBusy(false);
   }
 
@@ -40,12 +40,12 @@ export default function NotifySettings() {
     <div className="mb-6 rounded-2xl glass p-5">
       <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Notifications</h2>
       <p className="mb-3 text-xs text-muted">
-        Reçois tes alertes sur Discord. Crée un webhook dans ton serveur (Paramètres du salon → Intégrations →
-        Webhooks) et colle l&apos;URL. Telegram est optionnel.
+        Get your alerts on Discord. Create a webhook in your server (Channel settings → Integrations →
+        Webhooks) and paste the URL. Telegram is optional.
       </p>
       <div className="space-y-3">
         <div>
-          <label className="text-xs text-muted">Webhook Discord</label>
+          <label className="text-xs text-muted">Discord webhook</label>
           <input
             value={discord}
             onChange={(e) => setDiscord(e.target.value)}
@@ -54,11 +54,11 @@ export default function NotifySettings() {
           />
         </div>
         <div>
-          <label className="text-xs text-muted">Telegram chat id (optionnel)</label>
+          <label className="text-xs text-muted">Telegram chat id (optional)</label>
           <input
             value={telegram}
             onChange={(e) => setTelegram(e.target.value)}
-            placeholder="ex. 123456789"
+            placeholder="e.g. 123456789"
             className={`mt-1 ${input}`}
           />
         </div>
@@ -69,7 +69,7 @@ export default function NotifySettings() {
           disabled={busy}
           className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-ink hover:bg-white/90 disabled:opacity-50"
         >
-          {busy ? "…" : "Enregistrer"}
+          {busy ? "…" : "Save"}
         </button>
         {msg && <span className="text-sm text-accent">{msg}</span>}
       </div>
