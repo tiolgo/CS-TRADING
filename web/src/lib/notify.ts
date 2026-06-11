@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sendPushToUser } from "./push";
 
 /**
- * Envoie un message aux canaux configurés de l'utilisateur (Discord webhook, Telegram).
+ * Envoie un message aux canaux configurés de l'utilisateur (Discord webhook, Telegram, Web Push).
  * Best-effort : les échecs sont silencieux. Lecture via le client admin (bypass RLS).
  */
 export async function notifyUser(db: SupabaseClient, userId: string, text: string): Promise<void> {
@@ -10,9 +11,19 @@ export async function notifyUser(db: SupabaseClient, userId: string, text: strin
     .select("discord_webhook,telegram_chat_id")
     .eq("user_id", userId)
     .maybeSingle();
-  if (!data) return;
 
-  const tasks: Promise<unknown>[] = [];
+  const tasks: Promise<unknown>[] = [
+    // Web push sur tous les appareils abonnés (mobile inclus).
+    sendPushToUser(db, userId, {
+      title: "cschart",
+      body: text.split("\n")[0],
+      url: text.match(/https?:\/\/\S+/)?.[0],
+    }).catch(() => {}),
+  ];
+  if (!data) {
+    await Promise.all(tasks);
+    return;
+  }
   if (data.discord_webhook) {
     tasks.push(
       fetch(data.discord_webhook, {

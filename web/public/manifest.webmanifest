@@ -1,0 +1,12 @@
+{
+  "name": "cschart — CS2 skin trading terminal",
+  "short_name": "cschart",
+  "description": "Charts, indicators and price alerts for CS2 skins.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060608",
+  "theme_color": "#060608",
+  "icons": [
+    { "src": "/logo.png", "sizes": "any", "type": "image/png" }
+  ]
+}

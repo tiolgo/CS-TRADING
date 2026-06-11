@@ -193,7 +193,24 @@ export default function PortfolioManager() {
           </div>
         </div>
         <div className="rounded-2xl glass p-4">
-          <div className="text-xs uppercase tracking-wide text-muted">Positions</div>
+          <div className="flex items-center justify-between text-xs uppercase tracking-wide text-muted">
+            Positions
+            {summary && summary.count > 0 && (
+              <button
+                onClick={() =>
+                  window.open(
+                    `/api/share/portfolio?value=${summary.totalValue.toFixed(2)}${
+                      summary.totalPnl != null ? `&pnl=${summary.totalPnl.toFixed(2)}` : ""
+                    }${summary.totalPnlPct != null ? `&pct=${summary.totalPnlPct.toFixed(1)}` : ""}`,
+                    "_blank",
+                  )
+                }
+                className="normal-case tracking-normal text-accent hover:underline"
+              >
+                Share P&L ↗
+              </button>
+            )}
+          </div>
           <div className="mt-1 font-display text-xl font-bold">{summary?.count ?? 0}</div>
         </div>
       </div>

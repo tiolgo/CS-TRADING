@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     "skin investing",
   ],
   robots: { index: true, follow: true },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
     siteName: SITE_NAME,

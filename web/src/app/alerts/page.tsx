@@ -2,6 +2,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import AlertsManager from "@/components/AlertsManager";
 import NotifySettings from "@/components/NotifySettings";
+import PushToggle from "@/components/PushToggle";
 import PageHeader from "@/components/PageHeader";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -50,6 +51,7 @@ export default async function AlertsPage() {
 
   return (
     <Shell>
+      <PushToggle />
       <NotifySettings />
       <AlertsManager />
     </Shell>
