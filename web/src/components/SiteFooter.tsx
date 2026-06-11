@@ -20,6 +20,9 @@ export default function SiteFooter({ stats }: { stats?: DataStats }) {
         <Link href="/pricing" className="transition-colors hover:text-white">
           Pricing
         </Link>
+        <Link href="/leaderboard" className="transition-colors hover:text-white">
+          Leaderboard
+        </Link>
         <Link href="/report" className="transition-colors hover:text-white">
           Market report
         </Link>

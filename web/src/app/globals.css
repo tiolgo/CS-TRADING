@@ -221,6 +221,42 @@ button {
     border-color 0.15s ease;
 }
 
+/* ---- Impression (export PDF du market report) ---- */
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    padding-bottom: 0 !important;
+  }
+  body::before,
+  header,
+  footer,
+  nav,
+  .print-hide {
+    display: none !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+  .glass {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+  }
+  .text-muted,
+  .text-zinc-300,
+  .text-zinc-400 {
+    color: #444 !important;
+  }
+  .t-kicker {
+    color: #666 !important;
+  }
+  a {
+    color: #111 !important;
+    text-decoration: none !important;
+  }
+}
+
 /* ---- Flash des chiffres au refresh (terminal feel) ---- */
 @keyframes flashUp {
   0% {

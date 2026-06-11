@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Change from "@/components/Change";
+import PrintButton from "@/components/PrintButton";
 import { getMarketReport } from "@/lib/report";
 import { getDataStats } from "@/lib/data-stats";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
@@ -27,8 +28,13 @@ export default async function ReportPage() {
     <div className="min-h-screen text-white">
       <SiteHeader />
       <main className="mx-auto max-w-4xl px-4 pb-24 pt-24 sm:px-6">
-        <span className="t-kicker">Research</span>
-        <h1 className="t-h1 mt-2 text-3xl sm:text-5xl">CS2 Skin Market Report</h1>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="t-kicker">Research</span>
+            <h1 className="t-h1 mt-2 text-3xl sm:text-5xl">CS2 Skin Market Report</h1>
+          </div>
+          <PrintButton />
+        </div>
         <p className="mt-3 max-w-2xl text-muted">
           {month} · rolling 30-day window · computed from {SITE_NAME}&apos;s proprietary dataset
           {stats.skins > 0 ? ` (${stats.skins.toLocaleString("en-US")} skins tracked hourly)` : ""}. Free to cite

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
+import MarketCompare from "@/components/MarketCompare";
 import PriceChart from "@/components/PriceChart";
 import WatchButton from "@/components/WatchButton";
 import AlertPanel from "@/components/AlertPanel";
@@ -117,6 +119,11 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
         </div>
 
         <SkinStats stats={stats} quantity={skin.quantity} />
+
+        {/* Prix multi-marchés (streamé : ne bloque pas le rendu) */}
+        <Suspense fallback={null}>
+          <MarketCompare slug={skin.slug} marketHashName={skin.marketHashName} skinportPrice={skin.price ?? null} />
+        </Suspense>
 
         <BuyLinks mhn={skin.marketHashName} />
 

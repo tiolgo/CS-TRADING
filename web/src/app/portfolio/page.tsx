@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import PortfolioManager from "@/components/PortfolioManager";
+import PublicProfileCard from "@/components/PublicProfileCard";
 import PageHeader from "@/components/PageHeader";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -61,6 +62,7 @@ export default async function PortfolioPage() {
   return (
     <Shell>
       <PortfolioManager />
+      <PublicProfileCard />
     </Shell>
   );
 }
