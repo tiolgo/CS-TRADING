@@ -12,6 +12,7 @@
     "catalog": "tsx scripts/catalog.ts",
     "market": "tsx scripts/market.ts",
     "daily": "tsx scripts/daily.ts",
+    "discord:register": "tsx scripts/discord-register.ts",
     "check:supabase": "tsx scripts/check-supabase.ts",
     "check:stripe": "tsx scripts/check-stripe.ts",
     "check:alerts": "tsx scripts/check-alerts.ts",
