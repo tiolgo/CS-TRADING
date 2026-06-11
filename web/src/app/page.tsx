@@ -11,6 +11,8 @@ import MyOverviewCards from "@/components/MyOverview";
 import TickerTape from "@/components/TickerTape";
 import SinceVisitBanner from "@/components/SinceVisit";
 import EventsStrip, { pickEvents } from "@/components/EventsStrip";
+import TrustBar from "@/components/TrustBar";
+import PaymentBadges from "@/components/PaymentBadges";
 import { getTop, getMovers, getIndices } from "@/lib/home";
 import { getPulse } from "@/lib/pulse";
 import { getMyOverview } from "@/lib/overview";
@@ -69,6 +71,9 @@ export default async function Home() {
       )}
 
       <main className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 ${user ? "pt-20" : "pt-12"}`}>
+        {/* Confiance : sur quoi cschart s'appuie (visiteurs) */}
+        {!user && <TrustBar />}
+
         {/* Bandeau boursier défilant */}
         <TickerTape indices={indices} movers={[...gainers, ...losers]} />
 
@@ -133,6 +138,7 @@ export default async function Home() {
               </p>
             </div>
             <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
+            <PaymentBadges />
           </section>
         )}
       </main>

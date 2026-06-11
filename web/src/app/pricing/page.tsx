@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import PricingPlans from "@/components/PricingPlans";
+import PaymentBadges from "@/components/PaymentBadges";
+import TrustBar from "@/components/TrustBar";
 import { getCurrentTier } from "@/lib/tier";
 import { getCurrentUser } from "@/lib/auth";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -48,6 +50,11 @@ export default async function PricingPage({
 
         <div className="mt-12">
           <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
+          <PaymentBadges />
+        </div>
+
+        <div className="mt-16">
+          <TrustBar />
         </div>
       </main>
     </div>
