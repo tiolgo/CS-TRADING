@@ -1,6 +1,7 @@
 import { createSupabaseAdmin } from "./supabase/admin";
 import { resolveSkin } from "./resolve";
 import { notifyUser } from "./notify";
+import { SITE_URL } from "./seo";
 import { SkinportSource } from "./data/skinport";
 import { SteamSource } from "./data/steam";
 import { CSFloatSource } from "./data/csfloat";
@@ -84,7 +85,7 @@ export async function checkAlerts(): Promise<AlertCheckResult> {
       await notifyUser(
         db,
         a.user_id,
-        `🔔 ${name} (${a.source}) — ${desc} threshold reached. Current price: $${price.toFixed(2)}\nhttps://cs-trading-new.vercel.app/skin/${a.skin_slug}`,
+        `🔔 ${name} (${a.source}) — ${desc} threshold reached. Current price: $${price.toFixed(2)}\n${SITE_URL}/skin/${a.skin_slug}`,
       );
     }
   }

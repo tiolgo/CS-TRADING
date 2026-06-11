@@ -56,6 +56,17 @@ export default function SiteHeader() {
     router.refresh();
   }
 
+  async function manageBilling() {
+    setMenuOpen(false);
+    try {
+      const res = await fetch("/api/billing/portal", { method: "POST" });
+      const d = await res.json();
+      if (d.url) window.location.href = d.url;
+    } catch {
+      // réseau : on ignore, l'utilisateur peut réessayer
+    }
+  }
+
   const navCls = (href: string) => {
     const active = pathname === href || pathname.startsWith(`${href}/`);
     return `hidden rounded-lg px-3 py-1.5 text-sm transition-colors sm:inline ${
@@ -118,6 +129,9 @@ export default function SiteHeader() {
                     <Link href="/alerts" onClick={() => setMenuOpen(false)} className={menuItem}>
                       Alerts
                     </Link>
+                    <button onClick={manageBilling} className={`${menuItem} w-full text-left`}>
+                      Manage subscription
+                    </button>
                     <Link href="/markets" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
                       Markets
                     </Link>

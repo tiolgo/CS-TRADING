@@ -1,6 +1,6 @@
 /** Constantes SEO partagées (URL canonique, nom de marque). */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://cs-trading-new.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://cschart.com"
 ).replace(/\/$/, "");
 
 export const SITE_NAME = "cschart";
