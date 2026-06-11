@@ -141,7 +141,7 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
               <PriceChart slug={skin.slug} />
             </div>
             {user && (
-              <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier === "tier2"} />
+              <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier !== "free"} />
             )}
           </>
         )}

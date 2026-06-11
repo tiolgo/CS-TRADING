@@ -46,16 +46,9 @@ function ApplePay() {
 
 function GooglePay() {
   return (
-    <div className="flex h-7 w-12 items-center justify-center gap-0.5 rounded-md bg-white" title="Google Pay">
-      <span className="font-display text-[11px] font-bold">
-        <span className="text-[#4285F4]">G</span>
-        <span className="text-[#EA4335]">o</span>
-        <span className="text-[#FBBC05]">o</span>
-        <span className="text-[#4285F4]">g</span>
-        <span className="text-[#34A853]">l</span>
-        <span className="text-[#EA4335]">e</span>
-      </span>
-      <span className="text-[10px] font-medium text-zinc-600">Pay</span>
+    <div className="flex h-7 w-11 items-center justify-center gap-1 rounded-md bg-white" title="Google Pay">
+      <span className="font-display text-sm font-bold text-[#4285F4]">G</span>
+      <span className="text-[11px] font-medium text-zinc-600">Pay</span>
     </div>
   );
 }

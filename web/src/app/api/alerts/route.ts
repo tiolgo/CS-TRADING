@@ -59,15 +59,15 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "non authentifié" }, { status: 401 });
 
-  // Gating : la création d'alertes est réservée au Tier 2.
+  // Gating : la création d'alertes est réservée aux plans payants.
   const { data: prof } = await supabase
     .from("profiles")
     .select("tier")
     .eq("id", user.id)
     .maybeSingle();
-  if (prof?.tier !== "tier2") {
+  if (!prof?.tier || prof.tier === "free") {
     return Response.json(
-      { error: "Alerts are available on the Trader plan." },
+      { error: "Alerts are available on a paid plan." },
       { status: 403 },
     );
   }

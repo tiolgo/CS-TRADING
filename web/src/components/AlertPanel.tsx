@@ -95,9 +95,9 @@ export default function AlertPanel({
 
       {!canAlert && (
         <div className="mb-3 rounded-lg border border-purple/30 bg-purple/10 p-3 text-sm text-purple-soft">
-          Price alerts are available on the{" "}
+          Price alerts are available on a{" "}
           <Link href="/pricing" className="font-semibold underline">
-            Trader
+            paid
           </Link>{" "}
           plan.
         </div>
