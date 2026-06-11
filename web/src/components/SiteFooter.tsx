@@ -23,6 +23,15 @@ export default function SiteFooter({ stats }: { stats?: DataStats }) {
         <Link href="/methodology" className="transition-colors hover:text-white">
           Methodology &amp; data
         </Link>
+        <Link href="/terms" className="transition-colors hover:text-white">
+          Terms
+        </Link>
+        <Link href="/privacy" className="transition-colors hover:text-white">
+          Privacy
+        </Link>
+        <Link href="/refunds" className="transition-colors hover:text-white">
+          Refunds
+        </Link>
       </div>
       <span className="font-display font-semibold text-zinc-300">cschart.com</span>. Analytics
       platform, not affiliated with Valve or Steam. Prices are third-party market data.
