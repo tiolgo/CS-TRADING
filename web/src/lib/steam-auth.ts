@@ -1,5 +1,4 @@
 import { createHmac } from "crypto";
-import { SITE_URL } from "./seo";
 
 /**
  * Login Steam via OpenID 2.0 (aucune clé API requise).
@@ -9,13 +8,14 @@ import { SITE_URL } from "./seo";
 
 const STEAM_OPENID = "https://steamcommunity.com/openid/login";
 
-export function steamLoginUrl(): string {
-  const returnTo = `${SITE_URL}/api/auth/steam/callback`;
+/** `origin` = origine de la requête (localhost en dev, cschart.com en prod). */
+export function steamLoginUrl(origin: string): string {
+  const returnTo = `${origin}/api/auth/steam/callback`;
   const params = new URLSearchParams({
     "openid.ns": "http://specs.openid.net/auth/2.0",
     "openid.mode": "checkid_setup",
     "openid.return_to": returnTo,
-    "openid.realm": SITE_URL,
+    "openid.realm": origin,
     "openid.identity": "http://specs.openid.net/auth/2.0/identifier_select",
     "openid.claimed_id": "http://specs.openid.net/auth/2.0/identifier_select",
   });

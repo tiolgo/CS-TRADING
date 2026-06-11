@@ -47,26 +47,31 @@ const PLANS: Plan[] = [
     id: "tier1",
     name: "Monthly",
     blurb: "Everything unlocked",
-    price: "$20",
-    tagline: "/ mo",
-    sub: "Billed $20 each month",
-    paid: true,
-    accent: "#c4b5fd",
-    features: FULL_FEATURES,
-  },
-  {
-    id: "tier2",
-    name: "Quarterly",
-    blurb: "Save more, commit less",
-    price: "$15",
+    price: "$9.99",
     origPrice: "$20",
     tagline: "/ mo",
-    sub: "Billed $45 every 3 months",
-    save: "Save 25%",
+    sub: "Founding price — locked in forever",
+    save: "Save 50%",
     paid: true,
     highlight: true,
     accent: "#a855f7",
     features: FULL_FEATURES,
+  },
+  {
+    id: "tier2",
+    name: "Lifetime",
+    blurb: "Founders deal — limited seats",
+    price: "$199",
+    tagline: "one-time",
+    sub: "Pay once, never again",
+    paid: true,
+    accent: "#f5b945",
+    features: [
+      "Everything unlocked, forever",
+      "All future features included",
+      "Founders badge",
+      "Priority support",
+    ],
   },
 ];
 
@@ -169,9 +174,11 @@ export default function PricingPlans({
                   p.highlight ? "bg-white text-ink hover:bg-white/90" : "border border-line text-white hover:border-white/40"
                 }`}
               >
-                {busy === p.id ? "…" : "Get full access"}
+                {busy === p.id ? "…" : p.id === "tier2" ? "Become a founder" : "Get full access"}
               </button>
-              <p className="mt-2 text-center text-xs text-muted">Cancel anytime</p>
+              <p className="mt-2 text-center text-xs text-muted">
+                {p.id === "tier2" ? "One-time payment — no subscription" : "Cancel anytime"}
+              </p>
             </>
           ) : (
             <div className="px-4 py-2.5 text-center text-sm text-muted">Base plan</div>

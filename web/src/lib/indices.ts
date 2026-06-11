@@ -15,6 +15,8 @@ export const INDICES: IndexDef[] = [
   { id: "idx-gloves", name: "Gloves" },
   { id: "idx-ak47", name: "AK-47" },
   { id: "idx-awp", name: "AWP" },
+  { id: "idx-cases", name: "Cases" },
+  { id: "idx-stickers", name: "Stickers" },
 ];
 
 function isGlove(weapon: string): boolean {
@@ -50,5 +52,23 @@ export function computeIndexLevels(
   add("idx-gloves", gloves);
   add("idx-ak47", ak);
   add("idx-awp", awp);
+  return out;
+}
+
+/**
+ * Indices calculés sur les items NON-skins du flux (cases, stickers),
+ * identifiés par leur market_hash_name brut.
+ */
+export function computeRawIndexLevels(
+  items: { name: string; price: number }[],
+): { id: string; level: number }[] {
+  const cases = items.filter((i) => !i.name.includes("|") && / Case$/.test(i.name)).map((i) => i.price);
+  const stickers = items.filter((i) => i.name.startsWith("Sticker | ")).map((i) => i.price);
+
+  const out: { id: string; level: number }[] = [];
+  const mCases = mean(cases);
+  if (mCases != null) out.push({ id: "idx-cases", level: mCases });
+  const mStickers = mean(stickers);
+  if (mStickers != null) out.push({ id: "idx-stickers", level: mStickers });
   return out;
 }

@@ -4,7 +4,6 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/config";
 import { verifySteamCallback, steamEmail, steamPassword } from "@/lib/steam-auth";
 import { importSteamInventory } from "@/lib/portfolio-import";
-import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -14,8 +13,9 @@ export const maxDuration = 30;
  * importe l'inventaire au premier login, puis redirige vers le dashboard.
  */
 export async function GET(req: NextRequest) {
+  const origin = req.nextUrl.origin;
   const fail = (reason: string) =>
-    Response.redirect(`${SITE_URL}/login?steam_error=${encodeURIComponent(reason)}`, 302);
+    Response.redirect(`${origin}/login?steam_error=${encodeURIComponent(reason)}`, 302);
 
   if (!isSupabaseAdminConfigured()) return fail("Steam sign-in unavailable.");
 
@@ -51,5 +51,5 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return Response.redirect(`${SITE_URL}/${isNew ? "portfolio" : ""}`, 302);
+  return Response.redirect(`${origin}/${isNew ? "portfolio" : ""}`, 302);
 }

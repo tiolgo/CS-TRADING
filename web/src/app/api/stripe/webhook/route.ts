@@ -37,7 +37,8 @@ export async function POST(req: Request) {
           tier,
           stripe_customer_id: typeof s.customer === "string" ? s.customer : null,
           stripe_subscription_id: typeof s.subscription === "string" ? s.subscription : null,
-          subscription_status: "active",
+          // Lifetime (paiement unique) : statut dédié, jamais downgradé par les events d'abo.
+          subscription_status: s.mode === "payment" ? "lifetime" : "active",
         })
         .eq("id", userId);
     }
@@ -57,7 +58,8 @@ export async function POST(req: Request) {
         subscription_status: deleted ? "canceled" : sub.status,
         stripe_subscription_id: sub.id,
       })
-      .eq("stripe_customer_id", customerId);
+      .eq("stripe_customer_id", customerId)
+      .neq("subscription_status", "lifetime"); // un Lifetime ne se downgrade jamais
   }
 
   return Response.json({ received: true });

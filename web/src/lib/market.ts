@@ -4,7 +4,7 @@ import { isSupabaseAdminConfigured } from "./supabase/config";
 import { SkinportSource } from "./data/skinport";
 import { parseMarketHashName, type ParsedSkin } from "./parse";
 import { slugify } from "./skins";
-import { computeIndexLevels } from "./indices";
+import { computeIndexLevels, computeRawIndexLevels } from "./indices";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -93,11 +93,20 @@ export async function runMarketIngest(): Promise<MarketIngestResult> {
   };
 
   const parsedItems: { price: number; qty: number | null; parsed: ParsedSkin }[] = [];
+  const rawItems: { name: string; price: number }[] = []; // non-skins (cases, stickers) pour leurs indices
+  const seenRaw = new Set<string>();
 
   for (const it of raw) {
     if (it.price == null) continue;
     const parsed = parseMarketHashName(it.marketHashName);
-    if (!parsed) continue; // skins d'arme uniquement
+    if (!parsed) {
+      // pas un skin d'arme : on garde quand même cases & stickers pour les indices dédiés
+      if (!seenRaw.has(it.marketHashName)) {
+        seenRaw.add(it.marketHashName);
+        rawItems.push({ name: it.marketHashName, price: it.price });
+      }
+      continue;
+    }
 
     const slug = slugify(it.marketHashName);
     if (seen.has(slug)) continue; // dédoublonnage (le flux Skinport peut répéter un slug)
@@ -110,6 +119,7 @@ export async function runMarketIngest(): Promise<MarketIngestResult> {
 
   // Indices propriétaires (pseudo-symboles, source "index").
   for (const idx of computeIndexLevels(parsedItems)) emit(idx.id, "index", idx.level, null);
+  for (const idx of computeRawIndexLevels(rawItems)) emit(idx.id, "index", idx.level, null);
 
   await chunkUpsert(db, "candles", candleRows, "skin_slug,source,timeframe,ts");
   await chunkUpsert(db, "price_state", stateRows, "skin_slug");

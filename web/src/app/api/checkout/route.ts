@@ -28,18 +28,25 @@ export async function POST(req: Request) {
     .eq("id", user.id)
     .maybeSingle();
 
+  // tier1 = abonnement mensuel ; tier2 = Lifetime (paiement unique).
+  const lifetime = tier === "tier2";
+  const existingCustomer = (profile?.stripe_customer_id as string | undefined) ?? undefined;
   const stripe = getStripe();
   const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
+    mode: lifetime ? "payment" : "subscription",
     line_items: [{ price, quantity: 1 }],
     success_url: `${siteUrl()}/pricing?success=1`,
     cancel_url: `${siteUrl()}/pricing?canceled=1`,
     client_reference_id: user.id,
     metadata: { user_id: user.id, tier },
-    subscription_data: { metadata: { user_id: user.id, tier } },
-    ...(profile?.stripe_customer_id
-      ? { customer: profile.stripe_customer_id as string }
-      : { customer_email: user.email ?? undefined }),
+    ...(lifetime ? {} : { subscription_data: { metadata: { user_id: user.id, tier } } }),
+    ...(existingCustomer
+      ? { customer: existingCustomer }
+      : {
+          customer_email: user.email ?? undefined,
+          // En mode paiement unique, force la création d'un customer (sinon pas de portail).
+          ...(lifetime ? { customer_creation: "always" as const } : {}),
+        }),
   });
 
   return Response.json({ url: session.url });

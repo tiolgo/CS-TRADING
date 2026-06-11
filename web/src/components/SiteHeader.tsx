@@ -103,6 +103,9 @@ export default function SiteHeader() {
           <Link href="/markets" className={navCls("/markets")}>
             Markets
           </Link>
+          <Link href="/deals" className={navCls("/deals")}>
+            Deals
+          </Link>
           <Link href="/pricing" className={navCls("/pricing")}>
             Pricing
           </Link>
@@ -134,6 +137,9 @@ export default function SiteHeader() {
                     </button>
                     <Link href="/markets" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
                       Markets
+                    </Link>
+                    <Link href="/deals" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
+                      Deals
                     </Link>
                     <Link href="/pricing" onClick={() => setMenuOpen(false)} className={`${menuItem} sm:hidden`}>
                       Pricing
