@@ -149,7 +149,15 @@ export class SupabaseRepository implements Repository {
 
   async listCatalog(query: CatalogQuery): Promise<CatalogResult> {
     let q = this.db.from("skins_catalog").select("*", { count: "exact" });
-    if (query.q) q = q.ilike("market_hash_name", `%${query.q}%`);
+    if (query.q) {
+      // Recherche par mots-clés : chaque mot doit apparaître, peu importe l'ordre
+      // et sans exiger le "|" — "MP9 Orange Peel" trouve "MP9 | Orange Peel".
+      const words = query.q
+        .split(/[\s|]+/)
+        .filter(Boolean)
+        .slice(0, 6);
+      for (const w of words) q = q.ilike("market_hash_name", `%${w}%`);
+    }
     if (query.weapon) q = q.eq("weapon", query.weapon);
     if (query.exterior) q = q.eq("exterior", query.exterior);
     if (query.category) q = q.eq("category", query.category);

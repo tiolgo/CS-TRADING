@@ -171,8 +171,12 @@ export class LocalJsonRepository implements Repository {
 
     let items = all;
     if (query.q) {
-      const n = query.q.toLowerCase();
-      items = items.filter((s) => s.marketHashName.toLowerCase().includes(n));
+      // Mots-clés (AND) : "MP9 Orange Peel" trouve "MP9 | Orange Peel".
+      const words = query.q.toLowerCase().split(/[\s|]+/).filter(Boolean).slice(0, 6);
+      items = items.filter((s) => {
+        const name = s.marketHashName.toLowerCase();
+        return words.every((w) => name.includes(w));
+      });
     }
     if (query.weapon) items = items.filter((s) => s.weapon === query.weapon);
     if (query.exterior) items = items.filter((s) => s.exterior === query.exterior);
