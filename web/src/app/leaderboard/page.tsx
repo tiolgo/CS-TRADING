@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Leaderboard — top CS2 skin portfolios",
+  title: "Leaderboard: top CS2 skin portfolios",
   description: "The most valuable public CS2 skin portfolios on cschart, updated daily. Make yours public and climb the ranks.",
   alternates: { canonical: `${SITE_URL}/leaderboard` },
 };

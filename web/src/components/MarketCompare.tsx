@@ -47,7 +47,7 @@ export default async function MarketCompare({
       {steam?.volume != null && steam.volume > 0 && (
         <span className="text-xs text-muted">{steam.volume} sold on Steam (24h)</span>
       )}
-      <span className="ml-auto text-xs text-muted">CSFloat — soon</span>
+      <span className="ml-auto text-xs text-muted">CSFloat soon</span>
     </div>
   );
 }

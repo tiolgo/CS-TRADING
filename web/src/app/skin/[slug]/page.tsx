@@ -32,7 +32,7 @@ export async function generateMetadata({
 
   const name = displayName(skin);
   const priceStr = skin.price != null ? `$${skin.price.toFixed(2)}` : null;
-  const title = `${name} — price & chart`;
+  const title = `${name}: price & chart`;
   const description = `Price, history and technical indicators for ${name}${
     priceStr ? `. Current price: ${priceStr}` : ""
   }. Track this CS2 skin on ${SITE_NAME}.`;

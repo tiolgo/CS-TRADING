@@ -14,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
-  const title = `${username} — public CS2 skin portfolio`;
+  const title = `${username}: public CS2 skin portfolio`;
   return {
     title,
     description: `${username}'s public CS2 skin portfolio on cschart: holdings and total value, priced live.`,

@@ -43,7 +43,7 @@ export default async function ReportPage() {
 
         {/* Performances des indices */}
         <section className="mt-10">
-          <h2 className="t-h2 mb-4 text-2xl">Index performance — 30 days</h2>
+          <h2 className="t-h2 mb-4 text-2xl">Index performance · 30 days</h2>
           {report.indices.length === 0 ? (
             <p className="rounded-2xl glass p-8 text-center text-muted">
               Index history is still being built — come back in a few days.
@@ -67,8 +67,8 @@ export default async function ReportPage() {
         <section className="mt-10 grid gap-6 lg:grid-cols-2">
           {(
             [
-              ["Biggest winners — 30 days", report.winners],
-              ["Biggest losers — 30 days", report.losers],
+              ["Biggest winners · 30 days", report.winners],
+              ["Biggest losers · 30 days", report.losers],
             ] as const
           ).map(([title, rows]) => (
             <div key={title}>

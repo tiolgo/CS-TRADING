@@ -38,21 +38,21 @@ export default function PrivacyPage() {
 
       <Section title="2. Why we use it and legal bases">
         <ul className="ml-5 list-disc space-y-1">
-          <li>To provide the Service and your account — performance of a contract.</li>
-          <li>To process subscriptions and payments — performance of a contract.</li>
-          <li>To send the alerts and notifications you enable — your consent.</li>
-          <li>To secure, maintain and improve the Service — our legitimate interest.</li>
-          <li>To comply with legal and accounting obligations — legal obligation.</li>
+          <li>To provide the Service and your account (performance of a contract).</li>
+          <li>To process subscriptions and payments (performance of a contract).</li>
+          <li>To send the alerts and notifications you enable (your consent).</li>
+          <li>To secure, maintain and improve the Service (our legitimate interest).</li>
+          <li>To comply with legal and accounting obligations (legal obligation).</li>
         </ul>
       </Section>
 
       <Section title="3. Processors and third parties">
         <p>We share data only with providers that process it on our behalf:</p>
         <ul className="ml-5 list-disc space-y-1">
-          <li>Supabase — authentication, database and hosting.</li>
-          <li>Stripe — payment processing and subscription management.</li>
-          <li>Vercel — application hosting and delivery.</li>
-          <li>Discord / Telegram — only if you opt in to receive notifications there.</li>
+          <li>Supabase: authentication, database and hosting.</li>
+          <li>Stripe: payment processing and subscription management.</li>
+          <li>Vercel: application hosting and delivery.</li>
+          <li>Discord / Telegram: only if you opt in to receive notifications there.</li>
         </ul>
       </Section>
 

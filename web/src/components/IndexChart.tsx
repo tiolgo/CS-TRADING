@@ -120,7 +120,7 @@ export default function IndexChart({ id }: { id: string }) {
       </div>
       <div ref={containerRef} style={{ height }} className="w-full rounded-lg" />
       {candles.length === 0 && (
-        <p className="mt-2 text-xs text-muted">Index history is being built — check back in a few hours.</p>
+        <p className="mt-2 text-xs text-muted">Index history is being built. Check back in a few hours.</p>
       )}
     </div>
   );

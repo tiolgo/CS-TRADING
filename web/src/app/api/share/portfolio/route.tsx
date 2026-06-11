@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: 26, color: "#9a9aa6" }}>Track yours — free</span>
+          <span style={{ fontSize: 26, color: "#9a9aa6" }}>Track yours, free</span>
           <span style={{ fontSize: 30, fontWeight: 700, color: "#d4af37" }}>cschart.com</span>
         </div>
       </div>

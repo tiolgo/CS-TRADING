@@ -18,7 +18,7 @@ export async function generateMetadata({
   const { id } = await params;
   const def = INDICES.find((i) => i.id === id);
   if (!def) return { title: "Index not found" };
-  const title = `${def.name} index — CS2 market`;
+  const title = `${def.name} index: CS2 market`;
   const description = `Live chart and history of the ${def.name} index: the average price of its CS2 skin constituents, tracked by cschart.`;
   return {
     title,

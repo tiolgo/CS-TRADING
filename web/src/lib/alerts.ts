@@ -85,7 +85,7 @@ export async function checkAlerts(): Promise<AlertCheckResult> {
       await notifyUser(
         db,
         a.user_id,
-        `🔔 ${name} (${a.source}) — ${desc} threshold reached. Current price: $${price.toFixed(2)}\n${SITE_URL}/skin/${a.skin_slug}`,
+        `🔔 ${name} (${a.source}): ${desc} threshold reached. Current price: $${price.toFixed(2)}\n${SITE_URL}/skin/${a.skin_slug}`,
       );
     }
   }

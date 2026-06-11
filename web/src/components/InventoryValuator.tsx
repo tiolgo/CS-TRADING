@@ -38,12 +38,15 @@ export default function InventoryValuator() {
 
   return (
     <div className="pointer-events-auto mx-auto w-full max-w-xl">
-      <form onSubmit={check} className="flex gap-2 rounded-2xl glass p-2">
+      <form
+        onSubmit={check}
+        className="flex gap-2 rounded-2xl border border-line bg-ink/85 p-2 shadow-2xl backdrop-blur-xl"
+      >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Paste your Steam profile URL — see what your skins are worth"
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder:text-muted focus:outline-none"
+          placeholder="Paste your Steam profile URL"
+          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:outline-none"
         />
         <button
           type="submit"
@@ -57,7 +60,7 @@ export default function InventoryValuator() {
       {err && <p className="mt-3 text-sm text-down">{err}</p>}
 
       {val && (
-        <div className="reveal mt-4 rounded-2xl glass p-5 text-left">
+        <div className="reveal mt-4 rounded-2xl border border-line bg-ink/85 p-5 text-left shadow-2xl backdrop-blur-xl">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-xs font-medium uppercase tracking-wide text-muted">Your inventory</span>
             <span className="text-xs text-muted">{val.matchedItems} items priced</span>

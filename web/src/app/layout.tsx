@@ -14,7 +14,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "cschart — Trade CS2 skins like assets",
+    default: "cschart: trade CS2 skins like assets",
     template: `%s · ${SITE_NAME}`,
   },
   description: DESCRIPTION,
@@ -35,12 +35,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     url: SITE_URL,
-    title: "cschart — The CS2 skin trading terminal",
+    title: "cschart: the CS2 skin trading terminal",
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "cschart — The CS2 skin trading terminal",
+    title: "cschart: the CS2 skin trading terminal",
     description: DESCRIPTION,
   },
 };

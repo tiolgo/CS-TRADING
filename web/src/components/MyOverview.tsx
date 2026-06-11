@@ -108,7 +108,7 @@ export default function MyOverviewCards({ data }: { data: MyOverview }) {
         {data.alertsTriggered > 0 ? (
           <>
             <div className="mt-2 font-display text-3xl font-bold text-accent">{data.alertsTriggered}</div>
-            <div className="mt-1 text-xs text-muted">triggered — review them</div>
+            <div className="mt-1 text-xs text-muted">triggered, review them</div>
           </>
         ) : data.alertsActive > 0 ? (
           <>

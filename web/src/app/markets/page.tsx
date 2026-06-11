@@ -58,9 +58,9 @@ export async function generateMetadata({
   const title = q
     ? `Search: ${q}`
     : weapon
-      ? `${weapon} skins — CS2 prices`
+      ? `${weapon} skins: CS2 prices`
       : collection
-        ? `${collection} collection — CS2 prices`
+        ? `${collection} collection: CS2 prices`
         : "Markets — all CS2 skins";
   const description =
     "Browse every Counter-Strike 2 skin: live prices, liquidity, rarity, collection. Advanced filters and charts.";

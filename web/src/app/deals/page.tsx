@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Deals — skins priced below market",
+  title: "Deals: skins priced below market",
   description:
     "CS2 skins currently listed well below their 7-day median price. Spot underpriced listings before anyone else.",
   alternates: { canonical: `${SITE_URL}/deals` },
