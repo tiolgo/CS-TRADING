@@ -13,6 +13,7 @@ import SinceVisitBanner from "@/components/SinceVisit";
 import EventsStrip, { pickEvents } from "@/components/EventsStrip";
 import TrustBar from "@/components/TrustBar";
 import PaymentBadges from "@/components/PaymentBadges";
+import InventoryValuator from "@/components/InventoryValuator";
 import { getTop, getMovers, getIndices } from "@/lib/home";
 import { getPulse } from "@/lib/pulse";
 import { getMyOverview } from "@/lib/overview";
@@ -52,21 +53,30 @@ export default async function Home() {
       <SiteHeader />
       <HomeAutoRefresh />
 
-      {/* HERO — visiteurs uniquement : les connectés vont droit au dashboard */}
+      {/* HERO — visiteurs uniquement : data-first, l'AK reste l'ambiance de marque */}
       {!user && (
-        <section className="relative flex min-h-[90vh] flex-col items-center justify-center px-4 text-center">
+        <section className="relative flex min-h-[92vh] flex-col items-center justify-center gap-8 px-4 text-center">
           <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[6%] overflow-hidden">
             <HeroCanvas />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
           </div>
           <h1
-            className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.92] tracking-tight sm:text-7xl md:text-[6.5rem]"
+            className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.95] tracking-tight sm:text-7xl md:text-[5.5rem]"
             style={{ animationDelay: "0.05s" }}
           >
-            The best charting tool
+            Every <span className="hero-accent whitespace-nowrap">CS2 skin</span>,
             <br />
-            for <span className="hero-accent whitespace-nowrap">CS2 skins</span>
+            charted live.
           </h1>
+          <div className="reveal relative z-10 w-full" style={{ animationDelay: "0.15s" }}>
+            <InventoryValuator />
+          </div>
+          {(dataStats.skins > 0 || dataStats.pricePoints > 0) && (
+            <p className="reveal relative z-10 text-sm text-muted" style={{ animationDelay: "0.25s" }}>
+              {dataStats.skins.toLocaleString("en-US")} skins tracked hourly ·{" "}
+              {dataStats.pricePoints.toLocaleString("en-US")} price points recorded
+            </p>
+          )}
         </section>
       )}
 

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import PriceChart from "@/components/PriceChart";
@@ -121,29 +120,12 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
 
         <BuyLinks mhn={skin.marketHashName} />
 
-        {gated ? (
-          <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl glass p-14 text-center">
-            <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_120%_at_50%_0%,rgba(139,92,246,0.15),transparent)]" />
-            <p className="font-display text-xl font-bold">Sign up to view charts</p>
-            <p className="max-w-md text-sm text-muted">
-              Charts and indicators are free, just sign up.
-            </p>
-            <Link
-              href="/login"
-              className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
-            >
-              Create account / sign in
-            </Link>
-          </div>
-        ) : (
-          <>
-            <div className="rounded-2xl glass p-3 sm:p-4">
-              <PriceChart slug={skin.slug} />
-            </div>
-            {user && (
-              <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier !== "free"} />
-            )}
-          </>
+        {/* Chart libre pour tous (SEO + aha) ; indicateurs/dessin/alertes via compte */}
+        <div className="rounded-2xl glass p-3 sm:p-4">
+          <PriceChart slug={skin.slug} locked={gated} />
+        </div>
+        {user && (
+          <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier !== "free"} />
         )}
       </main>
     </div>

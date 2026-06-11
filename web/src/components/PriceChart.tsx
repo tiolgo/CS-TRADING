@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   createChart,
+  createTextWatermark,
   CandlestickSeries,
   LineSeries,
   HistogramSeries,
@@ -66,7 +67,7 @@ function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
   );
 }
 
-export default function PriceChart({ slug }: { slug: string }) {
+export default function PriceChart({ slug, locked = false }: { slug: string; locked?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -175,6 +176,13 @@ export default function PriceChart({ slug }: { slug: string }) {
         | { open: number; high: number; low: number; close: number }
         | undefined;
       setLegend(d ? { o: d.open, h: d.high, l: d.low, c: d.close } : null);
+    });
+
+    // Watermark discret : chaque screenshot partagé devient une pub (modèle TradingView).
+    createTextWatermark(chart.panes()[0], {
+      horzAlign: "center",
+      vertAlign: "center",
+      lines: [{ text: "cschart.com", color: "rgba(255,255,255,0.05)", fontSize: 44, fontStyle: "bold" }],
     });
 
     chartRef.current = chart;
@@ -459,7 +467,19 @@ export default function PriceChart({ slug }: { slug: string }) {
           ))}
         </div>
 
+        {/* Visiteur : chart libre, outils avancés derrière l'inscription */}
+        {locked && (
+          <a
+            href="/login"
+            className="flex items-center gap-1.5 rounded-lg border border-purple/30 bg-purple/10 px-3 py-1.5 text-sm text-purple-soft transition-colors hover:bg-purple/20"
+          >
+            <Icon name="star" className="h-3.5 w-3.5" />
+            Sign in free to unlock indicators, drawing & alerts
+          </a>
+        )}
+
         {/* Menu indicateurs (façon TradingView) */}
+        {!locked && (
         <div className="relative" ref={indicRef}>
           <button
             onClick={() => setIndicOpen((o) => !o)}
@@ -533,8 +553,10 @@ export default function PriceChart({ slug }: { slug: string }) {
             </div>
           )}
         </div>
+        )}
 
         {/* Outils de dessin (masqués sur mobile : tracé tactile peu pratique) */}
+        {!locked && (
         <div className="hidden items-center gap-1 rounded-lg border border-line bg-white/5 p-1 sm:flex">
           <button
             onClick={() => setTool((t) => (t === "hline" ? "none" : "hline"))}
@@ -551,6 +573,7 @@ export default function PriceChart({ slug }: { slug: string }) {
             <Icon name="trend" className="h-3.5 w-3.5" /> Trend
           </button>
         </div>
+        )}
         <button
           onClick={toggleFullscreen}
           className="flex items-center gap-1.5 rounded-lg border border-line bg-white/5 px-3 py-1.5 text-sm text-muted transition-colors hover:text-white"

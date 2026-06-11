@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
@@ -14,6 +14,12 @@ export default function LoginPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const configured = isSupabaseConfigured();
+
+  // Erreur renvoyée par le callback Steam (?steam_error=...).
+  useEffect(() => {
+    const err = new URLSearchParams(window.location.search).get("steam_error");
+    if (err) setMsg(err);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,7 +61,26 @@ export default function LoginPage() {
             Authentication is not configured yet.
           </p>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl glass p-6">
+          <>
+            {/* Voie principale : Steam (1 clic, importe ton inventaire automatiquement) */}
+            <a
+              href="/api/auth/steam"
+              className="flex items-center justify-center gap-3 rounded-2xl border border-line bg-[#171a21] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/30"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-9.97 9.24l5.36 2.21a2.83 2.83 0 0 1 1.6-.49h.14l2.39-3.45v-.05a3.78 3.78 0 1 1 3.78 3.78h-.09l-3.4 2.43v.12a2.83 2.83 0 1 1-5.66 0v-.06L2.3 14.16A10 10 0 1 0 12 2Zm-4.4 13.9-1.23-.51a2.12 2.12 0 0 0 3.94.21 2.13 2.13 0 0 0-1.15-2.78 2.1 2.1 0 0 0-1.6-.03l1.27.53a1.56 1.56 0 0 1-1.23 2.87Zm9.82-6.42a2.52 2.52 0 1 0-2.52 2.52 2.52 2.52 0 0 0 2.52-2.52Zm-4.41 0a1.89 1.89 0 1 1 1.9 1.89 1.89 1.89 0 0 1-1.9-1.89Z" />
+              </svg>
+              Sign in through Steam
+              <span className="rounded-full bg-up/15 px-2 py-0.5 text-[11px] font-semibold text-up">
+                auto-imports your inventory
+              </span>
+            </a>
+            <div className="my-4 flex items-center gap-3 text-xs text-muted">
+              <span className="h-px flex-1 bg-line" />
+              or with email
+              <span className="h-px flex-1 bg-line" />
+            </div>
+            <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl glass p-6">
             <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
             <input
               type="password"
@@ -74,6 +99,7 @@ export default function LoginPage() {
               {loading ? "…" : mode === "signin" ? "Sign in" : "Create account"}
             </button>
           </form>
+          </>
         )}
 
         {msg && <p className="mt-4 text-sm text-zinc-300">{msg}</p>}

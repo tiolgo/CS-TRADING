@@ -5,7 +5,7 @@ import { Icon } from "./Icon";
 export default function BuyLinks({ mhn }: { mhn: string }) {
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2">
-      <span className="text-xs font-medium uppercase tracking-wide text-muted">Acheter :</span>
+      <span className="text-xs font-medium uppercase tracking-wide text-muted">Buy on:</span>
       {buyLinks(mhn).map((l) => (
         <a
           key={l.id}

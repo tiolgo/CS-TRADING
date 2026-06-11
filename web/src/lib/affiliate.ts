@@ -6,6 +6,7 @@
  */
 const SKINPORT_REF = process.env.NEXT_PUBLIC_SKINPORT_REF;
 const CSFLOAT_REF = process.env.NEXT_PUBLIC_CSFLOAT_REF;
+const DMARKET_REF = process.env.NEXT_PUBLIC_DMARKET_REF;
 
 export interface BuyLink {
   id: string;
@@ -25,6 +26,11 @@ export function buyLinks(marketHashName: string): BuyLink[] {
       id: "csfloat",
       label: "CSFloat",
       url: `https://csfloat.com/search?market_hash_name=${q}${CSFLOAT_REF ? `&ref=${CSFLOAT_REF}` : ""}`,
+    },
+    {
+      id: "dmarket",
+      label: "DMarket",
+      url: `https://dmarket.com/ingame-items/item-list/csgo-skins?title=${q}${DMARKET_REF ? `&ref=${DMARKET_REF}` : ""}`,
     },
     {
       id: "steam",
