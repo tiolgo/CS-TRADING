@@ -46,6 +46,20 @@ const materials = AURORA.map(
 // (IntersectionObserver de HeroCanvas) sans refaire le travail.
 const mergedCache = new Map<string, THREE.BufferGeometry>();
 
+// KHR_mesh_quantization : positions/normales stockées en entiers normalisés
+// ([-1, 1]). applyMatrix4 sur ces attributs clampe toute coordonnée hors plage
+// (= modèle "plié sur lui-même") : conversion en float32 avant transformation.
+function toFloat32(g: THREE.BufferGeometry, name: string) {
+  const a = g.getAttribute(name);
+  if (!a) return;
+  if (a instanceof THREE.BufferAttribute && a.array instanceof Float32Array && !a.normalized) return;
+  const out = new THREE.BufferAttribute(new Float32Array(a.count * a.itemSize), a.itemSize);
+  for (let i = 0; i < a.count; i++) {
+    for (let c = 0; c < a.itemSize; c++) out.setComponent(i, c, a.getComponent(i, c));
+  }
+  g.setAttribute(name, out);
+}
+
 function mergeScene(scene: THREE.Group): THREE.BufferGeometry {
   scene.updateMatrixWorld(true);
   // Les rips Sketchfab embarquent souvent un socle/fond ("Cube.001", 24 sommets)
@@ -63,6 +77,8 @@ function mergeScene(scene: THREE.Group): THREE.BufferGeometry {
       if (name !== "position" && name !== "normal") g.deleteAttribute(name);
     }
     g.morphAttributes = {};
+    toFloat32(g, "position");
+    toFloat32(g, "normal");
     if (g.index) g = g.toNonIndexed();
     if (!g.attributes.normal) g.computeVertexNormals();
     // EXT_mesh_gpu_instancing (modèles assemblés de cubes répétés) : il faut
