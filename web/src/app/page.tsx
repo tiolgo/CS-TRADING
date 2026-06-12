@@ -14,6 +14,9 @@ import EventsStrip, { pickEvents } from "@/components/EventsStrip";
 import TrustBar from "@/components/TrustBar";
 import PaymentBadges from "@/components/PaymentBadges";
 import InventoryValuator from "@/components/InventoryValuator";
+import Aurora from "@/components/Aurora";
+import FrostFeatures from "@/components/FrostFeatures";
+import Snowfall from "@/components/Snowfall";
 import { getTop, getMovers, getIndices } from "@/lib/home";
 import { getPulse } from "@/lib/pulse";
 import { getMyOverview } from "@/lib/overview";
@@ -57,19 +60,10 @@ export default async function Home() {
       {!user && (
         <section className="relative flex min-h-[92vh] flex-col items-center justify-center gap-8 px-4 text-center">
           <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[6%] overflow-hidden">
-            <div className="aurora" />
+            <Aurora />
             <HeroCanvas />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
           </div>
-          {/* Frost a planté son drapeau ici */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/yeti/frost-hero.webp"
-            alt=""
-            width={150}
-            height={150}
-            className="float-y pointer-events-none absolute bottom-8 right-[5%] z-10 hidden w-36 object-contain drop-shadow-[0_18px_40px_rgba(65,199,214,0.25)] lg:block"
-          />
           <h1
             className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.95] tracking-tight sm:text-7xl md:text-[5.5rem]"
             style={{ animationDelay: "0.05s" }}
@@ -147,19 +141,25 @@ export default async function Home() {
           </div>
         )}
 
-        {/* 6 — Tarifs : visiteurs uniquement (un dashboard n'est pas une page de vente) */}
+        {/* 6 — L'expédition (la marque) + tarifs : visiteurs uniquement */}
         {!user && (
-          <section id="pricing" className="py-24">
-            <div className="mb-7">
-              <span className="t-kicker">Plans</span>
-              <h2 className="t-h2 mt-3 text-balance text-3xl sm:text-4xl">Simple pricing</h2>
-              <p className="mt-2.5 max-w-2xl text-sm text-muted">
-                Charts are free once you sign up. Advanced features are paid.
-              </p>
-            </div>
-            <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
-            <PaymentBadges />
-          </section>
+          <>
+            <FrostFeatures />
+            <section id="pricing" className="relative py-24">
+              <Snowfall />
+              <div className="relative mb-7">
+                <span className="t-kicker">Plans</span>
+                <h2 className="t-h2 mt-3 text-balance text-3xl sm:text-4xl">Simple pricing</h2>
+                <p className="mt-2.5 max-w-2xl text-sm text-muted">
+                  Charts are free once you sign up. Advanced features are paid.
+                </p>
+              </div>
+              <div className="relative">
+                <PricingPlans currentTier={tier} loggedIn={!!user} stripeReady={isStripeConfigured()} />
+                <PaymentBadges />
+              </div>
+            </section>
+          </>
         )}
       </main>
 

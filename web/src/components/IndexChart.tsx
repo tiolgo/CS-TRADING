@@ -49,8 +49,8 @@ export default function IndexChart({ id }: { id: string }) {
       timeScale: { borderColor: "rgba(255,255,255,0.08)", timeVisible: true, secondsVisible: false },
       crosshair: {
         mode: CrosshairMode.Normal,
-        vertLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#7c3aed" },
-        horzLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#7c3aed" },
+        vertLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#2a9aa8" },
+        horzLine: { color: "rgba(255,255,255,0.16)", labelBackgroundColor: "#2a9aa8" },
       },
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: false, vertTouchDrag: false },
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },

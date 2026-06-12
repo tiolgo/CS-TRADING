@@ -141,7 +141,7 @@ export default function ChartDrawings({
       {drawing && <rect x={0} y={0} width="100%" height="100%" fill="transparent" style={{ pointerEvents: "all" }} />}
       {drawings.map((d) => {
         const sel = selected === d.id;
-        const stroke = sel ? "#a855f7" : "#e5e7eb";
+        const stroke = sel ? "#41c7d6" : "#e5e7eb";
         if (d.type === "h") {
           const y = yOf(d.a.price);
           if (y == null) return null;
@@ -191,8 +191,8 @@ export default function ChartDrawings({
             />
             {sel && (
               <>
-                <circle cx={x1} cy={y1} r={4} fill="#a855f7" />
-                <circle cx={x2} cy={y2} r={4} fill="#a855f7" />
+                <circle cx={x1} cy={y1} r={4} fill="#41c7d6" />
+                <circle cx={x2} cy={y2} r={4} fill="#41c7d6" />
               </>
             )}
           </g>
@@ -209,7 +209,7 @@ export default function ChartDrawings({
           const x2 = xOf(cursor.time);
           const y2 = yOf(cursor.price);
           if (x1 == null || y1 == null || x2 == null || y2 == null) return null;
-          return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#a855f7" strokeWidth={1.5} strokeDasharray="4 4" />;
+          return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#41c7d6" strokeWidth={1.5} strokeDasharray="4 4" />;
         })()}
     </svg>
   );

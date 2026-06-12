@@ -203,26 +203,92 @@ body::after {
   color: #060608;
 }
 
-/* ---- Aurore boréale (ambiance glaciaire, hero) ---- */
-.aurora {
+/* ---- Aurore boréale : rideaux lumineux (voir Aurora.tsx) ---- */
+.aurora-wash {
   position: absolute;
-  inset: -20% -10%;
-  pointer-events: none;
+  inset: -10%;
   background:
-    radial-gradient(45% 60% at 25% 18%, rgba(65, 199, 214, 0.16), transparent 70%),
-    radial-gradient(50% 55% at 75% 12%, rgba(125, 212, 252, 0.1), transparent 70%),
-    radial-gradient(35% 45% at 55% 30%, rgba(52, 211, 153, 0.07), transparent 70%);
-  filter: blur(22px);
-  animation: auroraDrift 18s ease-in-out infinite alternate;
+    radial-gradient(55% 45% at 50% 0%, rgba(65, 199, 214, 0.09), transparent 70%),
+    radial-gradient(40% 35% at 18% 10%, rgba(52, 211, 153, 0.05), transparent 70%);
 }
-@keyframes auroraDrift {
+.aurora-curtain {
+  position: absolute;
+  top: -12%;
+  height: 62%;
+  width: 26%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(65, 199, 214, 0.26) 22%,
+    rgba(125, 212, 252, 0.14) 48%,
+    rgba(52, 211, 153, 0.08) 68%,
+    transparent 88%
+  );
+  filter: blur(26px);
+  mix-blend-mode: screen;
+  transform: skewX(-14deg);
+  transform-origin: top center;
+  animation: curtainSway 16s ease-in-out infinite alternate;
+}
+.curtain-2 {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(52, 211, 153, 0.18) 25%,
+    rgba(65, 199, 214, 0.12) 55%,
+    transparent 85%
+  );
+  animation-name: curtainSway2;
+}
+.curtain-3 {
+  width: 16%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(125, 212, 252, 0.22) 18%,
+    rgba(65, 199, 214, 0.1) 58%,
+    transparent 90%
+  );
+}
+@keyframes curtainSway {
   from {
-    transform: translateX(-3%) scaleY(1);
-    opacity: 0.75;
+    transform: skewX(-14deg) translateX(-7%) scaleY(1);
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.95;
   }
   to {
-    transform: translateX(3%) scaleY(1.15);
-    opacity: 1;
+    transform: skewX(-6deg) translateX(7%) scaleY(1.18);
+    opacity: 0.7;
+  }
+}
+@keyframes curtainSway2 {
+  from {
+    transform: skewX(11deg) translateX(6%) scaleY(1.12);
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  to {
+    transform: skewX(17deg) translateX(-6%) scaleY(0.98);
+    opacity: 0.65;
+  }
+}
+
+/* ---- Neige (sur la section tarifs) ---- */
+.snowflake {
+  position: absolute;
+  top: -3%;
+  border-radius: 9999px;
+  background: #fff;
+  filter: blur(0.4px);
+  animation: snowFall linear infinite;
+}
+@keyframes snowFall {
+  to {
+    transform: translateY(115vh);
   }
 }
 
@@ -413,7 +479,8 @@ html.lenis body {
   .hero-accent,
   .hero-glow,
   .reveal,
-  .aurora,
+  .aurora-curtain,
+  .snowflake,
   .float-y {
     animation: none;
   }

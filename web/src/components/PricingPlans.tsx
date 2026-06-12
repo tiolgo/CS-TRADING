@@ -35,7 +35,7 @@ const FULL_FEATURES = [
 const PLANS: Plan[] = [
   {
     id: "free",
-    name: "Free",
+    name: "Base camp",
     blurb: "Best for getting started",
     price: "$0",
     tagline: "",
@@ -50,22 +50,22 @@ const PLANS: Plan[] = [
     price: "$9.99",
     origPrice: "$20",
     tagline: "/ mo",
-    sub: "Founding price — locked in forever",
+    sub: "Founding price, locked in forever",
     save: "Save 50%",
     paid: true,
     highlight: true,
-    accent: "#a855f7",
+    accent: "#41c7d6",
     features: FULL_FEATURES,
   },
   {
     id: "tier2",
     name: "Lifetime",
-    blurb: "Founders deal — limited seats",
+    blurb: "Founders deal, limited seats",
     price: "$199",
     tagline: "one-time",
     sub: "Pay once, never again",
     paid: true,
-    accent: "#f5b945",
+    accent: "#cfe9f2",
     features: [
       "Everything unlocked, forever",
       "All future features included",
@@ -74,6 +74,29 @@ const PLANS: Plan[] = [
     ],
   },
 ];
+
+/** Congère posée sur le bord supérieur de la carte. */
+function SnowCap() {
+  return (
+    <svg
+      viewBox="0 0 400 16"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-3.5 w-full"
+    >
+      <path
+        d="M0,0 H400 V4 C 382,11 362,5 340,8 C 314,12 296,4 272,7 C 248,10 232,3 208,6
+           C 184,9 168,4 144,8 C 120,12 102,5 80,8 C 58,11 38,5 20,9 C 12,11 5,8 0,10 Z"
+        fill="rgba(241,249,251,0.85)"
+      />
+      <path
+        d="M0,0 H400 V3 C 376,8 352,4 326,6 C 300,8 282,3 256,5 C 230,7 214,3 188,5
+           C 162,7 146,3 120,6 C 94,9 76,4 52,6 C 34,8 14,5 0,7 Z"
+        fill="rgba(255,255,255,0.95)"
+      />
+    </svg>
+  );
+}
 
 export default function PricingPlans({
   currentTier,
@@ -122,11 +145,12 @@ export default function PricingPlans({
     const isCurrent = currentTier === p.id;
     return (
       <div
-        className={`relative flex h-full flex-col overflow-hidden rounded-2xl p-7 ${p.highlight ? "glass glow-purple" : "glass"}`}
+        className={`relative flex h-full flex-col overflow-hidden rounded-2xl p-7 pt-9 ${p.highlight ? "glass glow-purple" : "glass"}`}
         style={{ borderTop: `2px solid ${p.accent}` }}
       >
+        <SnowCap />
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-25"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-20"
           style={{ background: `radial-gradient(60% 100% at 50% 0%, ${p.accent}, transparent 70%)` }}
         />
         <div className="flex items-center gap-2.5">
@@ -181,7 +205,7 @@ export default function PricingPlans({
               </p>
             </>
           ) : (
-            <div className="px-4 py-2.5 text-center text-sm text-muted">Base plan</div>
+            <div className="px-4 py-2.5 text-center text-sm text-muted">Free forever</div>
           )}
         </div>
       </div>
