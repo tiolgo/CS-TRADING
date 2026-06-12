@@ -58,8 +58,8 @@ export default async function Home() {
 
       {/* HERO — visiteurs uniquement : data-first, l'AK reste l'ambiance de marque */}
       {!user && (
-        <section className="relative flex min-h-[92vh] flex-col items-center justify-center gap-8 px-4 text-center">
-          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[6%] overflow-hidden">
+        <section className="relative flex min-h-[82vh] flex-col items-center justify-start gap-6 px-4 pt-[12vh] text-center sm:min-h-[92vh] sm:justify-center sm:gap-8 sm:pt-0">
+          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[14%] overflow-hidden sm:translate-y-[6%]">
             <Aurora />
             <HeroCanvas />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
@@ -84,7 +84,7 @@ export default async function Home() {
         </section>
       )}
 
-      <main className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 ${user ? "pt-20" : "pt-12"}`}>
+      <main className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 ${user ? "pt-20" : "pt-4 sm:pt-12"}`}>
         {/* Confiance : sur quoi cschart s'appuie (visiteurs) */}
         {!user && <TrustBar />}
 
