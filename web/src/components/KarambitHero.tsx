@@ -55,8 +55,9 @@ function Model() {
 }
 
 export default function KarambitHero() {
-  const [mobile, setMobile] = useState(false);
-  useEffect(() => setMobile(window.innerWidth < 768), []);
+  // Cadrage déterministe : on lit la largeur AU MONTAGE (HeroCanvas est ssr:false),
+  // au lieu de flipper après coup, ce qui faisait "re-zoomer" l'AK aléatoirement.
+  const [mobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
 
   return (
     <Canvas
