@@ -4,17 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import {
   createChart,
   createTextWatermark,
+  createSeriesMarkers,
   CandlestickSeries,
   LineSeries,
   HistogramSeries,
+  AreaSeries,
   ColorType,
   CrosshairMode,
   LineStyle,
   type IChartApi,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type SeriesMarker,
+  type SeriesType,
+  type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
-import { sma, rsi, bollinger, stochastic } from "@/lib/indicators";
+import { sma, rsi, bollinger, stochastic, ema, atr, macd, keltner, srLevels, sdZones, pivots } from "@/lib/indicators";
+import {
+  BandPrimitive,
+  RibbonPrimitive,
+  ProfilePrimitive,
+  LevelsPrimitive,
+  ZonesPrimitive,
+  CYAN_DEEP,
+} from "@/lib/chart-primitives";
 import { createSupabaseBrowser } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ChartDrawings, { type Tool } from "./ChartDrawings";
@@ -41,6 +55,8 @@ function mergeCandle(prev: Candle[], c: Candle): Candle[] {
 }
 
 const TIMEFRAMES: Timeframe[] = ["1h", "1d"];
+// Pile d'EMA du ruban (de la plus rapide à la plus lente).
+const RIBBON_PERIODS = [8, 13, 21, 34, 55];
 const SOURCES: { id: SourceId; label: string }[] = [
   { id: "steam", label: "Steam" },
   { id: "skinport", label: "Skinport" },
@@ -77,14 +93,25 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
   // Séries d'indicateurs recréées à chaque changement de structure.
   const indRef = useRef<{
     sma?: ISeriesApi<"Line">;
-    bbUpper?: ISeriesApi<"Line">;
-    bbMid?: ISeriesApi<"Line">;
-    bbLower?: ISeriesApi<"Line">;
     rsi?: ISeriesApi<"Line">;
     stochK?: ISeriesApi<"Line">;
     stochD?: ISeriesApi<"Line">;
+    macd?: ISeriesApi<"Line">;
+    macdSig?: ISeriesApi<"Line">;
+    macdHist?: ISeriesApi<"Histogram">;
+    atr?: ISeriesApi<"Area">;
   }>({});
-  const createdRef = useRef<ISeriesApi<"Line">[]>([]);
+  const createdRef = useRef<ISeriesApi<SeriesType>[]>([]);
+  // Primitives canvas (fills dégradés, glow, profile, S/R, zones).
+  const primRef = useRef<{
+    bb?: BandPrimitive;
+    kelt?: BandPrimitive;
+    ribbon?: RibbonPrimitive;
+    profile?: ProfilePrimitive;
+    levels?: LevelsPrimitive;
+    zones?: ZonesPrimitive;
+  }>({});
+  const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const lastFitKey = useRef<string>("");
   const indicRef = useRef<HTMLDivElement>(null);
 
@@ -114,6 +141,22 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
   const [stochOn, setStochOn] = useState(false);
   const [stochK, setStochK] = useState(14);
   const [stochD, setStochD] = useState(3);
+  // Suite "signature"
+  const [ribbonOn, setRibbonOn] = useState(false);
+  const [keltOn, setKeltOn] = useState(false);
+  const [keltP, setKeltP] = useState(20);
+  const [keltK, setKeltK] = useState(2);
+  const [macdOn, setMacdOn] = useState(false);
+  const [macdF, setMacdF] = useState(12);
+  const [macdS, setMacdS] = useState(26);
+  const [macdSg, setMacdSg] = useState(9);
+  const [atrOn, setAtrOn] = useState(false);
+  const [atrP, setAtrP] = useState(14);
+  const [vpOn, setVpOn] = useState(false);
+  const [srOn, setSrOn] = useState(false);
+  const [srP, setSrP] = useState(5);
+  const [zonesOn, setZonesOn] = useState(false);
+  const [pivOn, setPivOn] = useState(false);
 
   const [structVer, setStructVer] = useState(0);
 
@@ -149,13 +192,17 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: false, vertTouchDrag: false },
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
     });
-    candleRef.current = chart.addSeries(CandlestickSeries, {
+    const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: "#16c784",
       downColor: "#ea3943",
       borderVisible: false,
       wickUpColor: "#16c784",
       wickDownColor: "#ea3943",
     });
+    candleRef.current = candleSeries;
+
+    // Bulles de pivots (plugin marqueurs v5), vides tant que l'indicateur est off.
+    markersRef.current = createSeriesMarkers(candleSeries, []);
 
     // Histogramme de liquidité (annonces en vente) au bas du pane des prix.
     volRef.current = chart.addSeries(HistogramSeries, {
@@ -194,6 +241,8 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
       volRef.current = null;
       indRef.current = {};
       createdRef.current = [];
+      primRef.current = {};
+      markersRef.current = null;
       setChartReady(false);
     };
   }, []);
@@ -231,62 +280,97 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
     });
   }, [tf]);
 
-  // 3) (Re)construction de la structure des séries quand on (dé)active un indicateur.
+  // 3) (Re)construction de la structure (séries, panes, primitives canvas)
+  //    quand on (dé)active un indicateur.
   useEffect(() => {
     const chart = chartRef.current;
-    if (!chart) return;
+    const candleSeries = candleRef.current;
+    if (!chart || !candleSeries) return;
 
-    // Nettoyage : on retire les séries d'indicateurs et les panes d'oscillateurs.
+    // Nettoyage : séries d'indicateurs, primitives canvas, panes d'oscillateurs.
     for (const s of createdRef.current) chart.removeSeries(s);
     createdRef.current = [];
     indRef.current = {};
+    for (const p of Object.values(primRef.current)) if (p) candleSeries.detachPrimitive(p);
+    primRef.current = {};
     while (chart.panes().length > 1) chart.removePane(chart.panes().length - 1);
 
-    const track = (s: ISeriesApi<"Line">) => {
-      createdRef.current.push(s);
+    const track = <S,>(s: S): S => {
+      createdRef.current.push(s as unknown as ISeriesApi<SeriesType>);
       return s;
     };
+    const attach = <P extends BandPrimitive | RibbonPrimitive | ProfilePrimitive | LevelsPrimitive | ZonesPrimitive>(p: P): P => {
+      candleSeries.attachPrimitive(p);
+      return p;
+    };
 
-    // Overlays (pane 0) : Bollinger puis SMA.
-    if (bbOn) {
-      indRef.current.bbUpper = track(
-        chart.addSeries(LineSeries, { color: "#4b96f0", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }),
-      );
-      indRef.current.bbMid = track(
-        chart.addSeries(LineSeries, { color: "#7e7e8f", lineWidth: 1, lineStyle: LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false }),
-      );
-      indRef.current.bbLower = track(
-        chart.addSeries(LineSeries, { color: "#4b96f0", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }),
-      );
-    }
+    // Primitives canvas du pane prix (zones et profile derrière les bougies,
+    // bandes/ruban/niveaux par-dessus, sous le crosshair).
+    if (zonesOn) primRef.current.zones = attach(new ZonesPrimitive());
+    if (vpOn) primRef.current.profile = attach(new ProfilePrimitive());
+    if (bbOn) primRef.current.bb = attach(new BandPrimitive());
+    if (keltOn) primRef.current.kelt = attach(new BandPrimitive(CYAN_DEEP));
+    if (ribbonOn) primRef.current.ribbon = attach(new RibbonPrimitive());
+    if (srOn) primRef.current.levels = attach(new LevelsPrimitive());
+
+    // Overlay série : SMA.
     if (smaOn) {
       indRef.current.sma = track(
-        chart.addSeries(LineSeries, { color: "#b6a2ff", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
+        chart.addSeries(LineSeries, { color: "#8ee3ec", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
       );
     }
 
-    // Sous-graphes : RSI puis Stochastique, en panes contiguës à partir de 1.
+    // Sous-graphes : RSI, Stochastique, MACD, ATR en panes contiguës à partir de 1.
     let pane = 1;
     if (rsiOn) {
       const r = track(
-        chart.addSeries(LineSeries, { color: "#d1d4dc", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
+        chart.addSeries(LineSeries, { color: "#8ee3ec", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
       );
-      r.createPriceLine({ price: 70, color: "#ea3943", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "70" });
-      r.createPriceLine({ price: 30, color: "#16c784", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "30" });
+      r.createPriceLine({ price: 70, color: "#d3636b", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "70" });
+      r.createPriceLine({ price: 30, color: "#4bb38a", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "30" });
       indRef.current.rsi = r;
       pane++;
     }
     if (stochOn) {
       const k = track(
-        chart.addSeries(LineSeries, { color: "#16c784", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
+        chart.addSeries(LineSeries, { color: "#41c7d6", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
       );
       const d = track(
-        chart.addSeries(LineSeries, { color: "#ea3943", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane),
+        chart.addSeries(LineSeries, { color: "#9a9aa6", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane),
       );
-      k.createPriceLine({ price: 80, color: "#ea3943", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "80" });
-      k.createPriceLine({ price: 20, color: "#16c784", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "20" });
+      k.createPriceLine({ price: 80, color: "#d3636b", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "80" });
+      k.createPriceLine({ price: 20, color: "#4bb38a", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "20" });
       indRef.current.stochK = k;
       indRef.current.stochD = d;
+      pane++;
+    }
+    if (macdOn) {
+      indRef.current.macdHist = track(
+        chart.addSeries(HistogramSeries, { color: "rgba(75,179,138,0.45)", priceLineVisible: false, lastValueVisible: false }, pane),
+      );
+      indRef.current.macd = track(
+        chart.addSeries(LineSeries, { color: "#41c7d6", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }, pane),
+      );
+      indRef.current.macdSig = track(
+        chart.addSeries(LineSeries, { color: "#9a9aa6", lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane),
+      );
+      pane++;
+    }
+    if (atrOn) {
+      indRef.current.atr = track(
+        chart.addSeries(
+          AreaSeries,
+          {
+            lineColor: "#41c7d6",
+            lineWidth: 2,
+            topColor: "rgba(65,199,214,0.28)",
+            bottomColor: "rgba(65,199,214,0)",
+            priceLineVisible: false,
+            lastValueVisible: false,
+          },
+          pane,
+        ),
+      );
       pane++;
     }
 
@@ -295,7 +379,7 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
     panes.forEach((p, i) => p.setStretchFactor(i === 0 ? 3 : 1));
 
     setStructVer((v) => v + 1);
-  }, [smaOn, bbOn, rsiOn, stochOn]);
+  }, [smaOn, bbOn, rsiOn, stochOn, ribbonOn, keltOn, macdOn, atrOn, vpOn, srOn, zonesOn]);
 
   // 4) (Re)rendu des données : bougies + indicateurs.
   useEffect(() => {
@@ -324,26 +408,89 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
         .filter((p): p is LinePoint => p.value != null);
 
     const closes = candles.map((c) => c.close);
+    const highs = candles.map((c) => c.high);
+    const lows = candles.map((c) => c.low);
     const ind = indRef.current;
+    const prim = primRef.current;
 
     if (ind.sma) ind.sma.setData(toLine(sma(closes, smaP)));
-    if (ind.bbUpper && ind.bbMid && ind.bbLower) {
+    if (prim.bb) {
       const bb = bollinger(closes, bbP, bbK);
-      ind.bbUpper.setData(toLine(bb.upper));
-      ind.bbMid.setData(toLine(bb.middle));
-      ind.bbLower.setData(toLine(bb.lower));
+      prim.bb.setData(bb.upper, bb.middle, bb.lower);
     }
+    if (prim.kelt) {
+      const kc = keltner(highs, lows, closes, keltP, keltK);
+      prim.kelt.setData(kc.upper, kc.middle, kc.lower);
+    }
+    if (prim.ribbon) prim.ribbon.setData(RIBBON_PERIODS.map((p) => ema(closes, p)));
+    if (prim.profile) {
+      prim.profile.setData(
+        highs,
+        lows,
+        candles.map((c) => c.volume),
+      );
+    }
+    if (prim.levels) prim.levels.setData(srLevels(highs, lows, srP, 6), closes[closes.length - 1] ?? 0);
+    if (prim.zones) {
+      prim.zones.setData(
+        sdZones(
+          candles.map((c) => c.open),
+          highs,
+          lows,
+          closes,
+          5,
+          3,
+        ),
+        candles.length,
+      );
+    }
+
     if (ind.rsi) ind.rsi.setData(toLine(rsi(closes, rsiP)));
     if (ind.stochK && ind.stochD) {
-      const st = stochastic(
-        candles.map((c) => c.high),
-        candles.map((c) => c.low),
-        closes,
-        stochK,
-        stochD,
-      );
+      const st = stochastic(highs, lows, closes, stochK, stochD);
       ind.stochK.setData(toLine(st.k));
       ind.stochD.setData(toLine(st.d));
+    }
+    if (ind.macd && ind.macdSig && ind.macdHist) {
+      const m = macd(closes, macdF, macdS, macdSg);
+      ind.macd.setData(toLine(m.macd));
+      ind.macdSig.setData(toLine(m.signal));
+      // Histogramme 4 nuances : signe (up/down) × accélération (plein/atténué).
+      ind.macdHist.setData(
+        candles
+          .map((c, i) => ({ time: c.ts as UTCTimestamp, value: m.hist[i], prev: i > 0 ? m.hist[i - 1] : null }))
+          .filter((p): p is { time: UTCTimestamp; value: number; prev: number | null } => p.value != null)
+          .map((p) => ({
+            time: p.time,
+            value: p.value,
+            color:
+              p.value >= 0
+                ? p.prev == null || p.value >= p.prev
+                  ? "rgba(75,179,138,0.85)"
+                  : "rgba(75,179,138,0.4)"
+                : p.prev == null || p.value <= p.prev
+                  ? "rgba(211,99,107,0.85)"
+                  : "rgba(211,99,107,0.4)",
+          })),
+      );
+    }
+    if (ind.atr) ind.atr.setData(toLine(atr(highs, lows, closes, atrP)));
+
+    // Bulles de pivots : marqueurs discrets aux swing points confirmés.
+    if (markersRef.current) {
+      if (pivOn && candles.length > 0) {
+        const piv = pivots(highs, lows, 5);
+        const ms: SeriesMarker<Time>[] = [];
+        candles.forEach((c, i) => {
+          if (piv.high[i] != null)
+            ms.push({ time: c.ts as UTCTimestamp, position: "aboveBar", shape: "circle", color: "rgba(211,99,107,0.75)", size: 1 });
+          if (piv.low[i] != null)
+            ms.push({ time: c.ts as UTCTimestamp, position: "belowBar", shape: "circle", color: "rgba(75,179,138,0.75)", size: 1 });
+        });
+        markersRef.current.setMarkers(ms);
+      } else {
+        markersRef.current.setMarkers([]);
+      }
     }
 
     // Ajuste le zoom uniquement quand la série change (source/tf), pas à chaque tick live.
@@ -352,7 +499,7 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
       chartRef.current?.timeScale().fitContent();
       lastFitKey.current = fitKey;
     }
-  }, [candles, structVer, smaP, bbP, bbK, rsiP, stochK, stochD, source, tf]);
+  }, [candles, structVer, smaP, bbP, bbK, rsiP, stochK, stochD, keltP, keltK, macdF, macdS, macdSg, atrP, srP, pivOn, source, tf]);
 
   // 5) Temps réel : push des nouvelles bougies (Supabase Realtime) si configuré.
   useEffect(() => {
@@ -427,7 +574,7 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
   const firstReal = candles.find((c) => !c.synthetic);
   const hasSynthetic = candles.some((c) => c.synthetic);
   const chartH = fullscreen ? Math.max(420, winH - 120) : baseH;
-  const height = chartH + (rsiOn ? 160 : 0) + (stochOn ? 160 : 0);
+  const height = chartH + (rsiOn ? 160 : 0) + (stochOn ? 160 : 0) + (macdOn ? 160 : 0) + (atrOn ? 160 : 0);
 
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -440,10 +587,13 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
     }`;
   const numCls =
     "w-16 rounded border border-line bg-surface-2 px-2 py-1 text-xs text-white focus:border-purple/50 focus:outline-none";
-  const activeCount = [smaOn, bbOn, rsiOn, stochOn].filter(Boolean).length;
+  const activeCount = [smaOn, ribbonOn, bbOn, keltOn, rsiOn, stochOn, macdOn, atrOn, vpOn, srOn, zonesOn, pivOn].filter(
+    Boolean,
+  ).length;
 
   const rowCls = "rounded-lg px-2.5 py-2 transition-colors hover:bg-white/5";
-  const paramCls = "mt-2 flex items-center gap-2 pl-[18px] text-xs text-muted";
+  const paramCls = "mt-2 flex flex-wrap items-center gap-2 pl-[18px] text-xs text-muted";
+  const groupCls = "px-2.5 pb-0.5 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted";
   const dot = (color: string) => (
     <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
   );
@@ -494,10 +644,11 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
           </button>
 
           {indicOpen && (
-            <div className="popover absolute left-0 z-30 mt-2 w-72 rounded-xl p-1.5">
+            <div className="popover absolute left-0 z-30 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-1.5">
+              <div className={groupCls}>Trend</div>
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#b6a2ff")} Moving average (SMA)</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#8ee3ec")} Moving average (SMA)</span>
                   <Switch on={smaOn} onChange={setSmaOn} />
                 </div>
                 {smaOn && (
@@ -507,10 +658,18 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
                   </div>
                 )}
               </div>
-
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#4b96f0")} Bollinger Bands</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#41c7d6")} EMA ribbon</span>
+                  <Switch on={ribbonOn} onChange={setRibbonOn} />
+                </div>
+                {ribbonOn && <div className={paramCls}>Stack 8 / 13 / 21 / 34 / 55, colored by trend</div>}
+              </div>
+
+              <div className={groupCls}>Bands</div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#41c7d6")} Bollinger Bands</span>
                   <Switch on={bbOn} onChange={setBbOn} />
                 </div>
                 {bbOn && (
@@ -522,10 +681,25 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
                   </div>
                 )}
               </div>
-
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#e5e7eb")} RSI</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#2a9aa8")} Keltner Channels</span>
+                  <Switch on={keltOn} onChange={setKeltOn} />
+                </div>
+                {keltOn && (
+                  <div className={paramCls}>
+                    Period
+                    <input type="number" min={2} max={200} value={keltP} onChange={(e) => setKeltP(Math.max(2, +e.target.value || 2))} className={numCls} />
+                    × ATR
+                    <input type="number" min={0.5} max={5} step={0.5} value={keltK} onChange={(e) => setKeltK(Math.max(0.5, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+
+              <div className={groupCls}>Oscillators</div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#8ee3ec")} RSI</span>
                   <Switch on={rsiOn} onChange={setRsiOn} />
                 </div>
                 {rsiOn && (
@@ -535,10 +709,9 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
                   </div>
                 )}
               </div>
-
               <div className={rowCls}>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#16c784")} Stochastic</span>
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#41c7d6")} Stochastic</span>
                   <Switch on={stochOn} onChange={setStochOn} />
                 </div>
                 {stochOn && (
@@ -549,6 +722,71 @@ export default function PriceChart({ slug, locked = false }: { slug: string; loc
                     <input type="number" min={1} max={50} value={stochD} onChange={(e) => setStochD(Math.max(1, +e.target.value || 1))} className={numCls} />
                   </div>
                 )}
+              </div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#41c7d6")} MACD</span>
+                  <Switch on={macdOn} onChange={setMacdOn} />
+                </div>
+                {macdOn && (
+                  <div className={paramCls}>
+                    Fast
+                    <input type="number" min={2} max={100} value={macdF} onChange={(e) => setMacdF(Math.max(2, +e.target.value || 2))} className={numCls} />
+                    Slow
+                    <input type="number" min={3} max={200} value={macdS} onChange={(e) => setMacdS(Math.max(3, +e.target.value || 3))} className={numCls} />
+                    Signal
+                    <input type="number" min={2} max={50} value={macdSg} onChange={(e) => setMacdSg(Math.max(2, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#8ee3ec")} ATR (volatility)</span>
+                  <Switch on={atrOn} onChange={setAtrOn} />
+                </div>
+                {atrOn && (
+                  <div className={paramCls}>
+                    Period
+                    <input type="number" min={2} max={100} value={atrP} onChange={(e) => setAtrP(Math.max(2, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+
+              <div className={groupCls}>Profile &amp; zones</div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#8ee3ec")} Volume profile</span>
+                  <Switch on={vpOn} onChange={setVpOn} />
+                </div>
+                {vpOn && <div className={paramCls}>Visible range, POC and 70% value area</div>}
+              </div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#4bb38a")} Support / Resistance</span>
+                  <Switch on={srOn} onChange={setSrOn} />
+                </div>
+                {srOn && (
+                  <div className={paramCls}>
+                    Strength
+                    <input type="number" min={2} max={20} value={srP} onChange={(e) => setSrP(Math.max(2, +e.target.value || 2))} className={numCls} />
+                  </div>
+                )}
+              </div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#d3636b")} Supply &amp; demand zones</span>
+                  <Switch on={zonesOn} onChange={setZonesOn} />
+                </div>
+                {zonesOn && <div className={paramCls}>Unbroken order blocks from swing points</div>}
+              </div>
+
+              <div className={groupCls}>Signals</div>
+              <div className={rowCls}>
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">{dot("#8ee3ec")} Pivot points</span>
+                  <Switch on={pivOn} onChange={setPivOn} />
+                </div>
+                {pivOn && <div className={paramCls}>Bubbles at confirmed swing highs and lows</div>}
               </div>
             </div>
           )}
