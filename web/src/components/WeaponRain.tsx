@@ -58,8 +58,22 @@ function mergeScene(scene: THREE.Group): THREE.BufferGeometry {
     }
     g.morphAttributes = {};
     if (g.index) g = g.toNonIndexed();
-    g.applyMatrix4(mesh.matrixWorld);
     if (!g.attributes.normal) g.computeVertexNormals();
+    // EXT_mesh_gpu_instancing (modèles assemblés de cubes répétés) : il faut
+    // dérouler chaque matrice d'instance, sinon on ne fusionne que la
+    // géométrie de base (= un seul cube à l'écran).
+    const inst = o as THREE.InstancedMesh;
+    if (inst.isInstancedMesh) {
+      const m = new THREE.Matrix4();
+      for (let i = 0; i < inst.count; i++) {
+        inst.getMatrixAt(i, m);
+        const gi = g.clone();
+        gi.applyMatrix4(new THREE.Matrix4().multiplyMatrices(mesh.matrixWorld, m));
+        parts.push(gi);
+      }
+      return;
+    }
+    g.applyMatrix4(mesh.matrixWorld);
     parts.push(g);
   });
   const merged = mergeGeometries(parts, false) ?? parts[0];
