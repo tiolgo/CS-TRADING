@@ -57,9 +57,19 @@ export default async function Home() {
       {!user && (
         <section className="relative flex min-h-[92vh] flex-col items-center justify-center gap-8 px-4 text-center">
           <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[6%] overflow-hidden">
+            <div className="aurora" />
             <HeroCanvas />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
           </div>
+          {/* Frost a planté son drapeau ici */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/yeti/frost-hero.webp"
+            alt=""
+            width={150}
+            height={150}
+            className="float-y pointer-events-none absolute bottom-8 right-[5%] z-10 hidden w-36 object-contain drop-shadow-[0_18px_40px_rgba(65,199,214,0.25)] lg:block"
+          />
           <h1
             className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.95] tracking-tight sm:text-7xl md:text-[5.5rem]"
             style={{ animationDelay: "0.05s" }}

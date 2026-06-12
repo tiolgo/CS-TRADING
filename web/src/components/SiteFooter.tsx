@@ -1,11 +1,14 @@
 import Link from "next/link";
+import Ridgeline from "./Ridgeline";
 import type { DataStats } from "@/lib/data-stats";
 
-/** Pied de page : compteurs de confiance, liens, attribution des sources. */
+/** Pied de page : crête signature, compteurs de confiance, liens, attribution. */
 export default function SiteFooter({ stats }: { stats?: DataStats }) {
   const hasStats = stats && (stats.skins > 0 || stats.pricePoints > 0);
   return (
-    <footer className="border-t border-line px-6 py-10 text-center text-xs text-muted">
+    <footer className="text-center text-xs text-muted">
+      <Ridgeline />
+      <div className="border-t border-line px-6 py-10">
       {hasStats && (
         <p className="mb-3 text-zinc-400">
           {stats!.skins.toLocaleString("en-US")} skins tracked ·{" "}
@@ -41,6 +44,7 @@ export default function SiteFooter({ stats }: { stats?: DataStats }) {
       </div>
       <span className="font-display font-semibold text-zinc-300">cschart.com</span>. Analytics
       platform, not affiliated with Valve or Steam. Prices are third-party market data.
+      </div>
     </footer>
   );
 }

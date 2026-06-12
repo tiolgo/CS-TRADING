@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,11 @@ export async function GET(req: NextRequest) {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: 36, fontWeight: 700, letterSpacing: -1 }}>cschart</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${SITE_URL}/yeti/frost-avatar-256.png`} width={64} height={64} alt="" />
+            <span style={{ fontSize: 36, fontWeight: 700, letterSpacing: -1 }}>cschart</span>
+          </div>
           <span style={{ fontSize: 24, color: "#9a9aa6" }}>CS2 skin portfolio</span>
         </div>
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import PageHeader from "@/components/PageHeader";
 import Change from "@/components/Change";
+import EmptyState from "@/components/EmptyState";
 import { getLeaderboard } from "@/lib/social";
 import { SITE_URL } from "@/lib/seo";
 
@@ -33,19 +34,19 @@ export default async function LeaderboardPage() {
         />
 
         {rows.length === 0 ? (
-          <div className="rounded-2xl glass p-10 text-center">
-            <p className="font-display text-lg font-bold">The board is wide open.</p>
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-              No public portfolio yet — be the first on the board. Open your portfolio and switch on
-              “Public profile”.
-            </p>
-            <Link
-              href="/portfolio"
-              className="mt-4 inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
-            >
-              Make mine public
-            </Link>
-          </div>
+          <EmptyState
+            frost="summit"
+            title="The summit is unclaimed"
+            sub="No public portfolio yet. Open your portfolio, switch on Public profile, and plant your flag first."
+            action={
+              <Link
+                href="/portfolio"
+                className="mt-1 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+              >
+                Claim the summit
+              </Link>
+            }
+          />
         ) : (
           <ol className="space-y-2">
             {rows.map((r) => (

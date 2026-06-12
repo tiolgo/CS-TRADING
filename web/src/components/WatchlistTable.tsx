@@ -5,6 +5,7 @@ import Link from "next/link";
 import Sparkline from "./Sparkline";
 import { Icon } from "./Icon";
 import Change from "./Change";
+import EmptyState from "./EmptyState";
 import type { WatchItem } from "@/lib/watchlist";
 
 type SortKey = "name" | "price" | "change24h" | "change7d";
@@ -58,9 +59,11 @@ export default function WatchlistTable({ initial }: { initial: WatchItem[] }) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl glass p-8 text-center text-muted">
-        Your watchlist is empty. Add skins from their page with ☆ Follow.
-      </p>
+      <EmptyState
+        frost="empty"
+        title="Nothing on your radar yet"
+        sub="Follow skins from their page with ☆ Follow, and Frost will keep watch for you."
+      />
     );
   }
 

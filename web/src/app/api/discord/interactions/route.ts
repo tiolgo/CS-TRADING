@@ -67,7 +67,10 @@ export async function POST(req: Request) {
               }`,
               image: { url: `${url}/opengraph-image` },
               color: 0xd4af37,
-              footer: { text: "cschart.com — every CS2 skin, charted live" },
+              footer: {
+                text: "cschart.com, every CS2 skin charted live",
+                icon_url: `${SITE_URL}/yeti/frost-avatar-256.png`,
+              },
             },
           ],
         },

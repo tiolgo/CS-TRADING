@@ -200,7 +200,7 @@ export default async function MarketsPage({ searchParams }: { searchParams: Prom
 
         {items.length === 0 ? (
           <EmptyState
-            title="No results"
+            title="Nothing on this slope"
             sub="No skin matches these filters. Try widening your search."
           />
         ) : (

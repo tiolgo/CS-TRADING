@@ -113,7 +113,7 @@ export default function MyOverviewCards({ data }: { data: MyOverview }) {
         ) : data.alertsActive > 0 ? (
           <>
             <div className="mt-2 font-display text-3xl font-bold">{data.alertsActive}</div>
-            <div className="mt-1 text-xs text-muted">active · all quiet for now</div>
+            <div className="mt-1 text-xs text-muted">active · all quiet on the mountain</div>
           </>
         ) : (
           <>

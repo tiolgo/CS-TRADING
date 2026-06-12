@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import PageHeader from "@/components/PageHeader";
 import Change from "@/components/Change";
+import EmptyState from "@/components/EmptyState";
 import { getDeals } from "@/lib/deals";
 import { getCurrentTier } from "@/lib/tier";
 import { SITE_URL } from "@/lib/seo";
@@ -36,9 +37,11 @@ export default async function DealsPage() {
         />
 
         {deals.length === 0 ? (
-          <p className="rounded-2xl glass p-10 text-center text-muted">
-            No unusual discounts right now — the scanner runs continuously, check back soon.
-          </p>
+          <EmptyState
+            frost="find"
+            title="The mountain is quiet"
+            sub="No unusual discounts right now. Frost scans the slopes around the clock, check back soon."
+          />
         ) : (
           <ul className="space-y-3">
             {visible.map((d) => (
