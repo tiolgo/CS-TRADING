@@ -41,6 +41,9 @@ export default function SiteFooter({ stats }: { stats?: DataStats }) {
         <Link href="/refunds" className="transition-colors hover:text-white">
           Refunds
         </Link>
+        <Link href="/legal" className="transition-colors hover:text-white">
+          Legal notice
+        </Link>
       </div>
       <span className="font-display font-semibold text-zinc-300">cschart.com</span>. Analytics
       platform, not affiliated with Valve or Steam. Prices are third-party market data.

@@ -13,7 +13,7 @@ export default function TermsPage() {
     <LegalShell
       title="Terms of Service"
       updated="June 11, 2026"
-      intro="These Terms of Service govern your access to and use of cschart (the “Service”), operated by [LEGAL ENTITY NAME], registered in France under number [SIREN], with its registered office at [ADDRESS] (“we”, “us”). By creating an account or using the Service, you agree to these Terms."
+      intro="These Terms of Service govern your access to and use of cschart (the “Service”), operated by Tidiane Ciavarella, a sole proprietor (entrepreneur individuel) registered in France under SIREN 901 898 668, with a business address at 45 rue Jeanne d’Arc, 57570 Gavisse, France (“we”, “us”). By creating an account or using the Service, you agree to these Terms."
     >
       <Section title="1. The Service">
         <p>

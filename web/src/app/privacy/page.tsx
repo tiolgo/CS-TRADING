@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <LegalShell
       title="Privacy Policy"
       updated="June 11, 2026"
-      intro="This Privacy Policy explains how cschart, operated by [LEGAL ENTITY NAME] ([SIREN], [ADDRESS]) as data controller, processes your personal data in accordance with the EU General Data Protection Regulation (GDPR)."
+      intro="This Privacy Policy explains how cschart, operated by Tidiane Ciavarella (entrepreneur individuel, SIREN 901 898 668, 45 rue Jeanne d’Arc, 57570 Gavisse, France) as data controller, processes your personal data in accordance with the EU General Data Protection Regulation (GDPR)."
     >
       <Section title="1. Data we collect">
         <p>We collect:</p>
