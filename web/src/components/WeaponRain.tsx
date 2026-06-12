@@ -48,10 +48,16 @@ const mergedCache = new Map<string, THREE.BufferGeometry>();
 
 function mergeScene(scene: THREE.Group): THREE.BufferGeometry {
   scene.updateMatrixWorld(true);
-  const parts: THREE.BufferGeometry[] = [];
+  // Les rips Sketchfab embarquent souvent un socle/fond ("Cube.001", 24 sommets)
+  // à côté de l'arme : on ignore les meshes minuscules face au mesh principal.
+  const found: THREE.Mesh[] = [];
   scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
+    if ((o as THREE.Mesh).isMesh) found.push(o as THREE.Mesh);
+  });
+  const maxVerts = Math.max(...found.map((m) => m.geometry.attributes.position.count));
+  const parts: THREE.BufferGeometry[] = [];
+  for (const mesh of found) {
+    if (mesh.geometry.attributes.position.count < maxVerts * 0.01) continue;
     let g = mesh.geometry.clone();
     for (const name of Object.keys(g.attributes)) {
       if (name !== "position" && name !== "normal") g.deleteAttribute(name);
@@ -62,7 +68,7 @@ function mergeScene(scene: THREE.Group): THREE.BufferGeometry {
     // EXT_mesh_gpu_instancing (modèles assemblés de cubes répétés) : il faut
     // dérouler chaque matrice d'instance, sinon on ne fusionne que la
     // géométrie de base (= un seul cube à l'écran).
-    const inst = o as THREE.InstancedMesh;
+    const inst = mesh as THREE.InstancedMesh;
     if (inst.isInstancedMesh) {
       const m = new THREE.Matrix4();
       for (let i = 0; i < inst.count; i++) {
@@ -71,11 +77,11 @@ function mergeScene(scene: THREE.Group): THREE.BufferGeometry {
         gi.applyMatrix4(new THREE.Matrix4().multiplyMatrices(mesh.matrixWorld, m));
         parts.push(gi);
       }
-      return;
+      continue;
     }
     g.applyMatrix4(mesh.matrixWorld);
     parts.push(g);
-  });
+  }
   const merged = mergeGeometries(parts, false) ?? parts[0];
   merged.center();
   merged.computeBoundingBox();
