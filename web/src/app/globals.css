@@ -44,6 +44,9 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip; /* garde-fou : jamais de scroll horizontal accidentel */
+  /* viewport-fit=cover : le contenu démarre sous la barre de statut (le header
+     fixe grandit d'autant, donc les pt-20 existants restent suffisants). */
+  padding-top: env(safe-area-inset-top);
 }
 
 /* Tactile : pas de flash bleu, feedback au tap (le :hover n'existe pas) */

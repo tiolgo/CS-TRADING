@@ -58,14 +58,16 @@ export default async function Home() {
 
       {/* HERO — visiteurs uniquement : data-first, l'AK reste l'ambiance de marque */}
       {!user && (
-        <section className="relative flex min-h-[82vh] flex-col items-center justify-start gap-6 px-4 pt-[12vh] text-center sm:min-h-[92vh] sm:justify-center sm:gap-8 sm:pt-0">
-          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 translate-y-[14%] overflow-hidden sm:translate-y-[6%]">
+        <section className="relative flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 pb-6 pt-24 text-center sm:min-h-[92vh] sm:gap-8 sm:pb-0 sm:pt-0">
+          <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 overflow-hidden sm:translate-y-[6%]">
             <Aurora />
             <HeroCanvas />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
+            {/* Voile de lisibilité : l'AK reste une ambiance, le texte reste roi */}
+            <div className="absolute inset-0 bg-ink/50 sm:bg-ink/35" />
+            <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-transparent to-ink" />
           </div>
           <h1
-            className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.95] tracking-tight sm:text-7xl md:text-[5.5rem]"
+            className="hero-title reveal relative z-10 text-balance font-display text-5xl font-semibold leading-[0.95] tracking-tight drop-shadow-[0_3px_22px_rgba(6,6,8,0.9)] sm:text-7xl md:text-[5.5rem]"
             style={{ animationDelay: "0.05s" }}
           >
             Every <span className="hero-accent whitespace-nowrap">CS2 skin</span>,
@@ -76,7 +78,10 @@ export default async function Home() {
             <InventoryValuator />
           </div>
           {(dataStats.skins > 0 || dataStats.pricePoints > 0) && (
-            <p className="reveal relative z-10 text-sm text-muted" style={{ animationDelay: "0.25s" }}>
+            <p
+              className="reveal relative z-10 text-sm text-white/70 drop-shadow-[0_1px_10px_rgba(6,6,8,0.9)]"
+              style={{ animationDelay: "0.25s" }}
+            >
               {dataStats.skins.toLocaleString("en-US")} skins tracked hourly ·{" "}
               {dataStats.pricePoints.toLocaleString("en-US")} price points recorded
             </p>

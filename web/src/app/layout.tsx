@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -10,6 +10,13 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 const DESCRIPTION =
   "Charts, technical indicators and price alerts for Counter-Strike 2 skins. The CS2 skin trading terminal.";
+
+// viewport-fit=cover : Safari iOS 26 affiche les pages bord à bord; sans cover,
+// le contenu défile visiblement au-dessus du header fixe (zone barre de statut).
+export const viewport: Viewport = {
+  themeColor: "#060608",
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
