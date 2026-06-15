@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import MarketCompare from "@/components/MarketCompare";
+import SkinListings from "@/components/SkinListings";
 import PriceChart from "@/components/PriceChart";
 import WatchButton from "@/components/WatchButton";
 import AlertPanel from "@/components/AlertPanel";
@@ -131,6 +132,12 @@ export default async function SkinPage({ params }: { params: Promise<{ slug: str
         <div className="rounded-2xl glass p-3 sm:p-4">
           <PriceChart slug={skin.slug} locked={gated} />
         </div>
+
+        {/* Annonces live (float + pattern) — streamé, se masque sans clé CSFloat */}
+        <Suspense fallback={null}>
+          <SkinListings marketHashName={skin.marketHashName} />
+        </Suspense>
+
         {user && (
           <AlertPanel slug={skin.slug} defaultPrice={skin.price} canAlert={tier !== "free"} />
         )}

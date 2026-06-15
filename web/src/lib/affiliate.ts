@@ -14,6 +14,11 @@ export interface BuyLink {
   url: string;
 }
 
+/** Lien direct vers une annonce CSFloat précise (réutilise l'ID d'affiliation). */
+export function csfloatItemUrl(id: string): string {
+  return `https://csfloat.com/item/${id}${CSFLOAT_REF ? `?ref=${CSFLOAT_REF}` : ""}`;
+}
+
 export function buyLinks(marketHashName: string): BuyLink[] {
   const q = encodeURIComponent(marketHashName);
   return [
