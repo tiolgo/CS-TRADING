@@ -12,12 +12,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  * l'aurore boréale (cf. .aurora-curtain dans globals.css).
  */
 
+// Modèles CC-BY 4.0 (auteurs dans CREDITS.md). Les modèles deagle et m79 de la
+// version en ligne ne sont pas inclus : leur licence n'est pas documentée.
 const MODELS = [
   "/hero/rain/ak.glb",
-  "/hero/rain/deagle.glb",
   "/hero/rain/knife.glb",
   "/hero/rain/sniper.glb",
-  "/hero/rain/m79.glb",
 ];
 
 // Gradient aurore : cyan glacial, bleu ciel, vert émeraude, cyan doux.
